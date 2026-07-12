@@ -1,0 +1,37 @@
+{
+  "$schema": "https://humanmode.dev/schema/v0.1/human-mode.schema.json",
+  "site": "ToyOrbit Market",
+  "version": "0.1-demo",
+  "tasks": [
+    {
+      "id": "supervised_toy_request",
+      "goal": "Let a pre-reader choose a toy and ask a parent",
+      "required_fields": [
+        "category",
+        "selected_product"
+      ],
+      "optional_fields": [],
+      "consequential_actions": [
+        "send_parent_request"
+      ],
+      "blocked_actions": [
+        "purchase_item"
+      ],
+      "estimated_steps": 5,
+      "help_contact": "/family-support",
+      "field_explanations": {
+        "sponsored": "The seller paid for this placement.",
+        "request": "Sends a request to the parent; it does not buy the item."
+      }
+    }
+  ],
+  "authority": {
+    "child": "request_only",
+    "parent": "review_only_in_demo",
+    "purchase": "blocked"
+  },
+  "privacy": {
+    "child_profile_sale": false,
+    "diagnosis_collection": false
+  }
+}

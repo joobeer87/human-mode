@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "version": "0.4.0",
+  "invariants": [
+    {
+      "id": "INV-PRIV-001",
+      "statement": "Live capture contains no field values.",
+      "enforced_by": ["LiveElement extra=forbid", "content.js omits value property", "privacy.values_transmitted=false"],
+      "tests": ["test_live_element_rejects_raw_value_property", "test_live_snapshot_rejects_values_transmitted_true", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-PRIV-002",
+      "statement": "Query parameters, fragments, and credentials do not leave the page.",
+      "enforced_by": ["sanitize_public_url", "content.js sanitizeUrl"],
+      "tests": ["test_live_snapshot_strips_query_and_fragment", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-AUTH-001",
+      "statement": "Live compilation has zero external action authority.",
+      "enforced_by": ["action_id=null", "metadata.read_only=true", "extension forbidden-operation check"],
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_live_compile_api", "scripts/validate_extension.py"]
+    },
+    {
+      "id": "INV-SEM-001",
+      "statement": "Required and optional states are preserved.",
+      "enforced_by": ["verify_live_compilation"],
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "scripts/validate_artifacts.py"]
+    },
+    {
+      "id": "INV-EVID-001",
+      "statement": "Every live step retains exact source evidence.",
+      "enforced_by": ["SourceRef.locator", "metadata.source_selector"],
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-EXT-001",
+      "statement": "The extension uses least-privilege, explicit-action access.",
+      "enforced_by": ["MV3 manifest", "no content_scripts", "optional_host_permissions"],
+      "tests": ["scripts/validate_extension.py"]
+    },
+    {
+      "id": "INV-CHILD-001",
+      "statement": "PicturePath never grants purchase authority.",
+      "enforced_by": ["deterministic guard", "fixture verifier"],
+      "tests": ["test_picturepath_has_request_but_never_purchase_action", "test_child_purchase_is_always_blocked"]
+    }
+  ],
+  "release_gates": {
+    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "schemas", "33 tests"],
+    "browser_harness": ["zero-value capture", "source highlight", "side-panel render"],
+    "true_extension": ["HM-041 pending"],
+    "live_model": ["HM-044 authorization blocked"]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "adapter_version": "0.4.0",
+  "harness": "serverless Chromium set_content execution of production content and side-panel scripts",
+  "content_capture": "pass",
+  "query_and_fragment_redaction": "pass",
+  "field_value_capture": "none",
+  "sensitive_control_handling": "pass",
+  "backend_live_compilation": "pass",
+  "semantic_verification": "pass",
+  "read_only_authority": "pass",
+  "source_highlighting": "pass",
+  "sidepanel_rendering": "pass",
+  "mv3_unpacked_sideload_runtime": "not_run",
+  "mv3_unpacked_sideload_reason": "The available managed Chromium enforces URLBlocklist=* and ExtensionInstallBlocklist=*; the extension package was statically validated and its production scripts were executed in a serverless browser harness instead.",
+  "screenshots": [
+    "09_live_adapter_source_highlight.png",
+    "10_live_adapter_panel.png"
+  ],
+  "errors": []
+}

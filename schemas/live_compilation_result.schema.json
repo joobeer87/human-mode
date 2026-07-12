@@ -1,0 +1,757 @@
+{
+  "$defs": {
+    "ActionEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "requires",
+            "leads_to",
+            "validates",
+            "discloses",
+            "supports"
+          ],
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "relation"
+      ],
+      "title": "ActionEdge",
+      "type": "object"
+    },
+    "ActionGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "goal_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal Fr"
+        },
+        "source_site": {
+          "title": "Source Site",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/ActionNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/ActionEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "consequential_actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Consequential Actions",
+          "type": "array"
+        },
+        "compiler": {
+          "default": "fixture",
+          "title": "Compiler",
+          "type": "string"
+        },
+        "generated_at": {
+          "title": "Generated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "scenario_id",
+        "goal",
+        "source_site",
+        "source_url",
+        "nodes",
+        "edges",
+        "consequential_actions"
+      ],
+      "title": "ActionGraph",
+      "type": "object"
+    },
+    "ActionNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "title_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Fr"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "description_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description Fr"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "dependencies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskLevel",
+          "default": "low"
+        },
+        "reversible": {
+          "default": true,
+          "title": "Reversible",
+          "type": "boolean"
+        },
+        "consequence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consequence"
+        },
+        "consequence_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consequence Fr"
+        },
+        "data_disclosed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Data Disclosed",
+          "type": "array"
+        },
+        "ui_component": {
+          "default": "info",
+          "title": "Ui Component",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ],
+      "title": "ActionNode",
+      "type": "object"
+    },
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "label_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Fr"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "CompiledStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "step_number": {
+          "title": "Step Number",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "help_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Help Text"
+        },
+        "icon": {
+          "default": "•",
+          "title": "Icon",
+          "type": "string"
+        },
+        "input_type": {
+          "default": "summary",
+          "enum": [
+            "text",
+            "date",
+            "choice",
+            "document",
+            "product_grid",
+            "review",
+            "trust_review",
+            "summary"
+          ],
+          "title": "Input Type",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "source_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Node Ids",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "consequence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consequence"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskLevel",
+          "default": "low"
+        },
+        "action_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id"
+        },
+        "data_disclosed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Data Disclosed",
+          "type": "array"
+        },
+        "audio_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Text"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "step_number",
+        "title",
+        "prompt",
+        "source_node_ids"
+      ],
+      "title": "CompiledStep",
+      "type": "object"
+    },
+    "LiveExtractionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "headings": {
+          "minimum": 0,
+          "title": "Headings",
+          "type": "integer"
+        },
+        "text_blocks": {
+          "minimum": 0,
+          "title": "Text Blocks",
+          "type": "integer"
+        },
+        "controls": {
+          "minimum": 0,
+          "title": "Controls",
+          "type": "integer"
+        },
+        "required_controls": {
+          "minimum": 0,
+          "title": "Required Controls",
+          "type": "integer"
+        },
+        "optional_controls": {
+          "minimum": 0,
+          "title": "Optional Controls",
+          "type": "integer"
+        },
+        "forms": {
+          "minimum": 0,
+          "title": "Forms",
+          "type": "integer"
+        },
+        "consequential_actions_detected": {
+          "minimum": 0,
+          "title": "Consequential Actions Detected",
+          "type": "integer"
+        },
+        "source_links": {
+          "minimum": 0,
+          "title": "Source Links",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "headings",
+        "text_blocks",
+        "controls",
+        "required_controls",
+        "optional_controls",
+        "forms",
+        "consequential_actions_detected",
+        "source_links"
+      ],
+      "title": "LiveExtractionSummary",
+      "type": "object"
+    },
+    "LivePrivacyReport": {
+      "additionalProperties": false,
+      "properties": {
+        "values_transmitted": {
+          "const": false,
+          "default": false,
+          "title": "Values Transmitted",
+          "type": "boolean"
+        },
+        "query_parameters_removed": {
+          "default": true,
+          "title": "Query Parameters Removed",
+          "type": "boolean"
+        },
+        "fragment_removed": {
+          "default": true,
+          "title": "Fragment Removed",
+          "type": "boolean"
+        },
+        "hidden_controls_omitted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Hidden Controls Omitted",
+          "type": "integer"
+        },
+        "password_controls_omitted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Password Controls Omitted",
+          "type": "integer"
+        },
+        "sensitive_attributes_omitted": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sensitive Attributes Omitted",
+          "type": "array"
+        }
+      },
+      "title": "LivePrivacyReport",
+      "type": "object"
+    },
+    "Mode": {
+      "enum": [
+        "clearstep",
+        "picturepath",
+        "focus",
+        "trust"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "NodeKind": {
+      "enum": [
+        "goal",
+        "information",
+        "decision",
+        "document",
+        "validation",
+        "disclosure",
+        "action",
+        "support"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "RiskLevel": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "blocked"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "page",
+            "document",
+            "user",
+            "manifest",
+            "policy",
+            "product"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "source_type",
+        "locator"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "VerificationCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "passed",
+        "detail"
+      ],
+      "title": "VerificationCheck",
+      "type": "object"
+    },
+    "VerificationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/VerificationCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed",
+        "checks"
+      ],
+      "title": "VerificationResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "compilation_id": {
+      "title": "Compilation Id",
+      "type": "string"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/Mode"
+    },
+    "source_url": {
+      "title": "Source Url",
+      "type": "string"
+    },
+    "read_only": {
+      "const": true,
+      "default": true,
+      "title": "Read Only",
+      "type": "boolean"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/CompiledStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "graph": {
+      "$ref": "#/$defs/ActionGraph"
+    },
+    "verification": {
+      "$ref": "#/$defs/VerificationResult"
+    },
+    "privacy": {
+      "$ref": "#/$defs/LivePrivacyReport"
+    },
+    "extraction": {
+      "$ref": "#/$defs/LiveExtractionSummary"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "compiler": {
+      "default": "deterministic-live",
+      "enum": [
+        "deterministic-live",
+        "gpt-5.6-live",
+        "gpt-5.6-live-fallback"
+      ],
+      "title": "Compiler",
+      "type": "string"
+    }
+  },
+  "required": [
+    "compilation_id",
+    "goal",
+    "mode",
+    "source_url",
+    "steps",
+    "graph",
+    "verification",
+    "privacy",
+    "extraction"
+  ],
+  "title": "LiveCompileResult",
+  "type": "object"
+}

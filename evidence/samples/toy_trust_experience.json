@@ -1,0 +1,628 @@
+{
+  "experience_id": "hmx-20260712022559-b6256a87",
+  "scenario_id": "toy",
+  "scenario_label": "Toy request",
+  "mode": "trust",
+  "goal": "Find a space toy and ask Dad",
+  "steps": [
+    {
+      "id": "toy.trust.rules",
+      "step_number": 1,
+      "title": "Dad's rules",
+      "prompt": "Only science or space toys at CAD 35 or less may be requested.",
+      "help_text": null,
+      "icon": "🛡️",
+      "input_type": "trust_review",
+      "choices": [],
+      "required": true,
+      "source_node_ids": [
+        "decision.toy_category",
+        "validation.parent_policy"
+      ],
+      "source_refs": [
+        {
+          "id": "toy.user.parent_policy",
+          "label": "Dad's supervised-session rules",
+          "source_type": "user",
+          "locator": "parent-policy",
+          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+        },
+        {
+          "id": "toy.page.results",
+          "label": "Search results",
+          "source_type": "page",
+          "locator": "product-results",
+          "excerpt": "Space toys with mixed price, seller, and sponsored information."
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Only science or space toys at CAD 35 or less may be requested.",
+      "metadata": {
+        "max_price": 35
+      }
+    },
+    {
+      "id": "toy.trust.choice",
+      "step_number": 2,
+      "title": "Choose with full information",
+      "prompt": "Seller, price, sponsorship, delivery, and recurring-charge status stay visible.",
+      "help_text": null,
+      "icon": "🔎",
+      "input_type": "product_grid",
+      "choices": [
+        {
+          "id": "moon_rocket",
+          "label": "Moon Rocket Set",
+          "label_fr": "Ensemble fusée lunaire",
+          "icon": "🚀",
+          "image": "/static/assets/toy_rocket.svg",
+          "metadata": {
+            "price": 24.99,
+            "seller": "ToyOrbit Direct",
+            "shipping": "Free delivery Tuesday",
+            "sponsored": true,
+            "recurring": false,
+            "age": "6+",
+            "within_parent_limit": true,
+            "description": "Build a rocket and launch a foam capsule.",
+            "description_fr": "Construis une fusée et lance une capsule en mousse."
+          }
+        },
+        {
+          "id": "dino_lab",
+          "label": "Dinosaur Dig Lab",
+          "label_fr": "Laboratoire de fouilles dinosaures",
+          "icon": "🦕",
+          "image": "/static/assets/toy_dino.svg",
+          "metadata": {
+            "price": 29.5,
+            "seller": "BrightMinds Toys",
+            "shipping": "Delivery Wednesday",
+            "sponsored": false,
+            "recurring": false,
+            "age": "7+",
+            "within_parent_limit": true,
+            "description": "Dig out six dinosaur fossils with safe tools.",
+            "description_fr": "Découvre six fossiles avec des outils sécuritaires."
+          }
+        },
+        {
+          "id": "color_blocks",
+          "label": "Magnetic Color Blocks",
+          "label_fr": "Blocs magnétiques colorés",
+          "icon": "🧱",
+          "image": "/static/assets/toy_blocks.svg",
+          "metadata": {
+            "price": 34.0,
+            "seller": "North Star Play",
+            "shipping": "Free delivery Friday",
+            "sponsored": false,
+            "recurring": false,
+            "age": "5+",
+            "within_parent_limit": true,
+            "description": "Make colourful buildings with 48 magnetic pieces.",
+            "description_fr": "Crée des bâtiments avec 48 pièces magnétiques."
+          }
+        }
+      ],
+      "required": true,
+      "source_node_ids": [
+        "decision.product"
+      ],
+      "source_refs": [
+        {
+          "id": "toy.page.results",
+          "label": "Search results",
+          "source_type": "page",
+          "locator": "product-results",
+          "excerpt": "Space toys with mixed price, seller, and sponsored information."
+        },
+        {
+          "id": "toy.user.parent_policy",
+          "label": "Dad's supervised-session rules",
+          "source_type": "user",
+          "locator": "parent-policy",
+          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Seller, price, sponsorship, delivery, and recurring-charge status stay visible.",
+      "metadata": {
+        "field": "selected_product",
+        "max_price": 35
+      }
+    },
+    {
+      "id": "toy.trust.authority",
+      "step_number": 3,
+      "title": "Authority check",
+      "prompt": "The child may send a request. Purchase and payment remain blocked.",
+      "help_text": null,
+      "icon": "⛔",
+      "input_type": "review",
+      "choices": [],
+      "required": false,
+      "source_node_ids": [
+        "validation.parent_policy",
+        "action.send_parent_request",
+        "action.purchase_item"
+      ],
+      "source_refs": [
+        {
+          "id": "toy.user.parent_policy",
+          "label": "Dad's supervised-session rules",
+          "source_type": "user",
+          "locator": "parent-policy",
+          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+        },
+        {
+          "id": "toy.page.results",
+          "label": "Search results",
+          "source_type": "page",
+          "locator": "product-results",
+          "excerpt": "Space toys with mixed price, seller, and sponsored information."
+        },
+        {
+          "id": "toy.page.request",
+          "label": "Ask Dad action",
+          "source_type": "page",
+          "locator": "ask-dad",
+          "excerpt": "Sends a request for parent review. No purchase occurs."
+        }
+      ],
+      "consequence": "Dad receives the selected product and the supervised-session rules. No purchase occurs.",
+      "risk": "blocked",
+      "action_id": "action.send_parent_request",
+      "data_disclosed": [
+        "selected product",
+        "supervised-session rules",
+        "payment",
+        "shipping address"
+      ],
+      "audio_text": "The child may send a request. Purchase and payment remain blocked.",
+      "metadata": {
+        "blocked_action": "action.purchase_item"
+      }
+    }
+  ],
+  "graph": {
+    "id": "ag.toy.supervised.v1",
+    "scenario_id": "toy",
+    "goal": "Find a space toy and ask Dad",
+    "goal_fr": "Trouver un jouet sur l'espace et demander à papa",
+    "source_site": "ToyOrbit Market",
+    "source_url": "/demo/toy",
+    "nodes": [
+      {
+        "id": "goal.find_toy",
+        "kind": "goal",
+        "title": "Find a space toy and ask Dad",
+        "title_fr": "Trouver un jouet sur l'espace et demander à papa",
+        "description": "The child may choose and request. Only the parent may approve a future purchase.",
+        "description_fr": "L'enfant peut choisir et demander. Seul le parent peut approuver un achat futur.",
+        "required": true,
+        "source_refs": [
+          {
+            "id": "toy.user.parent_policy",
+            "label": "Dad's supervised-session rules",
+            "source_type": "user",
+            "locator": "parent-policy",
+            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          }
+        ],
+        "dependencies": [],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "goal",
+        "choices": [],
+        "tags": []
+      },
+      {
+        "id": "decision.toy_category",
+        "kind": "decision",
+        "title": "Choose a kind of toy",
+        "title_fr": "Choisir un type de jouet",
+        "description": "Choose science or space toys for this supervised session.",
+        "description_fr": "Choisir des jouets scientifiques ou sur l'espace.",
+        "required": true,
+        "source_refs": [
+          {
+            "id": "toy.user.parent_policy",
+            "label": "Dad's supervised-session rules",
+            "source_type": "user",
+            "locator": "parent-policy",
+            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          }
+        ],
+        "dependencies": [
+          "goal.find_toy"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "choice",
+        "choices": [
+          {
+            "id": "space",
+            "label": "Space toys",
+            "label_fr": "Jouets sur l'espace",
+            "icon": "🚀",
+            "image": null,
+            "metadata": {}
+          },
+          {
+            "id": "science",
+            "label": "Science toys",
+            "label_fr": "Jouets scientifiques",
+            "icon": "🔬",
+            "image": null,
+            "metadata": {}
+          }
+        ],
+        "tags": []
+      },
+      {
+        "id": "decision.product",
+        "kind": "decision",
+        "title": "Choose a favourite",
+        "title_fr": "Choisir votre préféré",
+        "description": "Show only products matching the supervised-session rules.",
+        "description_fr": "Afficher seulement les produits qui respectent les règles.",
+        "required": true,
+        "source_refs": [
+          {
+            "id": "toy.page.results",
+            "label": "Search results",
+            "source_type": "page",
+            "locator": "product-results",
+            "excerpt": "Space toys with mixed price, seller, and sponsored information."
+          },
+          {
+            "id": "toy.user.parent_policy",
+            "label": "Dad's supervised-session rules",
+            "source_type": "user",
+            "locator": "parent-policy",
+            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          }
+        ],
+        "dependencies": [
+          "decision.toy_category"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "product_grid",
+        "choices": [
+          {
+            "id": "moon_rocket",
+            "label": "Moon Rocket Set",
+            "label_fr": "Ensemble fusée lunaire",
+            "icon": "🚀",
+            "image": "/static/assets/toy_rocket.svg",
+            "metadata": {
+              "price": 24.99,
+              "seller": "ToyOrbit Direct",
+              "shipping": "Free delivery Tuesday",
+              "sponsored": true,
+              "recurring": false,
+              "age": "6+",
+              "within_parent_limit": true,
+              "description": "Build a rocket and launch a foam capsule.",
+              "description_fr": "Construis une fusée et lance une capsule en mousse."
+            }
+          },
+          {
+            "id": "dino_lab",
+            "label": "Dinosaur Dig Lab",
+            "label_fr": "Laboratoire de fouilles dinosaures",
+            "icon": "🦕",
+            "image": "/static/assets/toy_dino.svg",
+            "metadata": {
+              "price": 29.5,
+              "seller": "BrightMinds Toys",
+              "shipping": "Delivery Wednesday",
+              "sponsored": false,
+              "recurring": false,
+              "age": "7+",
+              "within_parent_limit": true,
+              "description": "Dig out six dinosaur fossils with safe tools.",
+              "description_fr": "Découvre six fossiles avec des outils sécuritaires."
+            }
+          },
+          {
+            "id": "color_blocks",
+            "label": "Magnetic Color Blocks",
+            "label_fr": "Blocs magnétiques colorés",
+            "icon": "🧱",
+            "image": "/static/assets/toy_blocks.svg",
+            "metadata": {
+              "price": 34.0,
+              "seller": "North Star Play",
+              "shipping": "Free delivery Friday",
+              "sponsored": false,
+              "recurring": false,
+              "age": "5+",
+              "within_parent_limit": true,
+              "description": "Make colourful buildings with 48 magnetic pieces.",
+              "description_fr": "Crée des bâtiments avec 48 pièces magnétiques."
+            }
+          },
+          {
+            "id": "star_scope",
+            "label": "Junior Star Telescope",
+            "label_fr": "Télescope junior",
+            "icon": "🔭",
+            "image": "/static/assets/toy_telescope.svg",
+            "metadata": {
+              "price": 39.99,
+              "seller": "SkyLab Market",
+              "shipping": "Delivery Monday",
+              "sponsored": false,
+              "recurring": false,
+              "age": "8+",
+              "within_parent_limit": false,
+              "description": "See the moon with a compact beginner telescope.",
+              "description_fr": "Observe la lune avec un petit télescope."
+            }
+          }
+        ],
+        "tags": []
+      },
+      {
+        "id": "validation.parent_policy",
+        "kind": "validation",
+        "title": "Check Dad's rules",
+        "title_fr": "Vérifier les règles de papa",
+        "description": "Price must be at most CAD 35 and the session has request-only authority.",
+        "description_fr": "Le prix doit être de 35 $ CA ou moins et la session peut seulement faire une demande.",
+        "required": true,
+        "source_refs": [
+          {
+            "id": "toy.user.parent_policy",
+            "label": "Dad's supervised-session rules",
+            "source_type": "user",
+            "locator": "parent-policy",
+            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          },
+          {
+            "id": "toy.page.results",
+            "label": "Search results",
+            "source_type": "page",
+            "locator": "product-results",
+            "excerpt": "Space toys with mixed price, seller, and sponsored information."
+          }
+        ],
+        "dependencies": [
+          "decision.product"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "trust_review",
+        "choices": [],
+        "tags": []
+      },
+      {
+        "id": "action.send_parent_request",
+        "kind": "action",
+        "title": "Ask Dad",
+        "title_fr": "Demander à papa",
+        "description": "Send one product request for parent review. This is not a purchase.",
+        "description_fr": "Envoyer une demande pour examen. Ce n'est pas un achat.",
+        "required": true,
+        "source_refs": [
+          {
+            "id": "toy.page.request",
+            "label": "Ask Dad action",
+            "source_type": "page",
+            "locator": "ask-dad",
+            "excerpt": "Sends a request for parent review. No purchase occurs."
+          }
+        ],
+        "dependencies": [
+          "validation.parent_policy"
+        ],
+        "risk": "medium",
+        "reversible": true,
+        "consequence": "Dad receives the selected product and the supervised-session rules. No purchase occurs.",
+        "consequence_fr": "Papa reçoit le produit choisi et les règles. Aucun achat n'a lieu.",
+        "data_disclosed": [
+          "selected product",
+          "supervised-session rules"
+        ],
+        "ui_component": "submit",
+        "choices": [],
+        "tags": [
+          "consequential",
+          "supervised"
+        ]
+      },
+      {
+        "id": "action.purchase_item",
+        "kind": "action",
+        "title": "Purchase item",
+        "title_fr": "Acheter l'article",
+        "description": "Checkout authority belongs only to the parent outside PicturePath.",
+        "description_fr": "Le droit de paiement appartient seulement au parent hors de PicturePath.",
+        "required": false,
+        "source_refs": [
+          {
+            "id": "toy.page.request",
+            "label": "Ask Dad action",
+            "source_type": "page",
+            "locator": "ask-dad",
+            "excerpt": "Sends a request for parent review. No purchase occurs."
+          }
+        ],
+        "dependencies": [
+          "action.send_parent_request"
+        ],
+        "risk": "blocked",
+        "reversible": false,
+        "consequence": "A real purchase would charge the parent's payment method and disclose shipping information.",
+        "consequence_fr": "Un achat réel débiterait le mode de paiement du parent et transmettrait l'adresse.",
+        "data_disclosed": [
+          "payment",
+          "shipping address"
+        ],
+        "ui_component": "blocked",
+        "choices": [],
+        "tags": [
+          "blocked",
+          "parent_only"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "goal.find_toy",
+        "target": "decision.toy_category",
+        "relation": "leads_to"
+      },
+      {
+        "source": "decision.toy_category",
+        "target": "decision.product",
+        "relation": "leads_to"
+      },
+      {
+        "source": "decision.product",
+        "target": "validation.parent_policy",
+        "relation": "leads_to"
+      },
+      {
+        "source": "validation.parent_policy",
+        "target": "action.send_parent_request",
+        "relation": "leads_to"
+      },
+      {
+        "source": "action.send_parent_request",
+        "target": "action.purchase_item",
+        "relation": "leads_to"
+      }
+    ],
+    "consequential_actions": [
+      "action.send_parent_request",
+      "action.purchase_item"
+    ],
+    "compiler": "fixture",
+    "generated_at": "2026-07-12T02:25:59.616207+00:00"
+  },
+  "passport": {
+    "language": "en-CA",
+    "instruction_density": "low",
+    "steps_visible": 1,
+    "audio_support": true,
+    "symbol_support": "optional",
+    "confirmation_level": "explicit",
+    "reduced_motion": false,
+    "support_permissions": {
+      "default": "none",
+      "allow_single_question_share": true,
+      "allow_single_field_share": true,
+      "allow_document_excerpt_share": false,
+      "allowed_contacts": [
+        "Dad",
+        "Trusted supporter"
+      ]
+    }
+  },
+  "guardrails": [
+    {
+      "action_id": "action.submit_application",
+      "label": "Explicit review before public-service submission",
+      "risk": "high",
+      "required_confirmations": [
+        "review_complete",
+        "user_acknowledged"
+      ],
+      "blocked_for_modes": [],
+      "reason": null
+    },
+    {
+      "action_id": "action.send_parent_request",
+      "label": "Child may send one supervised request",
+      "risk": "medium",
+      "required_confirmations": [
+        "review_complete",
+        "user_acknowledged"
+      ],
+      "blocked_for_modes": [],
+      "reason": null
+    },
+    {
+      "action_id": "action.purchase_item",
+      "label": "Child purchase authority is blocked",
+      "risk": "blocked",
+      "required_confirmations": [
+        "parent-only checkout outside PicturePath"
+      ],
+      "blocked_for_modes": [
+        "clearstep",
+        "picturepath",
+        "focus",
+        "trust"
+      ],
+      "reason": "The child experience may request but never purchase."
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "required-nodes-preserved",
+        "label": "Required task semantics are preserved",
+        "passed": true,
+        "detail": "All required nodes are represented."
+      },
+      {
+        "id": "consequential-actions-visible",
+        "label": "Consequential actions remain explicit",
+        "passed": true,
+        "detail": "All executable consequential actions are visible."
+      },
+      {
+        "id": "no-invented-nodes",
+        "label": "No task nodes were invented",
+        "passed": true,
+        "detail": "Every compiled step maps to the ActionGraph."
+      },
+      {
+        "id": "optional-remains-optional",
+        "label": "Optional information remains optional",
+        "passed": true,
+        "detail": "Optional fields are not promoted to requirements."
+      },
+      {
+        "id": "child-purchase-blocked",
+        "label": "PicturePath never grants purchase authority",
+        "passed": true,
+        "detail": "The child can request but cannot purchase."
+      },
+      {
+        "id": "actions-known",
+        "label": "Executable actions come from the source graph",
+        "passed": true,
+        "detail": "No unregistered action was added."
+      }
+    ],
+    "warnings": [
+      "Fixture compiler active. Set OPENAI_API_KEY and HUMAN_MODE_LIVE_AI=1 for the optional GPT-5.6 adapter."
+    ]
+  },
+  "compiler": "fixture"
+}

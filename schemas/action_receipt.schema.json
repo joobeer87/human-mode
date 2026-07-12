@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "Mode": {
+      "enum": [
+        "clearstep",
+        "picturepath",
+        "focus",
+        "trust"
+      ],
+      "title": "Mode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "receipt_id": {
+      "title": "Receipt Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/Mode"
+    },
+    "action_id": {
+      "title": "Action Id",
+      "type": "string"
+    },
+    "outcome": {
+      "title": "Outcome",
+      "type": "string"
+    },
+    "values": {
+      "additionalProperties": true,
+      "title": "Values",
+      "type": "object"
+    },
+    "disclosures": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Disclosures",
+      "type": "array"
+    },
+    "supporter_shares": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Supporter Shares",
+      "type": "array"
+    },
+    "source_node_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Node Ids",
+      "type": "array"
+    },
+    "statement": {
+      "title": "Statement",
+      "type": "string"
+    },
+    "integrity_sha256": {
+      "title": "Integrity Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "receipt_id",
+    "created_at",
+    "scenario_id",
+    "mode",
+    "action_id",
+    "outcome",
+    "values",
+    "disclosures",
+    "supporter_shares",
+    "source_node_ids",
+    "statement",
+    "integrity_sha256"
+  ],
+  "title": "ActionReceipt",
+  "type": "object"
+}

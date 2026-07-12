@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "human-mode-v0.4-codex-20260711T180500Z",
+  "product": "Human Mode",
+  "internal_codename": "MEAT Mode",
+  "version": "0.4.0",
+  "start_file": "AGENTS.md",
+  "required_reading": [
+    "codex/START_HERE.md",
+    "codex/CURRENT_STATE.json",
+    "codex/KNOWN_LIMITATIONS.md",
+    "codex/TASK_BOARD.json",
+    "codex/DEFINITION_OF_DONE.md"
+  ],
+  "setup": ".codex/setup.sh",
+  "setup_windows": ".codex/setup.ps1",
+  "fast_validation": ".codex/validate_fast.sh",
+  "fast_validation_windows": ".codex/validate_fast.ps1",
+  "full_validation": ".codex/validate_full.sh",
+  "full_validation_windows": ".codex/validate_full.ps1",
+  "machine_contracts": [
+    "app_io_manifest.json",
+    "codex/TASK_BOARD.json",
+    "codex/CURRENT_STATE.json",
+    "codex/VALIDATION_MATRIX.json",
+    "schemas/live_page_snapshot.schema.json",
+    "schemas/live_compilation_result.schema.json"
+  ],
+  "operator_decisions": [
+    "Human Mode is user-owned, not a site bubble.",
+    "ClearStep is the launch wedge; broader modes share one platform.",
+    "Live adapter remains read-only.",
+    "No field values are captured.",
+    "GPT-5.6 may adapt wording only.",
+    "Do not claim automatic accessibility compliance."
+  ],
+  "next_task": "HM-041",
+  "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
+}

@@ -1,0 +1,365 @@
+{
+  "$defs": {
+    "LiveElement": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Element Id",
+          "type": "string"
+        },
+        "tag": {
+          "enum": [
+            "input",
+            "select",
+            "textarea",
+            "button",
+            "a"
+          ],
+          "title": "Tag",
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "input_type": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Type"
+        },
+        "label": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "accessible_name": {
+          "default": "",
+          "maxLength": 400,
+          "title": "Accessible Name",
+          "type": "string"
+        },
+        "selector": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Options",
+          "type": "array"
+        },
+        "value_state": {
+          "default": "not-applicable",
+          "enum": [
+            "not-applicable",
+            "not-inspected",
+            "empty-not-transmitted",
+            "present-not-transmitted",
+            "sensitive-omitted"
+          ],
+          "title": "Value State",
+          "type": "string"
+        },
+        "autocomplete": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Autocomplete"
+        }
+      },
+      "required": [
+        "element_id",
+        "tag",
+        "label",
+        "selector"
+      ],
+      "title": "LiveElement",
+      "type": "object"
+    },
+    "LiveFormSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "selector": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        },
+        "method": {
+          "default": "unknown",
+          "enum": [
+            "get",
+            "post",
+            "dialog",
+            "unknown"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "action_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Url"
+        },
+        "control_count": {
+          "minimum": 0,
+          "title": "Control Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "selector",
+        "control_count"
+      ],
+      "title": "LiveFormSummary",
+      "type": "object"
+    },
+    "LiveHeading": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 280,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "selector": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "text",
+        "selector"
+      ],
+      "title": "LiveHeading",
+      "type": "object"
+    },
+    "LivePrivacyReport": {
+      "additionalProperties": false,
+      "properties": {
+        "values_transmitted": {
+          "const": false,
+          "default": false,
+          "title": "Values Transmitted",
+          "type": "boolean"
+        },
+        "query_parameters_removed": {
+          "default": true,
+          "title": "Query Parameters Removed",
+          "type": "boolean"
+        },
+        "fragment_removed": {
+          "default": true,
+          "title": "Fragment Removed",
+          "type": "boolean"
+        },
+        "hidden_controls_omitted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Hidden Controls Omitted",
+          "type": "integer"
+        },
+        "password_controls_omitted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Password Controls Omitted",
+          "type": "integer"
+        },
+        "sensitive_attributes_omitted": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sensitive Attributes Omitted",
+          "type": "array"
+        }
+      },
+      "title": "LivePrivacyReport",
+      "type": "object"
+    },
+    "LiveTextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "paragraph",
+          "enum": [
+            "paragraph",
+            "list-item",
+            "notice",
+            "legend",
+            "label",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "selector": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "selector"
+      ],
+      "title": "LiveTextBlock",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "human-mode-live-page/0.4",
+      "default": "human-mode-live-page/0.4",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "page_id": {
+      "title": "Page Id",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "origin": {
+      "title": "Origin",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "language": {
+      "default": "und",
+      "maxLength": 40,
+      "title": "Language",
+      "type": "string"
+    },
+    "captured_at": {
+      "title": "Captured At",
+      "type": "string"
+    },
+    "headings": {
+      "items": {
+        "$ref": "#/$defs/LiveHeading"
+      },
+      "maxItems": 40,
+      "title": "Headings",
+      "type": "array"
+    },
+    "text_blocks": {
+      "items": {
+        "$ref": "#/$defs/LiveTextBlock"
+      },
+      "maxItems": 100,
+      "title": "Text Blocks",
+      "type": "array"
+    },
+    "elements": {
+      "items": {
+        "$ref": "#/$defs/LiveElement"
+      },
+      "maxItems": 160,
+      "title": "Elements",
+      "type": "array"
+    },
+    "forms": {
+      "items": {
+        "$ref": "#/$defs/LiveFormSummary"
+      },
+      "maxItems": 20,
+      "title": "Forms",
+      "type": "array"
+    },
+    "manifest_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Manifest Url"
+    },
+    "privacy": {
+      "$ref": "#/$defs/LivePrivacyReport"
+    }
+  },
+  "required": [
+    "url",
+    "origin",
+    "title"
+  ],
+  "title": "LivePageSnapshot",
+  "type": "object"
+}

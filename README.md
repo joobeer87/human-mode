@@ -1,0 +1,223 @@
+# Human Mode MVP — v0.4.0
+
+> **Responsive design taught websites to adapt to screens. Human Mode teaches websites to adapt to people.**
+
+Human Mode is a user-owned interaction runtime. It maps a website task into an explicit **ActionGraph**, renders a mode-specific path, verifies that required, optional, disclosure, and consequence semantics remain intact, and keeps deterministic control over anything that could affect the outside world.
+
+The internal code name is **MEAT Mode**: **Meaning, Evidence, Actions, Trust**.
+
+Human Mode is not a site-controlled accessibility bubble, an automatic compliance product, or an autonomous browser agent.
+
+## v0.4 milestone: a real read-only page adapter
+
+The new Chromium Manifest V3 extension can inspect the active page after an explicit user action and compile a **candidate** ActionGraph from live structure and accessible labels.
+
+It captures:
+
+- sanitized origin and path;
+- page title, language, headings, and bounded text blocks;
+- visible interactive element type, label, selector, required state, disabled state, and option labels;
+- form method and a sanitized action path;
+- a declared `human-mode.json` manifest URL when present.
+
+It does **not** capture:
+
+- form-field values or checked state;
+- passwords, selected files, form payloads, cookies, local storage, session storage, or browser history;
+- URL query parameters or fragments.
+
+The live adapter has no action authority. Every generated live step has:
+
+```json
+{"read_only": true, "action_id": null}
+```
+
+The extension can highlight source evidence only after the user selects **Show on original page**. It contains no click, fill, submit, purchase, deletion, navigation, or messaging command.
+
+## Existing product journeys
+
+### ClearStep
+
+A synthetic public-service task for adults who benefit from one clear, safe decision at a time:
+
+- age-appropriate plain language and optional speech;
+- one meaningful step at a time;
+- source-linked PDF evidence;
+- one-question supporter sharing with explicit consent;
+- optional information staying optional;
+- deterministic review before simulated submission;
+- integrity receipt.
+
+### PicturePath
+
+A parent-supervised, pre-reader toy-selection flow:
+
+- visual and spoken choices;
+- parent-defined category and price policy;
+- seller, sponsorship, delivery, and recurring-charge disclosure;
+- child authority limited to a request;
+- no checkout, payment, account, or address capability.
+
+### Platform modes
+
+- **ClearStep:** one clear decision at a time.
+- **Focus:** required work first, unrelated material suppressed.
+- **Trust:** disclosure and consequence-bearing controls brought forward.
+- **PicturePath:** visual and audio presentation with no added authority.
+
+## Architecture at a glance
+
+```text
+live page after explicit user action
+DOM structure + accessible labels + required state
+                │
+                ▼
+       redacted LivePageSnapshot
+     no values · no query · no cookies
+                │
+                ▼
+        candidate ActionGraph
+ meaning · evidence · actions · trust
+                │
+      mode + Interaction Passport
+                │
+                ▼
+     deterministic canonical steps
+ optional GPT-5.6 wording-only pass
+                │
+                ▼
+         semantic verification
+                │
+                ▼
+      read-only adaptive side panel
+ source highlight only on user request
+```
+
+## Run the application
+
+Python 3.11+ is required.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+python app.py
+```
+
+On Windows PowerShell:
+
+```powershell
+.\\.codex\\setup.ps1
+.\\.venv\\Scripts\\python.exe app.py
+```
+
+Open:
+
+- Product: `http://127.0.0.1:8000/`
+- Synthetic live page: `http://127.0.0.1:8000/demo/live`
+- Side-panel preview: `http://127.0.0.1:8000/extension/sidepanel.html?preview=1`
+- API: `http://127.0.0.1:8000/docs`
+
+No API key is needed for deterministic operation.
+
+### Optional GPT-5.6 wording pass
+
+GPT-5.6 may propose titles, prompts, and help text. It cannot add fields, alter optionality, change consequences, or grant action authority. A deterministic verifier rejects drift.
+
+```bash
+export OPENAI_API_KEY='...'
+export HUMAN_MODE_LIVE_AI=1
+export HUMAN_MODE_MODEL='gpt-5.6'
+python app.py
+```
+
+## Install the browser extension
+
+1. Start the local Human Mode application.
+2. Open `chrome://extensions` in an unrestricted Chromium-based browser.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select `browser_extension/`.
+5. Open an `http` or `https` page.
+6. Select the Human Mode toolbar action and press **Compile this page**.
+
+Arbitrary-site origin access is optional and requested only for the active site when the user presses compile. The fixed host permissions cover only the local compiler.
+
+## Validate
+
+```bash
+bash scripts/validate.sh
+```
+
+The default suite checks:
+
+1. Python and JavaScript syntax.
+2. Existing UI structure and motion contracts.
+3. Manifest V3 assets and least-privilege permissions.
+4. Seven JSON Schemas and generated examples.
+5. Eight fixture scenario/mode routes plus one live route.
+6. Thirty-three unit and API tests.
+7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
+8. The full inherited browser journey when the environment permits localhost navigation.
+
+A managed browser may prevent unpacked extension installation or all URL navigation. In that case, the validator records the skip and still executes the production extension scripts in a serverless Chromium harness. A real unpacked-extension smoke remains required before production or challenge submission.
+
+## Codex handoff
+
+Codex should begin with:
+
+1. [`AGENTS.md`](AGENTS.md)
+2. [`codex/START_HERE.md`](codex/START_HERE.md)
+3. [`codex/CURRENT_STATE.json`](codex/CURRENT_STATE.json)
+4. [`codex/TASK_BOARD.md`](codex/TASK_BOARD.md)
+5. [`codex/DEFINITION_OF_DONE.md`](codex/DEFINITION_OF_DONE.md)
+
+Bootstrap a clean environment:
+
+```bash
+bash .codex/setup.sh
+```
+
+On Windows, use `.\\.codex\\setup.ps1`.
+
+Run the fast contract suite:
+
+```bash
+bash .codex/validate_fast.sh
+```
+
+On Windows, use `.\\.codex\\validate_fast.ps1`.
+
+The handoff includes machine-readable tasks, acceptance tests, worktree lanes, architecture decisions, known limitations, and copy-ready Codex prompts.
+
+## Repository map
+
+```text
+AGENTS.md                 repository-wide Codex operating contract
+.codex/                   deterministic setup and fast validation
+browser_extension/        user-owned Manifest V3 read-only adapter
+codex/                    task board, prompts, state, and handoff records
+human_mode/               models, compilers, verifier, guards, API
+static/                   product UI and synthetic source websites
+schemas/                  machine-readable contracts
+scripts/                  generation, validation, smoke, and capture tools
+tests/                    unit/API tests and live snapshot fixture
+evidence/                 generated examples, screenshots, and run evidence
+docs/                     product, architecture, safety, and release records
+app_io_manifest.json       application handoff surface
+```
+
+## Non-negotiable boundaries
+
+- The source website remains the transaction source of truth.
+- A mode is user-selected; disability is never inferred.
+- Human Mode does not claim to make a site legally compliant.
+- Live capture never includes field values, credentials, files, cookies, or storage.
+- Live compilation never creates executable action authority.
+- Consequential actions in fixture demos remain deterministic and explicitly confirmed.
+- PicturePath can request but cannot purchase.
+- Supporter sharing exposes exactly one approved ActionGraph node.
+- Synthetic evidence is labeled synthetic.
+
+## License
+
+MIT. Synthetic demo assets are original to this MVP.

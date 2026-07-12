@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "app_id": "human-mode-mvp",
+  "display_name": "Human Mode MVP",
+  "internal_codename": "MEAT Mode",
+  "version": "0.4.0",
+  "entrypoints": {
+    "web": "http://127.0.0.1:8000/",
+    "python": "app.py",
+    "health": "/api/health",
+    "openapi": "/docs",
+    "live_demo": "/demo/live",
+    "live_compile": "/api/live/compile",
+    "extension_preview": "/extension/sidepanel.html?preview=1",
+    "chromium_extension": "browser_extension/manifest.json",
+    "codex_start": "AGENTS.md"
+  },
+  "inputs": [
+    "controlled scenario_id: transit|toy",
+    "mode: clearstep|picturepath|focus|trust",
+    "InteractionPassport",
+    "redacted LivePageSnapshot with structure and labels only",
+    "optional user_goal",
+    "optional OPENAI_API_KEY with HUMAN_MODE_LIVE_AI=1"
+  ],
+  "outputs": [
+    "verified CompiledExperience",
+    "candidate live ActionGraph",
+    "read-only source-linked live steps",
+    "deterministic action decision for controlled fixtures",
+    "scoped supporter share",
+    "integrity receipt",
+    "human-mode.json website manifest"
+  ],
+  "safety": {
+    "live_adapter_read_only": true,
+    "live_field_values_captured": false,
+    "live_query_or_fragment_captured": false,
+    "live_click_fill_submit": false,
+    "real_external_actions": false,
+    "real_payment": false,
+    "real_purchase": false,
+    "medical_diagnosis_collected": false,
+    "automatic_accessibility_compliance_claim": false
+  },
+  "provenance": {
+    "demo_sites": "synthetic",
+    "demo_documents": "synthetic",
+    "fixture_compiler": "deterministic",
+    "live_graph_status": "candidate unless backed by a website-authored manifest",
+    "live_model_adapter": "optional, wording-only, and schema-constrained"
+  },
+  "handoff": {
+    "operator_contract": "AGENTS.md",
+    "codex_start": "codex/START_HERE.md",
+    "current_state": "codex/CURRENT_STATE.json",
+    "task_board": "codex/TASK_BOARD.json",
+    "validation_matrix": "codex/VALIDATION_MATRIX.json"
+  }
+}

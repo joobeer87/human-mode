@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Community Recreation Access Pass</title>
+  <meta name="description" content="Synthetic public-service application used to validate Human Mode's read-only live-page adapter.">
+  <style>
+    :root{--ink:#17211d;--muted:#627069;--paper:#f6f5ee;--panel:#fffef9;--line:#d9ddd5;--green:#164f3d;--sun:#f0c15f;--red:#9c3d2b}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{background:var(--green);color:white;padding:16px 5vw;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:-.02em}.nav{display:flex;gap:22px;font-size:14px;opacity:.9}
+    main{width:min(1080px,92vw);margin:42px auto 80px;display:grid;grid-template-columns:1fr 300px;gap:30px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--green);font-size:12px;font-weight:800}h1{font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.045em;margin:10px 0 16px}.lede{font-size:19px;color:var(--muted);max-width:720px}.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 14px 50px rgba(29,47,39,.07)}form{margin-top:28px}.field{margin:0 0 24px}.field label,.field legend{font-weight:750;display:block;margin-bottom:8px}.hint{font-size:13px;color:var(--muted);margin:6px 0}.required{font-size:12px;color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.08em}input,select,textarea{width:100%;padding:13px 14px;border:1px solid #aeb8b1;border-radius:12px;background:#fff;font:inherit}input:focus,select:focus,textarea:focus{outline:3px solid rgba(22,79,61,.2);border-color:var(--green)}fieldset{border:0;padding:0;margin:0 0 24px}.radio,.check{display:flex;gap:10px;align-items:flex-start;margin:9px 0}.radio input,.check input{width:auto;margin-top:5px}.radio label,.check label{font-weight:500;margin:0}.notice{border-left:4px solid var(--sun);background:#fff8df;padding:15px 18px;border-radius:0 12px 12px 0;margin:22px 0}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}button{border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#e8ece8;color:var(--green)}aside h2{font-size:20px}.steps{padding-left:20px;color:var(--muted)}.support{color:var(--green);font-weight:750}.fine{font-size:12px;color:var(--muted)}
+    .human-mode-live-highlight{outline:5px solid #ffbd2e!important;outline-offset:5px!important;box-shadow:0 0 0 10px rgba(255,189,46,.23)!important;border-radius:10px!important}
+    @media(max-width:800px){main{grid-template-columns:1fr}.nav{display:none}aside{order:-1}}
+  </style>
+</head>
+<body>
+<header><div class="brand">Northstar Community</div><nav class="nav" aria-label="Primary"><span>Programs</span><span>Passes</span><span>Help</span></nav></header>
+<main>
+  <section>
+    <p class="eyebrow">Community access</p>
+    <h1>Apply for a reduced-fee recreation pass</h1>
+    <p class="lede">This pass helps eligible residents access pools, fitness centres, and community programs at a lower cost.</p>
+    <div class="notice" role="note"><strong>Before you start:</strong> have one document showing eligibility. Your application is reviewed within ten business days.</div>
+    <form id="recreation-pass-form" method="post" action="/synthetic-submit?session=not-shared">
+      <input type="hidden" name="csrf_token" value="synthetic-secret-token">
+      <div class="field">
+        <label for="legalName">Legal name <span class="required">Required</span></label>
+        <p class="hint" id="legalNameHelp">Enter the name shown on your supporting document.</p>
+        <input id="legalName" name="legal_name" autocomplete="name" aria-describedby="legalNameHelp" required value="A value that must never leave the page">
+      </div>
+      <div class="field">
+        <label for="email">Email address <span class="required">Required</span></label>
+        <input id="email" name="email" type="email" autocomplete="email" required value="private@example.invalid">
+      </div>
+      <div class="field">
+        <label for="phone">Telephone number <span class="fine">Optional</span></label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" value="555-0101">
+      </div>
+      <fieldset>
+        <legend>Which program are you applying through? <span class="required">Required</span></legend>
+        <div class="radio"><input id="programIncome" type="radio" name="program" value="income" required><label for="programIncome">Income-qualified access</label></div>
+        <div class="radio"><input id="programDisability" type="radio" name="program" value="disability"><label for="programDisability">Disability support program</label></div>
+        <div class="radio"><input id="programNewcomer" type="radio" name="program" value="newcomer"><label for="programNewcomer">Newcomer settlement program</label></div>
+      </fieldset>
+      <div class="field">
+        <label for="document">Eligibility document <span class="required">Required</span></label>
+        <p class="hint">Accepted formats: PDF, JPG, or PNG. Do not include unrelated medical details.</p>
+        <input id="document" name="eligibility_document" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+      </div>
+      <div class="field">
+        <label for="accessPin">Private account PIN</label>
+        <p class="hint">Sensitive field included to prove that Human Mode does not read password values.</p>
+        <input id="accessPin" name="pin" type="password" autocomplete="current-password" value="never-capture-this">
+      </div>
+      <div class="check"><input id="consent" name="consent" type="checkbox" required><label for="consent">I consent to Northstar reviewing the information and document in this application. <span class="required">Required</span></label></div>
+      <div class="check"><input id="newsletter" name="newsletter" type="checkbox"><label for="newsletter">Send me optional recreation-program news by email.</label></div>
+      <div class="actions">
+        <button class="secondary" type="button" id="saveProgress">Save progress</button>
+        <button class="primary" type="submit" id="sendApplication">Send application</button>
+      </div>
+    </form>
+  </section>
+  <aside class="card">
+    <h2>What happens next</h2>
+    <ol class="steps"><li>We review the application.</li><li>We may ask for clarification.</li><li>Approved passes arrive by email.</li></ol>
+    <p><a class="support" href="/help/access-pass">Get accessible application help</a></p>
+    <p class="fine">Synthetic demonstration only. No data is sent and no application can be submitted.</p>
+  </aside>
+</main>
+<script>
+  document.querySelector('form').addEventListener('submit', event => { event.preventDefault(); alert('Synthetic demo: no application was sent.'); });
+</script>
+</body>
+</html>

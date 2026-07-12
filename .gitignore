@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env*
+!.env.example
+.DS_Store
+evidence/screenshots/*.png
+evidence/e2e_result.json
+evidence/server.log
+
+# Local Aurora control-plane state is never part of the public project.
+.aurora-local/
+
+# Private build-environment and framework provenance from source handoffs.
+evidence/aurora_boot_status*.json
+evidence/capability_envelope*.json
+evidence/environment_fingerprint*.json
+evidence/file_hashes.sha256
+evidence/inherited_v0_3/
+evidence/release_manifest*.json
+evidence/run_manifest*.json
+evidence/validation_*.txt
+evidence/validation_report*.json

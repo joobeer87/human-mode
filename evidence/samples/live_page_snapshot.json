@@ -1,0 +1,221 @@
+{
+  "schema_version": "human-mode-live-page/0.4",
+  "page_id": "live-recreation-pass",
+  "url": "https://services.example.test/access-pass",
+  "origin": "https://services.example.test",
+  "title": "Community Recreation Access Pass",
+  "language": "en-CA",
+  "captured_at": "2026-07-11T18:05:00+00:00",
+  "headings": [
+    {
+      "level": 1,
+      "text": "Apply for a reduced-fee recreation pass",
+      "selector": "h1"
+    },
+    {
+      "level": 2,
+      "text": "What happens next",
+      "selector": "aside h2"
+    }
+  ],
+  "text_blocks": [
+    {
+      "kind": "paragraph",
+      "text": "This pass helps eligible residents access community programs at a lower cost.",
+      "selector": ".lede"
+    },
+    {
+      "kind": "notice",
+      "text": "Have one document showing eligibility before you start.",
+      "selector": "[role='note']"
+    }
+  ],
+  "elements": [
+    {
+      "element_id": "legalName",
+      "tag": "input",
+      "role": null,
+      "input_type": "text",
+      "label": "Legal name Required",
+      "accessible_name": "Legal name Required",
+      "selector": "#legalName",
+      "required": true,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-inspected",
+      "autocomplete": "name"
+    },
+    {
+      "element_id": "email",
+      "tag": "input",
+      "role": null,
+      "input_type": "email",
+      "label": "Email address Required",
+      "accessible_name": "Email address Required",
+      "selector": "#email",
+      "required": true,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-inspected",
+      "autocomplete": "email"
+    },
+    {
+      "element_id": "phone",
+      "tag": "input",
+      "role": null,
+      "input_type": "tel",
+      "label": "Telephone number Optional",
+      "accessible_name": "Telephone number Optional",
+      "selector": "#phone",
+      "required": false,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-inspected",
+      "autocomplete": "tel"
+    },
+    {
+      "element_id": "programIncome",
+      "tag": "input",
+      "role": null,
+      "input_type": "radio",
+      "label": "Income-qualified access",
+      "accessible_name": "Income-qualified access",
+      "selector": "#programIncome",
+      "required": true,
+      "disabled": false,
+      "options": [
+        "Income-qualified access"
+      ],
+      "value_state": "not-inspected",
+      "autocomplete": null
+    },
+    {
+      "element_id": "programDisability",
+      "tag": "input",
+      "role": null,
+      "input_type": "radio",
+      "label": "Disability support program",
+      "accessible_name": "Disability support program",
+      "selector": "#programDisability",
+      "required": false,
+      "disabled": false,
+      "options": [
+        "Disability support program"
+      ],
+      "value_state": "not-inspected",
+      "autocomplete": null
+    },
+    {
+      "element_id": "document",
+      "tag": "input",
+      "role": null,
+      "input_type": "file",
+      "label": "Eligibility document Required",
+      "accessible_name": "Eligibility document Required",
+      "selector": "#document",
+      "required": true,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-inspected",
+      "autocomplete": null
+    },
+    {
+      "element_id": "accessPin",
+      "tag": "input",
+      "role": null,
+      "input_type": "password",
+      "label": "Private account PIN",
+      "accessible_name": "Private account PIN",
+      "selector": "#accessPin",
+      "required": false,
+      "disabled": false,
+      "options": [],
+      "value_state": "sensitive-omitted",
+      "autocomplete": "current-password"
+    },
+    {
+      "element_id": "consent",
+      "tag": "input",
+      "role": null,
+      "input_type": "checkbox",
+      "label": "I consent to review of this application Required",
+      "accessible_name": "I consent to review of this application Required",
+      "selector": "#consent",
+      "required": true,
+      "disabled": false,
+      "options": [
+        "I consent to review of this application Required"
+      ],
+      "value_state": "not-inspected",
+      "autocomplete": null
+    },
+    {
+      "element_id": "newsletter",
+      "tag": "input",
+      "role": null,
+      "input_type": "checkbox",
+      "label": "Send me optional recreation-program news by email",
+      "accessible_name": "Send me optional recreation-program news by email",
+      "selector": "#newsletter",
+      "required": false,
+      "disabled": false,
+      "options": [
+        "Send me optional recreation-program news by email"
+      ],
+      "value_state": "not-inspected",
+      "autocomplete": null
+    },
+    {
+      "element_id": "saveProgress",
+      "tag": "button",
+      "role": null,
+      "input_type": "button",
+      "label": "Save progress",
+      "accessible_name": "Save progress",
+      "selector": "#saveProgress",
+      "required": false,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-applicable",
+      "autocomplete": null
+    },
+    {
+      "element_id": "sendApplication",
+      "tag": "button",
+      "role": null,
+      "input_type": "submit",
+      "label": "Send application",
+      "accessible_name": "Send application",
+      "selector": "#sendApplication",
+      "required": false,
+      "disabled": false,
+      "options": [],
+      "value_state": "not-applicable",
+      "autocomplete": null
+    }
+  ],
+  "forms": [
+    {
+      "selector": "#recreation-pass-form",
+      "method": "post",
+      "action_url": "https://services.example.test/synthetic-submit",
+      "control_count": 12
+    }
+  ],
+  "manifest_url": null,
+  "privacy": {
+    "values_transmitted": false,
+    "query_parameters_removed": true,
+    "fragment_removed": true,
+    "hidden_controls_omitted": 1,
+    "password_controls_omitted": 1,
+    "sensitive_attributes_omitted": [
+      "value",
+      "checked state",
+      "files",
+      "form data",
+      "cookies",
+      "local storage"
+    ]
+  }
+}

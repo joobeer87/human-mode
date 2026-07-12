@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "SupportPermissions": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "enum": [
+            "none",
+            "ask_each_time"
+          ],
+          "type": "string",
+          "default": "none",
+          "title": "Default"
+        },
+        "allow_single_question_share": {
+          "default": true,
+          "title": "Allow Single Question Share",
+          "type": "boolean"
+        },
+        "allow_single_field_share": {
+          "default": true,
+          "title": "Allow Single Field Share",
+          "type": "boolean"
+        },
+        "allow_document_excerpt_share": {
+          "default": false,
+          "title": "Allow Document Excerpt Share",
+          "type": "boolean"
+        },
+        "allowed_contacts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Contacts",
+          "type": "array"
+        }
+      },
+      "title": "SupportPermissions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "language": {
+      "default": "en-CA",
+      "enum": [
+        "en-CA",
+        "fr-CA"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "instruction_density": {
+      "default": "low",
+      "enum": [
+        "low",
+        "standard"
+      ],
+      "title": "Instruction Density",
+      "type": "string"
+    },
+    "steps_visible": {
+      "default": 1,
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Steps Visible",
+      "type": "integer"
+    },
+    "audio_support": {
+      "default": true,
+      "title": "Audio Support",
+      "type": "boolean"
+    },
+    "symbol_support": {
+      "default": "optional",
+      "enum": [
+        "on",
+        "optional",
+        "off"
+      ],
+      "title": "Symbol Support",
+      "type": "string"
+    },
+    "confirmation_level": {
+      "default": "explicit",
+      "enum": [
+        "standard",
+        "explicit"
+      ],
+      "title": "Confirmation Level",
+      "type": "string"
+    },
+    "reduced_motion": {
+      "default": false,
+      "title": "Reduced Motion",
+      "type": "boolean"
+    },
+    "support_permissions": {
+      "$ref": "#/$defs/SupportPermissions"
+    }
+  },
+  "title": "InteractionPassport",
+  "type": "object"
+}

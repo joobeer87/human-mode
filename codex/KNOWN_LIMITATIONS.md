@@ -1,0 +1,12 @@
+# Known Limitations
+
+1. **No true unpacked-extension smoke in this environment.** Managed Chromium blocks all URL navigation and unpacked extension installation. Production scripts were executed in a serverless browser harness; HM-041 remains mandatory.
+2. **DOM-first capture.** The adapter uses accessible labels available through DOM APIs. It does not yet fuse a browser accessibility-tree snapshot or rendered screenshot.
+3. **Element-level decisions.** Radio groups are currently represented as individual controls rather than one semantic group.
+4. **Capture IDs are not yet stable across sessions.** Graph identity is stable per source URL and goal, but source-node IDs can depend on current element IDs/order.
+5. **Candidate semantics only.** Without a validated partner manifest, live graphs are inferred and may be wrong.
+6. **No arbitrary-web reliability claim.** Shadow DOM, cross-origin iframes, SPAs, dynamic validation, duplicate IDs, and hostile markup need adversarial coverage.
+7. **Optional GPT-5.6 path not live-smoke-tested.** The wording-only integration exists, but no external API key was authorized in this run.
+8. **No real action execution.** This is intentional. Click, fill, submit, payment, purchase, deletion, and communication remain absent.
+9. **No effectiveness claim.** ClearStep requires co-design and validation with adults from the intended community.
+10. **Synthetic evidence.** Services, identities, products, metrics, and outcomes are fictional.

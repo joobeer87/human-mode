@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0",
+  "project": "Human Mode / MEAT Mode",
+  "release": "0.4.0",
+  "updated_at": "2026-07-12T02:24:56Z",
+  "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
+  "tasks": [
+    {
+      "id": "HM-041",
+      "title": "Run a true unpacked-extension end-to-end smoke",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "extension-runtime",
+      "parallelizable": true,
+      "dependencies": [],
+      "allowed_paths": [
+        "browser_extension/**",
+        "scripts/extension_e2e.py",
+        "evidence/**",
+        "codex/**",
+        "docs/RELEASE_NOTES_v0_4.md"
+      ],
+      "goal": "Prove the production MV3 package in an unrestricted Chromium profile rather than a serverless script harness.",
+      "acceptance": [
+        "Load browser_extension/ as unpacked MV3 in a clean unrestricted Chromium profile.",
+        "Open the synthetic /demo/live page and open the real side panel from the toolbar action.",
+        "Grant only the active origin after pressing Compile this page.",
+        "Capture and compile the page; seven semantic checks pass and every live step remains action_id=null.",
+        "Intercept or log the request payload and prove all canary field values, hidden token, password, query, and fragment are absent.",
+        "Use Show on original page and capture the real source highlight.",
+        "Record Chromium version, extension ID, screenshots, console errors, and pass/fail in evidence/extension_e2e.json.",
+        "Update codex/CURRENT_STATE.json without representing skipped checks as passed."
+      ],
+      "tests": [
+        "python scripts/validate_extension.py",
+        "python scripts/extension_e2e.py",
+        "bash .codex/validate_fast.sh"
+      ],
+      "rollback": "Revert only HM-041 commits; no schema migration should be required."
+    },
+    {
+      "id": "HM-042",
+      "title": "Add adversarial privacy and structure fixtures",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "privacy-verification",
+      "parallelizable": true,
+      "dependencies": [],
+      "allowed_paths": [
+        "tests/**",
+        "static/adversarial/**",
+        "scripts/live_adapter_smoke.py",
+        "human_mode/live_models.py",
+        "human_mode/live_adapter.py",
+        "schemas/**",
+        "evidence/samples/**",
+        "codex/**"
+      ],
+      "goal": "Prove zero-value capture and semantic preservation across hostile or ambiguous page structures.",
+      "acceptance": [
+        "Add fixtures for duplicate IDs, unlabeled controls, shadow DOM, dynamic required state, radio groups, ambiguous buttons, hidden controls, and malicious canary values.",
+        "No canary value appears in snapshots, logs, ActionGraphs, API results, or screenshots.",
+        "Unsupported or ambiguous structures produce explicit warnings rather than invented certainty.",
+        "Every generated live step remains read-only and source-linked.",
+        "Add regression tests for each fixture class and update generated schemas only through scripts/generate_artifacts.py."
+      ],
+      "tests": [
+        "pytest -q tests/test_live_adapter.py",
+        "python scripts/live_adapter_smoke.py",
+        "bash .codex/validate_fast.sh"
+      ],
+      "rollback": "Remove the new fixtures and task-scoped adapter changes, regenerate artifacts, and rerun the fast suite."
+    },
+    {
+      "id": "HM-043",
+      "title": "Stabilize semantic IDs and group related controls",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "graph-fidelity",
+      "parallelizable": true,
+      "dependencies": [],
+      "allowed_paths": [
+        "human_mode/live_adapter.py",
+        "human_mode/live_models.py",
+        "tests/**",
+        "schemas/**",
+        "evidence/samples/**",
+        "docs/ARCHITECTURE.md",
+        "codex/**"
+      ],
+      "goal": "Make recompilations stable and represent fieldset/radio groups as one meaningful decision instead of unrelated controls.",
+      "acceptance": [
+        "The same unchanged page produces stable graph and source-node IDs across two captures.",
+        "A radio or checkbox group with a common legend compiles as one decision with choices.",
+        "Required group semantics are preserved without falsely requiring every radio option.",
+        "Source selectors for every grouped choice remain inspectable.",
+        "Mode changes do not change semantic IDs.",
+        "All existing privacy and authority tests remain green."
+      ],
+      "tests": [
+        "pytest -q tests/test_live_adapter.py",
+        "python scripts/validate_artifacts.py",
+        "bash .codex/validate_fast.sh"
+      ],
+      "rollback": "Restore v0.4 element-level IDs and regenerate schemas/samples."
+    },
+    {
+      "id": "HM-044",
+      "title": "Smoke-test GPT-5.6 wording adaptation with semantic diff evidence",
+      "priority": "P0",
+      "status": "blocked_authorization",
+      "lane": "model-integration",
+      "parallelizable": true,
+      "dependencies": [
+        "Explicit operator authorization and an API key"
+      ],
+      "allowed_paths": [
+        "human_mode/openai_adapter.py",
+        "human_mode/live_adapter.py",
+        "tests/**",
+        "scripts/gpt56_smoke.py",
+        "evidence/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Demonstrate a material GPT-5.6 contribution while proving that model output cannot alter task semantics or authority.",
+      "acceptance": [
+        "Use the official Responses API and the configured GPT-5.6 model only after authorization.",
+        "Store no API key or raw private page values.",
+        "Capture the deterministic pre-model steps, model wording plan, post-model steps, semantic diff, verifier result, latency, and token metadata when available.",
+        "Adversarially request added authority and prove the schema/verifier rejects it.",
+        "Fallback to deterministic wording on any API, schema, or verifier failure.",
+        "Mark the evidence as live-model or fixture; do not blur the distinction."
+      ],
+      "tests": [
+        "python scripts/gpt56_smoke.py",
+        "pytest -q",
+        "bash .codex/validate_fast.sh"
+      ],
+      "rollback": "Disable HUMAN_MODE_LIVE_AI and revert task-scoped adapter changes."
+    },
+    {
+      "id": "HM-045",
+      "title": "Implement authoritative website-manifest fusion",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "partner-protocol",
+      "parallelizable": true,
+      "dependencies": [
+        "HM-042 recommended"
+      ],
+      "allowed_paths": [
+        "human_mode/**",
+        "browser_extension/**",
+        "tests/**",
+        "schemas/**",
+        "static/manifests/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Distinguish inferred candidate semantics from a website-authored task manifest and preserve provenance for both.",
+      "acceptance": [
+        "Discover only an explicit link rel=human-mode declaration.",
+        "Validate the manifest against human-mode.schema.json before use.",
+        "Retain page evidence and manifest evidence as separate SourceRefs.",
+        "Surface conflicts for review instead of silently preferring either source.",
+        "Mark graph trust status as candidate, manifest-backed, or conflicted.",
+        "No manifest can grant execution authority to the live adapter."
+      ],
+      "tests": [
+        "pytest -q",
+        "python scripts/validate_artifacts.py",
+        "python scripts/live_adapter_smoke.py"
+      ],
+      "rollback": "Ignore manifest_url and return to page-only candidate graphs."
+    },
+    {
+      "id": "HM-046",
+      "title": "Create the competition live-adapter demo sequence",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "product-demo",
+      "parallelizable": true,
+      "dependencies": [
+        "HM-041 recommended"
+      ],
+      "allowed_paths": [
+        "browser_extension/**",
+        "static/**",
+        "scripts/**",
+        "docs/DEMO_SCRIPT.md",
+        "evidence/**",
+        "codex/**"
+      ],
+      "goal": "Create a truthful 30\u201345 second live-page sequence that complements the existing 90-second controlled demo.",
+      "acceptance": [
+        "Show a normal synthetic page before adaptation.",
+        "Show explicit user launch and active-origin permission.",
+        "Show Map, Link, Lock, Render and exact source highlighting.",
+        "Show one mode change using the same source task.",
+        "Show zero values and zero actions as visible product proof.",
+        "Do not imply real submission, compliance, or arbitrary-web reliability."
+      ],
+      "tests": [
+        "python scripts/live_adapter_smoke.py",
+        "python scripts/validate_extension.py",
+        "manual visual review"
+      ],
+      "rollback": "Remove demo-only choreography without changing compiler or authority logic."
+    },
+    {
+      "id": "HM-047",
+      "title": "Prepare a co-design protocol for ClearStep",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "research-readiness",
+      "parallelizable": true,
+      "dependencies": [],
+      "allowed_paths": [
+        "docs/research/**",
+        "codex/**"
+      ],
+      "goal": "Prepare ethical, non-diagnostic usability research without making unvalidated accessibility claims.",
+      "acceptance": [
+        "Define participant consent, withdrawal, compensation, privacy, and supporter boundaries.",
+        "Measure task comprehension, error recovery, autonomy, confidence, and cognitive burden.",
+        "Include a protocol for identifying infantilizing or controlling language.",
+        "Use synthetic tasks and no real consequential action.",
+        "Label the document planning-only pending qualified review."
+      ],
+      "tests": [
+        "manual ethics and accessibility review"
+      ],
+      "rollback": "Delete planning documents; no product behavior changes."
+    },
+    {
+      "id": "HM-048",
+      "title": "Bootstrap the Windows Codex repository and publication boundary",
+      "priority": "P0",
+      "status": "completed",
+      "lane": "repository-readiness",
+      "parallelizable": false,
+      "dependencies": [],
+      "allowed_paths": [
+        ".codex/**",
+        ".gitignore",
+        "AGENTS.md",
+        "README.md",
+        "codex/**",
+        "evidence/public_build_receipt.json",
+        "scripts/validate.sh",
+        "scripts/validate_handoff.py",
+        "scripts/validate_publication.py"
+      ],
+      "goal": "Create a reproducible Windows setup while keeping private framework, habitat, path, and identity metadata out of the public challenge repository.",
+      "acceptance": [
+        "A Python 3.12 virtual environment installs and runs through native PowerShell setup scripts.",
+        "Fast and full Windows validation entrypoints mirror the existing POSIX contract.",
+        "A tracked-file publication scan rejects secret patterns, absolute local paths, operator identity, private habitat identity, and private framework metadata.",
+        "Private control-plane receipts remain ignored while a framework-neutral public build receipt remains reviewable.",
+        "The intended public Git index passes the publication scan and the existing product test suite."
+      ],
+      "tests": [
+        ".\\.codex\\setup.ps1",
+        ".\\.codex\\validate_fast.ps1",
+        ".\\.codex\\validate_full.ps1",
+        "git status --short --ignored"
+      ],
+      "rollback": "Remove the PowerShell entrypoints and publication validator, restore the prior handoff docs, and delete the local Git metadata if the bootstrap is abandoned."
+    }
+  ]
+}

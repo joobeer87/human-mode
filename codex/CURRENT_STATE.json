@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "project": "Human Mode / MEAT Mode",
+  "version": "0.4.0",
+  "updated_at": "2026-07-12T02:24:56Z",
+  "release_state": "candidate",
+  "working_product": {
+    "controlled_runtime": "pass",
+    "live_page_snapshot": "pass",
+    "live_candidate_action_graph": "pass",
+    "read_only_sidepanel": "pass",
+    "source_highlighting": "pass",
+    "mv3_package_static_validation": "pass",
+    "true_unpacked_mv3_runtime": "not_run",
+    "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
+  },
+  "local_repository_setup": {
+    "environment": "windows_codex_desktop",
+    "status": "pass",
+    "public_repository_scan": "pass_114_tracked_text_files",
+    "private_control_plane_sidecar": "ignored_local_only",
+    "full_browser_harness": "pass",
+    "true_unpacked_mv3_runtime": "not_run"
+  },
+  "validation": {
+    "unit_and_api_tests": {
+      "status": "pass",
+      "count": 33
+    },
+    "json_schemas": {
+      "status": "pass",
+      "count": 7
+    },
+    "controlled_semantic_routes": {
+      "status": "pass",
+      "count": 8
+    },
+    "live_semantic_routes": {
+      "status": "pass",
+      "count": 1
+    },
+    "live_browser_harness": {
+      "status": "pass",
+      "report": "evidence/live_adapter_smoke.json"
+    },
+    "extension_static_contract": {
+      "status": "pass",
+      "script": "scripts/validate_extension.py"
+    },
+    "v0_3_full_browser_journeys": {
+      "status": "inherited_pass_evidence",
+      "report": "evidence/inherited_v0_3/e2e_result.json"
+    },
+    "v0_4_full_localhost_browser_journeys": {
+      "status": "pass_windows_chromium",
+      "evidence": "evidence/public_build_receipt.json"
+    }
+  },
+  "hard_boundaries": {
+    "live_field_values": false,
+    "live_actions": false,
+    "real_external_actions": false,
+    "real_purchase_or_payment": false,
+    "automatic_disability_inference": false,
+    "automatic_accessibility_compliance_claim": false
+  },
+  "recommended_next_task": "HM-041",
+  "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
+}

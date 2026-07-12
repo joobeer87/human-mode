@@ -1,0 +1,1050 @@
+{
+  "compilation_id": "hml-e270cf10b8574c01",
+  "goal": "Apply for a reduced-fee recreation pass",
+  "mode": "clearstep",
+  "source_url": "https://services.example.test/access-pass",
+  "read_only": true,
+  "steps": [
+    {
+      "id": "step.1.legalname",
+      "step_number": 1,
+      "title": "Legal name Required",
+      "prompt": "One clear step: Legal name Required.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "text",
+      "choices": [],
+      "required": true,
+      "source_node_ids": [
+        "live.information.legalname"
+      ],
+      "source_refs": [
+        {
+          "id": "source.legalName",
+          "label": "Legal name Required",
+          "source_type": "page",
+          "locator": "#legalName",
+          "excerpt": "Legal name Required"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [
+        "Legal name Required"
+      ],
+      "audio_text": "Legal name Required. One clear step: Legal name Required.",
+      "metadata": {
+        "source_selector": "#legalName",
+        "source_element_id": "legalName",
+        "source_kind": "information",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 1
+      }
+    },
+    {
+      "id": "step.2.email",
+      "step_number": 2,
+      "title": "Email address Required",
+      "prompt": "One clear step: Email address Required.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "text",
+      "choices": [],
+      "required": true,
+      "source_node_ids": [
+        "live.information.email"
+      ],
+      "source_refs": [
+        {
+          "id": "source.email",
+          "label": "Email address Required",
+          "source_type": "page",
+          "locator": "#email",
+          "excerpt": "Email address Required"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [
+        "Email address Required"
+      ],
+      "audio_text": "Email address Required. One clear step: Email address Required.",
+      "metadata": {
+        "source_selector": "#email",
+        "source_element_id": "email",
+        "source_kind": "information",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 2
+      }
+    },
+    {
+      "id": "step.3.phone",
+      "step_number": 3,
+      "title": "Telephone number Optional",
+      "prompt": "One clear step: Telephone number Optional.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "text",
+      "choices": [],
+      "required": false,
+      "source_node_ids": [
+        "live.information.phone"
+      ],
+      "source_refs": [
+        {
+          "id": "source.phone",
+          "label": "Telephone number Optional",
+          "source_type": "page",
+          "locator": "#phone",
+          "excerpt": "Telephone number Optional"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [
+        "Telephone number Optional"
+      ],
+      "audio_text": "Telephone number Optional. One clear step: Telephone number Optional.",
+      "metadata": {
+        "source_selector": "#phone",
+        "source_element_id": "phone",
+        "source_kind": "information",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 3
+      }
+    },
+    {
+      "id": "step.4.programincome",
+      "step_number": 4,
+      "title": "Income-qualified access",
+      "prompt": "One clear step: Income-qualified access.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "choice",
+      "choices": [
+        {
+          "id": "programIncome.choice.1",
+          "label": "Income-qualified access",
+          "label_fr": null,
+          "icon": null,
+          "image": null,
+          "metadata": {}
+        }
+      ],
+      "required": true,
+      "source_node_ids": [
+        "live.decision.programincome"
+      ],
+      "source_refs": [
+        {
+          "id": "source.programIncome",
+          "label": "Income-qualified access",
+          "source_type": "page",
+          "locator": "#programIncome",
+          "excerpt": "Income-qualified access"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Income-qualified access. One clear step: Income-qualified access.",
+      "metadata": {
+        "source_selector": "#programIncome",
+        "source_element_id": "programIncome",
+        "source_kind": "decision",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 4
+      }
+    },
+    {
+      "id": "step.5.programdisability",
+      "step_number": 5,
+      "title": "Disability support program",
+      "prompt": "One clear step: Disability support program.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "choice",
+      "choices": [
+        {
+          "id": "programDisability.choice.1",
+          "label": "Disability support program",
+          "label_fr": null,
+          "icon": null,
+          "image": null,
+          "metadata": {}
+        }
+      ],
+      "required": false,
+      "source_node_ids": [
+        "live.decision.programdisability"
+      ],
+      "source_refs": [
+        {
+          "id": "source.programDisability",
+          "label": "Disability support program",
+          "source_type": "page",
+          "locator": "#programDisability",
+          "excerpt": "Disability support program"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Disability support program. One clear step: Disability support program.",
+      "metadata": {
+        "source_selector": "#programDisability",
+        "source_element_id": "programDisability",
+        "source_kind": "decision",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 5
+      }
+    },
+    {
+      "id": "step.6.document",
+      "step_number": 6,
+      "title": "Eligibility document Required",
+      "prompt": "One clear step: Eligibility document Required.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "document",
+      "choices": [],
+      "required": true,
+      "source_node_ids": [
+        "live.document.document"
+      ],
+      "source_refs": [
+        {
+          "id": "source.document",
+          "label": "Eligibility document Required",
+          "source_type": "page",
+          "locator": "#document",
+          "excerpt": "Eligibility document Required"
+        }
+      ],
+      "consequence": "Selecting a file may expose document contents to the website after the user confirms.",
+      "risk": "medium",
+      "action_id": null,
+      "data_disclosed": [
+        "Eligibility document Required"
+      ],
+      "audio_text": "Eligibility document Required. One clear step: Eligibility document Required.",
+      "metadata": {
+        "source_selector": "#document",
+        "source_element_id": "document",
+        "source_kind": "document",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 6
+      }
+    },
+    {
+      "id": "step.7.accesspin",
+      "step_number": 7,
+      "title": "Private account PIN",
+      "prompt": "One clear step: Private account PIN.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "text",
+      "choices": [],
+      "required": false,
+      "source_node_ids": [
+        "live.information.accesspin"
+      ],
+      "source_refs": [
+        {
+          "id": "source.accessPin",
+          "label": "Private account PIN",
+          "source_type": "page",
+          "locator": "#accessPin",
+          "excerpt": "Private account PIN"
+        }
+      ],
+      "consequence": "This is a sensitive field. Human Mode never reads or transmits its value.",
+      "risk": "high",
+      "action_id": null,
+      "data_disclosed": [
+        "Private account PIN"
+      ],
+      "audio_text": "Private account PIN. One clear step: Private account PIN.",
+      "metadata": {
+        "source_selector": "#accessPin",
+        "source_element_id": "accessPin",
+        "source_kind": "information",
+        "source_value_state": "sensitive-omitted",
+        "read_only": true,
+        "original_order": 7
+      }
+    },
+    {
+      "id": "step.8.consent",
+      "step_number": 8,
+      "title": "I consent to review of this application Required",
+      "prompt": "One clear step: I consent to review of this application Required.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "choice",
+      "choices": [
+        {
+          "id": "consent.choice.1",
+          "label": "I consent to review of this application Required",
+          "label_fr": null,
+          "icon": null,
+          "image": null,
+          "metadata": {}
+        }
+      ],
+      "required": true,
+      "source_node_ids": [
+        "live.disclosure.consent"
+      ],
+      "source_refs": [
+        {
+          "id": "source.consent",
+          "label": "I consent to review of this application Required",
+          "source_type": "page",
+          "locator": "#consent",
+          "excerpt": "I consent to review of this application Required"
+        }
+      ],
+      "consequence": "This choice may grant consent or change what information the website may use.",
+      "risk": "medium",
+      "action_id": null,
+      "data_disclosed": [
+        "I consent to review of this application Required"
+      ],
+      "audio_text": "I consent to review of this application Required. One clear step: I consent to review of this application Required.",
+      "metadata": {
+        "source_selector": "#consent",
+        "source_element_id": "consent",
+        "source_kind": "disclosure",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 8
+      }
+    },
+    {
+      "id": "step.9.newsletter",
+      "step_number": 9,
+      "title": "Send me optional recreation-program news by email",
+      "prompt": "One clear step: Send me optional recreation-program news by email.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "choice",
+      "choices": [
+        {
+          "id": "newsletter.choice.1",
+          "label": "Send me optional recreation-program news by email",
+          "label_fr": null,
+          "icon": null,
+          "image": null,
+          "metadata": {}
+        }
+      ],
+      "required": false,
+      "source_node_ids": [
+        "live.decision.newsletter"
+      ],
+      "source_refs": [
+        {
+          "id": "source.newsletter",
+          "label": "Send me optional recreation-program news by email",
+          "source_type": "page",
+          "locator": "#newsletter",
+          "excerpt": "Send me optional recreation-program news by email"
+        }
+      ],
+      "consequence": null,
+      "risk": "low",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Send me optional recreation-program news by email. One clear step: Send me optional recreation-program news by email.",
+      "metadata": {
+        "source_selector": "#newsletter",
+        "source_element_id": "newsletter",
+        "source_kind": "decision",
+        "source_value_state": "not-inspected",
+        "read_only": true,
+        "original_order": 9
+      }
+    },
+    {
+      "id": "step.10.saveprogress",
+      "step_number": 10,
+      "title": "Save progress",
+      "prompt": "One clear step: Save progress.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "review",
+      "choices": [],
+      "required": false,
+      "source_node_ids": [
+        "live.action.saveprogress"
+      ],
+      "source_refs": [
+        {
+          "id": "source.saveProgress",
+          "label": "Save progress",
+          "source_type": "page",
+          "locator": "#saveProgress",
+          "excerpt": "Save progress"
+        }
+      ],
+      "consequence": "This control may cause the website to save progress save progress. Human Mode will not activate it in read-only mode.",
+      "risk": "medium",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Save progress. One clear step: Save progress.",
+      "metadata": {
+        "source_selector": "#saveProgress",
+        "source_element_id": "saveProgress",
+        "source_kind": "action",
+        "source_value_state": "not-applicable",
+        "read_only": true,
+        "original_order": 10
+      }
+    },
+    {
+      "id": "step.11.sendapplication",
+      "step_number": 11,
+      "title": "Send application",
+      "prompt": "One clear step: Send application.",
+      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "icon": "1",
+      "input_type": "review",
+      "choices": [],
+      "required": false,
+      "source_node_ids": [
+        "live.action.sendapplication"
+      ],
+      "source_refs": [
+        {
+          "id": "source.sendApplication",
+          "label": "Send application",
+          "source_type": "page",
+          "locator": "#sendApplication",
+          "excerpt": "Send application"
+        }
+      ],
+      "consequence": "This control may cause the website to send application send application. Human Mode will not activate it in read-only mode.",
+      "risk": "high",
+      "action_id": null,
+      "data_disclosed": [],
+      "audio_text": "Send application. One clear step: Send application.",
+      "metadata": {
+        "source_selector": "#sendApplication",
+        "source_element_id": "sendApplication",
+        "source_kind": "action",
+        "source_value_state": "not-applicable",
+        "read_only": true,
+        "original_order": 11
+      }
+    }
+  ],
+  "graph": {
+    "id": "live-graph-a361e76c2e98",
+    "scenario_id": "live:a361e76c2e98",
+    "goal": "Apply for a reduced-fee recreation pass",
+    "goal_fr": null,
+    "source_site": "services.example.test",
+    "source_url": "https://services.example.test/access-pass",
+    "nodes": [
+      {
+        "id": "goal.live",
+        "kind": "goal",
+        "title": "Apply for a reduced-fee recreation pass",
+        "title_fr": null,
+        "description": "The user-selected goal for this read-only live-page compilation.",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.page.goal",
+            "label": "Apply for a reduced-fee recreation pass",
+            "source_type": "page",
+            "locator": "h1",
+            "excerpt": "Apply for a reduced-fee recreation pass"
+          }
+        ],
+        "dependencies": [],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "summary",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only"
+        ]
+      },
+      {
+        "id": "live.information.legalname",
+        "kind": "information",
+        "title": "Legal name Required",
+        "title_fr": null,
+        "description": "Legal name Required",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.legalName",
+            "label": "Legal name Required",
+            "source_type": "page",
+            "locator": "#legalName",
+            "excerpt": "Legal name Required"
+          }
+        ],
+        "dependencies": [
+          "goal.live"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [
+          "Legal name Required"
+        ],
+        "ui_component": "text",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "required"
+        ]
+      },
+      {
+        "id": "live.information.email",
+        "kind": "information",
+        "title": "Email address Required",
+        "title_fr": null,
+        "description": "Email address Required",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.email",
+            "label": "Email address Required",
+            "source_type": "page",
+            "locator": "#email",
+            "excerpt": "Email address Required"
+          }
+        ],
+        "dependencies": [
+          "live.information.legalname"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [
+          "Email address Required"
+        ],
+        "ui_component": "text",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "required"
+        ]
+      },
+      {
+        "id": "live.information.phone",
+        "kind": "information",
+        "title": "Telephone number Optional",
+        "title_fr": null,
+        "description": "Telephone number Optional",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.phone",
+            "label": "Telephone number Optional",
+            "source_type": "page",
+            "locator": "#phone",
+            "excerpt": "Telephone number Optional"
+          }
+        ],
+        "dependencies": [
+          "live.information.email"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [
+          "Telephone number Optional"
+        ],
+        "ui_component": "text",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "optional"
+        ]
+      },
+      {
+        "id": "live.decision.programincome",
+        "kind": "decision",
+        "title": "Income-qualified access",
+        "title_fr": null,
+        "description": "Income-qualified access",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.programIncome",
+            "label": "Income-qualified access",
+            "source_type": "page",
+            "locator": "#programIncome",
+            "excerpt": "Income-qualified access"
+          }
+        ],
+        "dependencies": [
+          "live.information.phone"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "choice",
+        "choices": [
+          {
+            "id": "programIncome.choice.1",
+            "label": "Income-qualified access",
+            "label_fr": null,
+            "icon": null,
+            "image": null,
+            "metadata": {}
+          }
+        ],
+        "tags": [
+          "live",
+          "read-only",
+          "required"
+        ]
+      },
+      {
+        "id": "live.decision.programdisability",
+        "kind": "decision",
+        "title": "Disability support program",
+        "title_fr": null,
+        "description": "Disability support program",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.programDisability",
+            "label": "Disability support program",
+            "source_type": "page",
+            "locator": "#programDisability",
+            "excerpt": "Disability support program"
+          }
+        ],
+        "dependencies": [
+          "live.decision.programincome"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "choice",
+        "choices": [
+          {
+            "id": "programDisability.choice.1",
+            "label": "Disability support program",
+            "label_fr": null,
+            "icon": null,
+            "image": null,
+            "metadata": {}
+          }
+        ],
+        "tags": [
+          "live",
+          "read-only",
+          "optional"
+        ]
+      },
+      {
+        "id": "live.document.document",
+        "kind": "document",
+        "title": "Eligibility document Required",
+        "title_fr": null,
+        "description": "Eligibility document Required",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.document",
+            "label": "Eligibility document Required",
+            "source_type": "page",
+            "locator": "#document",
+            "excerpt": "Eligibility document Required"
+          }
+        ],
+        "dependencies": [
+          "live.decision.programdisability"
+        ],
+        "risk": "medium",
+        "reversible": true,
+        "consequence": "Selecting a file may expose document contents to the website after the user confirms.",
+        "consequence_fr": null,
+        "data_disclosed": [
+          "Eligibility document Required"
+        ],
+        "ui_component": "document",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "required"
+        ]
+      },
+      {
+        "id": "live.information.accesspin",
+        "kind": "information",
+        "title": "Private account PIN",
+        "title_fr": null,
+        "description": "Private account PIN",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.accessPin",
+            "label": "Private account PIN",
+            "source_type": "page",
+            "locator": "#accessPin",
+            "excerpt": "Private account PIN"
+          }
+        ],
+        "dependencies": [
+          "live.document.document"
+        ],
+        "risk": "high",
+        "reversible": true,
+        "consequence": "This is a sensitive field. Human Mode never reads or transmits its value.",
+        "consequence_fr": null,
+        "data_disclosed": [
+          "Private account PIN"
+        ],
+        "ui_component": "text",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "optional",
+          "sensitive-value-omitted"
+        ]
+      },
+      {
+        "id": "live.disclosure.consent",
+        "kind": "disclosure",
+        "title": "I consent to review of this application Required",
+        "title_fr": null,
+        "description": "I consent to review of this application Required",
+        "description_fr": null,
+        "required": true,
+        "source_refs": [
+          {
+            "id": "source.consent",
+            "label": "I consent to review of this application Required",
+            "source_type": "page",
+            "locator": "#consent",
+            "excerpt": "I consent to review of this application Required"
+          }
+        ],
+        "dependencies": [
+          "live.information.accesspin"
+        ],
+        "risk": "medium",
+        "reversible": true,
+        "consequence": "This choice may grant consent or change what information the website may use.",
+        "consequence_fr": null,
+        "data_disclosed": [
+          "I consent to review of this application Required"
+        ],
+        "ui_component": "choice",
+        "choices": [
+          {
+            "id": "consent.choice.1",
+            "label": "I consent to review of this application Required",
+            "label_fr": null,
+            "icon": null,
+            "image": null,
+            "metadata": {}
+          }
+        ],
+        "tags": [
+          "live",
+          "read-only",
+          "required"
+        ]
+      },
+      {
+        "id": "live.decision.newsletter",
+        "kind": "decision",
+        "title": "Send me optional recreation-program news by email",
+        "title_fr": null,
+        "description": "Send me optional recreation-program news by email",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.newsletter",
+            "label": "Send me optional recreation-program news by email",
+            "source_type": "page",
+            "locator": "#newsletter",
+            "excerpt": "Send me optional recreation-program news by email"
+          }
+        ],
+        "dependencies": [
+          "live.disclosure.consent"
+        ],
+        "risk": "low",
+        "reversible": true,
+        "consequence": null,
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "choice",
+        "choices": [
+          {
+            "id": "newsletter.choice.1",
+            "label": "Send me optional recreation-program news by email",
+            "label_fr": null,
+            "icon": null,
+            "image": null,
+            "metadata": {}
+          }
+        ],
+        "tags": [
+          "live",
+          "read-only",
+          "optional"
+        ]
+      },
+      {
+        "id": "live.action.saveprogress",
+        "kind": "action",
+        "title": "Save progress",
+        "title_fr": null,
+        "description": "Save progress",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.saveProgress",
+            "label": "Save progress",
+            "source_type": "page",
+            "locator": "#saveProgress",
+            "excerpt": "Save progress"
+          }
+        ],
+        "dependencies": [
+          "live.decision.newsletter"
+        ],
+        "risk": "medium",
+        "reversible": false,
+        "consequence": "This control may cause the website to save progress save progress. Human Mode will not activate it in read-only mode.",
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "review",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "optional"
+        ]
+      },
+      {
+        "id": "live.action.sendapplication",
+        "kind": "action",
+        "title": "Send application",
+        "title_fr": null,
+        "description": "Send application",
+        "description_fr": null,
+        "required": false,
+        "source_refs": [
+          {
+            "id": "source.sendApplication",
+            "label": "Send application",
+            "source_type": "page",
+            "locator": "#sendApplication",
+            "excerpt": "Send application"
+          }
+        ],
+        "dependencies": [
+          "live.action.saveprogress"
+        ],
+        "risk": "high",
+        "reversible": false,
+        "consequence": "This control may cause the website to send application send application. Human Mode will not activate it in read-only mode.",
+        "consequence_fr": null,
+        "data_disclosed": [],
+        "ui_component": "review",
+        "choices": [],
+        "tags": [
+          "live",
+          "read-only",
+          "optional"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "goal.live",
+        "target": "live.information.legalname",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.information.legalname",
+        "target": "live.information.email",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.information.email",
+        "target": "live.information.phone",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.information.phone",
+        "target": "live.decision.programincome",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.decision.programincome",
+        "target": "live.decision.programdisability",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.decision.programdisability",
+        "target": "live.document.document",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.document.document",
+        "target": "live.information.accesspin",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.information.accesspin",
+        "target": "live.disclosure.consent",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.disclosure.consent",
+        "target": "live.decision.newsletter",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.decision.newsletter",
+        "target": "live.action.saveprogress",
+        "relation": "leads_to"
+      },
+      {
+        "source": "live.action.saveprogress",
+        "target": "live.action.sendapplication",
+        "relation": "leads_to"
+      }
+    ],
+    "consequential_actions": [
+      "live.action.saveprogress",
+      "live.action.sendapplication"
+    ],
+    "compiler": "deterministic-live",
+    "generated_at": "2026-07-12T02:25:59.625218+00:00"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "required-controls-preserved",
+        "label": "Required controls remain required",
+        "passed": true,
+        "detail": "5 required controls mapped to read-only steps."
+      },
+      {
+        "id": "optional-controls-preserved",
+        "label": "Optional controls remain optional",
+        "passed": true,
+        "detail": "6 optional controls remained optional."
+      },
+      {
+        "id": "source-links-present",
+        "label": "Every step links to exact source evidence",
+        "passed": true,
+        "detail": "11 source references retained."
+      },
+      {
+        "id": "read-only-authority",
+        "label": "No live action authority was introduced",
+        "passed": true,
+        "detail": "All compiled steps have action_id=null and read_only=true."
+      },
+      {
+        "id": "consequences-exposed",
+        "label": "Consequential controls expose their consequence",
+        "passed": true,
+        "detail": "2 consequence-bearing controls are visible and inert."
+      },
+      {
+        "id": "no-field-values",
+        "label": "No form values were transmitted",
+        "passed": true,
+        "detail": "Only page structure, labels, required state, options, and value-presence state were received."
+      },
+      {
+        "id": "url-redacted",
+        "label": "Query parameters and fragments were removed",
+        "passed": true,
+        "detail": "Compiled source URL: https://services.example.test/access-pass"
+      }
+    ],
+    "warnings": [
+      "No website-authored human-mode.json manifest was declared; this graph is an inferred candidate.",
+      "Sensitive password controls were identified, but their values were never read or transmitted."
+    ]
+  },
+  "privacy": {
+    "values_transmitted": false,
+    "query_parameters_removed": true,
+    "fragment_removed": true,
+    "hidden_controls_omitted": 1,
+    "password_controls_omitted": 1,
+    "sensitive_attributes_omitted": [
+      "value",
+      "checked state",
+      "files",
+      "form data",
+      "cookies",
+      "local storage"
+    ]
+  },
+  "extraction": {
+    "headings": 2,
+    "text_blocks": 2,
+    "controls": 11,
+    "required_controls": 5,
+    "optional_controls": 6,
+    "forms": 1,
+    "consequential_actions_detected": 2,
+    "source_links": 11
+  },
+  "warnings": [
+    "No website-authored human-mode.json manifest was declared; this graph is an inferred candidate.",
+    "Sensitive password controls were identified, but their values were never read or transmitted.",
+    "Read-only adapter: Human Mode did not click, fill, submit, purchase, message, or alter the source page."
+  ],
+  "compiler": "deterministic-live"
+}

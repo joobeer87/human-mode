@@ -1,0 +1,33 @@
+{
+  "$schema": "https://humanmode.dev/schema/v0.1/human-mode.schema.json",
+  "site": "MetroLink Services",
+  "version": "0.1-demo",
+  "tasks": [
+    {
+      "id": "renew_transit_discount",
+      "goal": "Renew a reduced-fare transit card",
+      "required_fields": [
+        "card_number",
+        "eligibility_basis",
+        "eligibility_document",
+        "eligibility_start_date"
+      ],
+      "optional_fields": [
+        "phone_number"
+      ],
+      "consequential_actions": [
+        "submit_application"
+      ],
+      "estimated_steps": 5,
+      "help_contact": "/accessible-support",
+      "field_explanations": {
+        "card_number": "10-digit number printed on the card.",
+        "phone_number": "Optional; used only for clarification."
+      }
+    }
+  ],
+  "privacy": {
+    "aggregate_friction_only": true,
+    "diagnosis_collection": false
+  }
+}

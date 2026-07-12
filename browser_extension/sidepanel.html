@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Human Mode</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <main class="panel-shell">
+    <header class="masthead">
+      <div class="wordmark" aria-label="Human Mode"><span class="mark">H</span><span>Human Mode</span></div>
+      <div class="runtime-state"><span class="pulse" aria-hidden="true"></span> Read-only live adapter</div>
+    </header>
+
+    <section class="intro">
+      <p class="kicker">MEAT runtime · Meaning, Evidence, Actions, Trust</p>
+      <h1>Rebuild the path.<br><em>Keep the task.</em></h1>
+      <p class="intro-copy">Compile this page into a verified way through it. No field values, clicks, fills, or submissions.</p>
+    </section>
+
+    <section class="control-dock" aria-label="Compilation controls">
+      <label class="goal-field" for="goalInput">
+        <span>Your goal <small>Optional</small></span>
+        <input id="goalInput" autocomplete="off" placeholder="Example: apply for a reduced-fee pass">
+      </label>
+      <fieldset class="mode-field">
+        <legend>Render for</legend>
+        <div class="mode-switch" role="radiogroup" aria-label="Human Mode">
+          <label><input type="radio" name="mode" value="clearstep" checked><span>ClearStep</span></label>
+          <label><input type="radio" name="mode" value="focus"><span>Focus</span></label>
+          <label><input type="radio" name="mode" value="trust"><span>Trust</span></label>
+        </div>
+      </fieldset>
+      <button class="compile-button" id="compileButton" type="button"><span>Compile this page</span><span aria-hidden="true">→</span></button>
+      <p class="status" id="statusText" role="status">Waiting for you. Nothing has been read yet.</p>
+    </section>
+
+    <section class="privacy-ledger" aria-label="Capture boundary">
+      <div><strong>Page structure</strong><span>Read on request</span></div>
+      <div><strong>Field values</strong><span>Never inspected</span></div>
+      <div><strong>Website actions</strong><span>Always blocked</span></div>
+    </section>
+
+    <section class="empty-stage" id="emptyStage">
+      <div class="path-illustration" aria-hidden="true">
+        <span class="source-block">Website</span><i></i><span class="compiler-block">HM</span><i></i><span class="human-block">For you</span>
+      </div>
+      <h2>One task. A different way through it.</h2>
+      <p>Human Mode maps required information, choices, disclosures, and consequential actions before rendering a new interface.</p>
+    </section>
+
+    <section class="result-panel" id="resultPanel" hidden>
+      <div class="result-head">
+        <p class="source-line"><span id="sourceHost">Source website</span><span class="verified-pill" id="verifiedPill">Verified</span></p>
+        <h2 id="resultGoal">Compiled goal</h2>
+        <p id="resultSummary">0 source-linked steps</p>
+      </div>
+
+      <ol class="compiler-rail" aria-label="Compilation stages">
+        <li class="done"><b>1</b><span>Map</span><small>controls</small></li>
+        <li class="done"><b>2</b><span>Link</span><small>evidence</small></li>
+        <li class="done"><b>3</b><span>Lock</span><small>authority</small></li>
+        <li class="done"><b>4</b><span>Render</span><small>for you</small></li>
+      </ol>
+
+      <div class="proof-strip" id="proofStrip">
+        <span>0/0 semantic checks</span><span>No field values</span><span>No actions</span>
+      </div>
+
+      <div class="step-list" id="stepList" aria-live="polite"></div>
+
+      <details class="warnings" id="warningBox">
+        <summary>Inference and safety notes</summary>
+        <ul id="warningList"></ul>
+      </details>
+    </section>
+
+    <details class="settings">
+      <summary>Local runtime settings</summary>
+      <label for="backendInput">Compiler URL</label>
+      <input id="backendInput" value="http://127.0.0.1:8000">
+      <button id="saveBackendButton" type="button">Save local URL</button>
+      <p>Only the Human Mode service receives the redacted page snapshot. No website receives your Interaction Passport.</p>
+    </details>
+
+    <footer>
+      <span>Human Mode v0.4</span>
+      <span>The web, compiled for you.</span>
+    </footer>
+  </main>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
