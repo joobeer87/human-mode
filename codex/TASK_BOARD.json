@@ -319,7 +319,7 @@
       "id": "HM-050",
       "title": "Make publication evidence reproducible and index-bound",
       "priority": "P0",
-      "status": "ready",
+      "status": "completed",
       "lane": "publication-safety",
       "parallelizable": false,
       "dependencies": [
@@ -328,6 +328,7 @@
       "allowed_paths": [
         ".codex/**",
         ".gitignore",
+        "README.md",
         "codex/**",
         "docs/**",
         "evidence/public_build_receipt.json",

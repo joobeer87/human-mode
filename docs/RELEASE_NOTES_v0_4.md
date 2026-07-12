@@ -6,13 +6,16 @@
 - Explicit per-origin permission request on user action; no global content script.
 - Redacted `LivePageSnapshot` contract.
 - Deterministic live-page-to-ActionGraph compiler.
-- Seven semantic verification checks for every live compilation.
+- Seven page checks for every live compilation.
 - Source-linked ClearStep, Focus, Trust, and PicturePath renderings.
 - Exact source highlighting on user request.
 - Optional GPT-5.6 wording pass with deterministic semantic re-verification.
 - Synthetic unknown-page fixture and visual browser evidence.
 - Two additional JSON Schemas.
-- Seven new unit/API tests, raising the suite from 26 to 33.
+- Plain-language regression checks for the adult UI and a separate short PicturePath vocabulary.
+- A deterministic guard that rejects technical, overlong, or false-action model wording.
+- Index-bound publication scanning, byte-stable generated artifacts, and a version-2 source/attestation receipt workflow.
+- Ninety-six tests across the product, public language, privacy, generated artifacts, and publication boundary.
 - Codex operating contract, setup scripts, parallel task board, prompts, state, and definition of done.
 
 ## Security and privacy delta
@@ -21,6 +24,8 @@ The extension does not request history, tabs, cookies, webRequest, downloads, cl
 
 Field values are never inspected or serialized. Hidden controls are omitted. Password controls are represented only as `sensitive-omitted`. Query strings and fragments are removed before compilation.
 
-## Honest limitation
+## Honest limitations
 
-The current managed Chromium environment enforces `URLBlocklist=*` and `ExtensionInstallBlocklist=*`, so a true unpacked-extension sideload was not possible during this run. Production scripts were executed in a serverless browser harness, the Manifest V3 package was statically validated, and API/compiler behavior was tested. A real unrestricted Chromium smoke is the first Codex P0 task.
+Production scripts pass in the focused browser harness, but the real toolbar-to-side-panel unpacked-extension journey has not run yet. A fresh registry check did not reproduce the older managed-policy evidence, so HM-041 must test the current browser before claiming a policy block.
+
+The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.

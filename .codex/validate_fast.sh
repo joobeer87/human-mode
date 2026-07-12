@@ -15,7 +15,7 @@ python scripts/validate_ui.py
 python scripts/validate_extension.py
 python scripts/validate_handoff.py
 python scripts/validate_publication.py
-python scripts/generate_artifacts.py
+python scripts/generate_artifacts.py --check
 python scripts/validate_artifacts.py
 pytest -q
 printf 'PASS: fast Codex contract suite.\n'

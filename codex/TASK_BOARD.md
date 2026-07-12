@@ -10,6 +10,8 @@
 | HM-046 | P1 | Ready | Product demo | Truthful 30–45 second live-adapter sequence |
 | HM-047 | P1 | Ready | Research readiness | ClearStep co-design protocol |
 | HM-048 | P0 | Completed | Repository readiness | Windows bootstrap and public/private publication boundary |
+| HM-049 | P0 | Completed | Public experience | Plain public language, draft trust labels, and generated-wording guard |
+| HM-050 | P0 | Completed | Publication safety | Index-bound scan, stable artifacts, and v2 build attestation |
 
 The machine-readable source of truth is `TASK_BOARD.json`.
 
@@ -20,4 +22,4 @@ The machine-readable source of truth is `TASK_BOARD.json`.
 - Worktree C: HM-043
 - Worktree D: HM-047
 
-Do not start HM-044 without explicit API authorization. Merge privacy and graph changes only after both worktrees rebase and pass the full semantic suite.
+HM-050 must be used for every public release: source commit, full validation, receipt-only commit, then `--verify-receipt`. Do not start HM-044 without explicit API authorization. Merge privacy and graph changes only after both worktrees rebase and pass the full suite.

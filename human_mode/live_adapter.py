@@ -431,8 +431,14 @@ def verify_live_compilation(
     return VerificationResult(passed=all(check.passed for check in checks), checks=checks, warnings=warnings)
 
 
-def compile_live_page(request: LiveCompileRequest) -> LiveCompileResult:
+def compile_live_page(
+    request: LiveCompileRequest,
+    *,
+    generated_at: str | None = None,
+    compilation_id: str | None = None,
+) -> LiveCompileResult:
     graph, mapping = build_live_graph(request)
+    graph.generated_at = generated_at if generated_at is not None else datetime.now(timezone.utc).isoformat()
     steps = build_live_steps(graph, mapping, request.mode)
     compiler = "deterministic-live"
     model_warning: str | None = None
@@ -466,7 +472,7 @@ def compile_live_page(request: LiveCompileRequest) -> LiveCompileResult:
         "Human Mode only made a view of this page. It did not click, type, submit, buy, send, or change the original page.",
     ]
     return LiveCompileResult(
-        compilation_id=f"hml-{uuid4().hex[:16]}",
+        compilation_id=compilation_id if compilation_id is not None else f"hml-{uuid4().hex[:16]}",
         goal=graph.goal,
         mode=request.mode,
         source_url=request.page.url,

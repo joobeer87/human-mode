@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-12T04:41:10Z",
+  "updated_at": "2026-07-12T05:12:41Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -14,13 +14,16 @@
     "plain_public_language_contract": "pass",
     "live_candidate_draft_label": "pass",
     "model_wording_plain_language_gate": "pass",
+    "index_bound_publication_scan": "pass",
+    "byte_stable_generated_artifacts": "pass_24_files",
+    "public_receipt_v2_workflow": "implemented_attestation_commit_pending",
     "true_unpacked_mv3_runtime": "not_run",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_116_tracked_text_files",
+    "public_repository_scan": "pass_134_indexed_blobs_after_source_commit",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "not_run"
@@ -28,7 +31,7 @@
   "validation": {
     "unit_and_api_tests": {
       "status": "pass",
-      "count": 61
+      "count": 96
     },
     "json_schemas": {
       "status": "pass",
@@ -54,6 +57,16 @@
       "status": "pass",
       "script": "scripts/validate_ui.py"
     },
+    "generated_artifact_freshness": {
+      "status": "pass",
+      "count": 24,
+      "command": "python scripts/generate_artifacts.py --check"
+    },
+    "publication_index_contract": {
+      "status": "pass",
+      "script": "scripts/validate_publication.py",
+      "receipt_verification": "pending receipt-only attestation commit"
+    },
     "v0_3_full_browser_journeys": {
       "status": "inherited_pass_evidence",
       "report": "evidence/inherited_v0_3/e2e_result.json"
@@ -72,6 +85,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-050",
+  "recommended_next_task": "HM-041",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

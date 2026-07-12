@@ -7,8 +7,8 @@ from datetime import datetime, timezone
 from .models import ActionReceipt, ReceiptRequest
 
 
-def create_receipt(request: ReceiptRequest) -> ActionReceipt:
-    created_at = datetime.now(timezone.utc).isoformat()
+def create_receipt(request: ReceiptRequest, *, created_at: str | None = None) -> ActionReceipt:
+    created_at = created_at if created_at is not None else datetime.now(timezone.utc).isoformat()
     canonical = {"created_at": created_at, **request.model_dump(mode="json")}
     digest = hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     statement = {

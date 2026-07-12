@@ -1,5 +1,5 @@
 {
-  "compilation_id": "hml-3ca1a8723d6b4516",
+  "compilation_id": "hml-023909183778c104",
   "goal": "Apply for a reduced-fee recreation pass",
   "mode": "clearstep",
   "source_url": "https://services.example.test/access-pass",
@@ -963,7 +963,7 @@
       "live.action.sendapplication"
     ],
     "compiler": "deterministic-live",
-    "generated_at": "2026-07-12T04:49:16.917520+00:00"
+    "generated_at": "2026-07-12T12:00:00+00:00"
   },
   "verification": {
     "passed": true,

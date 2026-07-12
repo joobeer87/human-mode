@@ -16,8 +16,8 @@ printf '4b/9 Codex handoff contract...\n'
 python scripts/validate_handoff.py
 printf '4c/9 Public-repository privacy boundary...\n'
 python scripts/validate_publication.py
-printf '5/9 Generate schemas and deterministic samples...\n'
-python scripts/generate_artifacts.py
+printf '5/9 Check schemas and deterministic samples...\n'
+python scripts/generate_artifacts.py --check
 printf '6/9 Validate schemas and semantic preservation...\n'
 python scripts/validate_artifacts.py
 printf '7/9 Unit and API tests...\n'

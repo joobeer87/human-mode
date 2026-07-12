@@ -162,9 +162,21 @@ def apply_live_wording(steps: list[CompiledStep], plan: dict, mode: Mode) -> lis
     return adapted
 
 
-def compile_experience(request: CompileRequest) -> CompiledExperience:
+def compile_experience(
+    request: CompileRequest,
+    *,
+    generated_at: str | None = None,
+    experience_id: str | None = None,
+) -> CompiledExperience:
+    generated_at = generated_at if generated_at is not None else datetime.now(timezone.utc).isoformat()
+    experience_id = (
+        experience_id
+        if experience_id is not None
+        else f"hmx-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8]}"
+    )
     graph = get_graph(request.scenario_id)
     graph.compiler = "fixture"
+    graph.generated_at = generated_at
     steps = compile_transit(request.mode, request.passport, graph) if request.scenario_id == "transit" else compile_toy(request.mode, request.passport, graph)
     compiler: str = "fixture"
     if request.prefer_live_ai and live_ai_enabled():
@@ -187,7 +199,7 @@ def compile_experience(request: CompileRequest) -> CompiledExperience:
     label = meta["label_fr"] if request.passport.language == "fr-CA" else meta["label"]
     goal = graph.goal_fr if request.passport.language == "fr-CA" and graph.goal_fr else graph.goal
     return CompiledExperience(
-        experience_id=f"hmx-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8]}",
+        experience_id=experience_id,
         scenario_id=request.scenario_id, scenario_label=label, mode=request.mode, goal=goal,
         steps=steps, graph=graph, passport=request.passport, guardrails=guardrails,
         verification=verification, compiler=compiler,  # type: ignore[arg-type]

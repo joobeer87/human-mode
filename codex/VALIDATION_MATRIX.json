@@ -46,8 +46,9 @@
     }
   ],
   "release_gates": {
-    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "schemas", "33 tests"],
+    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "96 tests"],
     "browser_harness": ["zero-value capture", "source highlight", "side-panel render"],
+    "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
     "true_extension": ["HM-041 pending"],
     "live_model": ["HM-044 authorization blocked"]
   }

@@ -1,6 +1,6 @@
 {
-  "receipt_id": "hmr-bb9b6ef145a1dffe",
-  "created_at": "2026-07-12T04:49:16.917520+00:00",
+  "receipt_id": "hmr-0524641de1f6c335",
+  "created_at": "2026-07-12T12:00:00+00:00",
   "scenario_id": "toy",
   "mode": "picturepath",
   "action_id": "action.send_parent_request",
@@ -11,12 +11,12 @@
   },
   "disclosures": [
     "selected product",
-    "supervised-session rules"
+    "Dad's rules"
   ],
   "supporter_shares": [],
   "source_node_ids": [
     "action.send_parent_request"
   ],
   "statement": "One toy request was sent to Dad. Nothing was bought.",
-  "integrity_sha256": "bb9b6ef145a1dffe6995e6b4885b032a59a773db2183ec6b5df3aeebd76b8010"
+  "integrity_sha256": "0524641de1f6c3359e75d34e967b5e8cb3b2601f0d522f03cab695aff7f5109e"
 }

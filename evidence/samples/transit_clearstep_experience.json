@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-20260712044916-c2063445",
+  "experience_id": "hmx-a0ebc4d600d3cb81",
   "scenario_id": "transit",
   "scenario_label": "Transit renewal",
   "mode": "clearstep",
@@ -530,7 +530,7 @@
       "action.submit_application"
     ],
     "compiler": "fixture",
-    "generated_at": "2026-07-12T04:49:16.827158+00:00"
+    "generated_at": "2026-07-12T12:00:00+00:00"
   },
   "passport": {
     "language": "en-CA",

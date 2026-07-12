@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-20260712044916-a91554f4",
+  "experience_id": "hmx-cae304c744aff8c1",
   "scenario_id": "toy",
   "scenario_label": "Toy request",
   "mode": "picturepath",
@@ -602,7 +602,7 @@
       "action.purchase_item"
     ],
     "compiler": "fixture",
-    "generated_at": "2026-07-12T04:49:16.897439+00:00"
+    "generated_at": "2026-07-12T12:00:00+00:00"
   },
   "passport": {
     "language": "en-CA",

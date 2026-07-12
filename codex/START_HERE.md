@@ -34,13 +34,12 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## P0 order
 
-1. `HM-050`: index-bound publication checks and reproducible evidence.
-2. `HM-041`: true unpacked-extension smoke in unrestricted Chromium.
-3. `HM-042`: adversarial privacy and page-structure fixtures.
-4. `HM-043`: stable semantic IDs and radio/fieldset grouping.
-5. `HM-044`: authorized GPT-5.6 wording smoke and evidence.
+1. `HM-041`: true unpacked-extension smoke in unrestricted Chromium.
+2. `HM-042`: adversarial privacy and page-structure fixtures.
+3. `HM-043`: stable semantic IDs and radio/fieldset grouping.
+4. `HM-044`: authorized GPT-5.6 wording smoke and evidence.
 
-Task 050 should finish before public release evidence is trusted. Tasks 041 and 042 can then begin in parallel. Task 043 may begin in a separate worktree after the baseline tests pass. Task 044 requires an explicitly authorized API key.
+HM-050 now provides index-bound scans, stable generated files, and a two-commit receipt workflow. Tasks 041 and 042 can begin in parallel. Task 043 may begin in a separate worktree after the baseline tests pass. Task 044 requires an explicitly authorized API key.
 
 ## What not to do
 

@@ -155,11 +155,13 @@ The default suite checks:
 3. Manifest V3 assets and least-privilege permissions.
 4. Seven JSON Schemas and generated examples.
 5. Eight fixture scenario/mode routes plus one live route.
-6. Thirty-three unit and API tests.
+6. Ninety-six unit, API, public-language, generated-artifact, and publication tests.
 7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
 8. The full inherited browser journey when the environment permits localhost navigation.
 
-A managed browser may prevent unpacked extension installation or all URL navigation. In that case, the validator records the skip and still executes the production extension scripts in a serverless Chromium harness. A real unpacked-extension smoke remains required before production or challenge submission.
+The focused browser harness executes the production extension scripts without installing the extension. A real toolbar-to-side-panel unpacked-extension smoke remains required before production or challenge submission; if a browser policy blocks it, record the exact current policy instead of relying on older evidence.
+
+Public releases also use an index-bound scan, a non-writing generated-artifact check, and a two-commit source/attestation workflow. See [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
 
 ## Codex handoff
 
