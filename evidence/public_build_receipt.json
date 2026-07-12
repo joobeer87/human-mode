@@ -1,44 +1,28 @@
 {
-  "schema_version": "human-mode.public-build-receipt.v1",
+  "schema_version": "human-mode.public-build-receipt.v2",
   "product": "Human Mode",
   "version": "0.4.0",
-  "recorded_at": "2026-07-12T02:24:56Z",
-  "purpose": "Public, submission-safe build provenance for repository reviewers.",
-  "build_context": {
-    "built_with_codex": true,
-    "deterministic_mode_requires_secrets": false,
-    "optional_live_model_requires_environment_key": true,
-    "private_orchestration_metadata_included": false
+  "source_revision": {
+    "commit": "2b553bac6cca53d97ce032f4685da35a63702d9a",
+    "tree": "65e43f16bf827642c732ed7f2fbaf98dff57516e",
+    "repository_state": "clean"
   },
-  "source_truth": {
-    "implementation": "Git-tracked repository files",
-    "product_contract": "AGENTS.md and typed schemas",
-    "generated_evidence": "evidence/samples and validator outputs"
-  },
-  "publication_boundary": {
-    "secret_patterns": "checked",
-    "absolute_local_paths": "excluded",
-    "operator_and_habitat_identity": "excluded",
-    "private_memory_or_control_plane_state": "excluded",
-    "raw_framework_archives": "excluded"
-  },
-  "authority": {
-    "live_adapter": "read-only",
-    "field_values_captured": false,
-    "external_actions_enabled": false,
-    "model_can_change_semantics_or_authority": false
-  },
-  "local_validation": {
-    "status": "pass_windows_bootstrap",
+  "validation_run": {
+    "started_at": "2026-07-12T05:19:10Z",
+    "completed_at": "2026-07-12T05:22:21Z",
     "command": ".\\.codex\\validate_full.ps1",
-    "python": "3.12",
-    "unit_and_api_tests": 33,
-    "json_schemas": 7,
-    "semantic_routes": 9,
-    "tracked_text_files_scanned": 114,
-    "live_capture_browser_harness": "pass",
-    "desktop_and_mobile_browser_journeys": "pass",
-    "browser_errors": 0,
-    "true_unpacked_extension_smoke": "not_run_HM-041"
-  }
+    "status": "pass"
+  },
+  "validators": [
+    {
+      "path": "scripts/validate_publication.py",
+      "sha256": "7d4de30a5b69ecd954c3667271709dffcebee16ae0a248977c9a9a879e74e4b0"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/live_adapter_smoke.json",
+      "sha256": "21b0fb06a6d8e24cc6ae1d278839562070de57767280c8d38ee74d34187d8f44"
+    }
+  ]
 }
