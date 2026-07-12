@@ -138,7 +138,7 @@ python app.py
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select `browser_extension/`.
 5. Open an `http` or `https` page.
-6. Select the Human Mode toolbar action and press **Compile this page**.
+6. Select the Human Mode toolbar action and press **Make my view**.
 
 Arbitrary-site origin access is optional and requested only for the active site when the user presses compile. The fixed host permissions cover only the local compiler.
 

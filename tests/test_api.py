@@ -34,8 +34,9 @@ def test_manifest_route() -> None:
 def test_frontend_and_demo_pages() -> None:
     index = client.get("/")
     assert index.status_code == 200
-    assert "Responsive design taught websites to adapt to screens" in index.text
-    assert "MEAT MODE" in index.text
+    assert "Websites already change to fit different screens" in index.text
+    assert "How would you like to use this page?" in index.text
+    assert "MEAT MODE" not in index.text
     assert client.get("/demo/transit").status_code == 200
     assert client.get("/demo/toy").status_code == 200
 

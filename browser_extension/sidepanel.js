@@ -1,4 +1,5 @@
 (() => {
+  class UserMessage extends Error {}
   const $ = (selector) => document.querySelector(selector);
   const state = { result: null, tabId: null, backend: "http://127.0.0.1:8000" };
   const elements = {
@@ -15,7 +16,7 @@
     text(elements.status, message);
     if (elements.status) elements.status.dataset.tone = tone;
   };
-  const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Source website"; } };
+  const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
 
   const make = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -23,6 +24,17 @@
     if (content !== undefined) node.textContent = content;
     return node;
   };
+
+  const kindLabel = (kind) => ({
+    information: "Information",
+    decision: "Choice",
+    document: "File",
+    disclosure: "Information sharing",
+    action: "Website button",
+    source: "Page item",
+  }[String(kind || "source").replace("_", " ")] || "Page item");
+
+  const importanceLabel = (risk) => ({ medium: "Check this", high: "Important", blocked: "Not allowed" })[risk] || "Important";
 
   const sendToTab = async (message) => {
     if (!globalThis.chrome?.tabs || !state.tabId) throw new Error("No active website tab is available.");
@@ -34,9 +46,9 @@
     result.steps.forEach((step) => {
       const card = make("article", "step-card");
       const meta = make("div", "step-meta");
-      meta.append(make("span", "kind-tag", String(step.metadata?.source_kind || "source").replace("_", " ")));
+      meta.append(make("span", "kind-tag", kindLabel(step.metadata?.source_kind)));
       meta.append(make("span", step.required ? "required-tag" : "optional-tag", step.required ? "Required" : "Optional"));
-      if (["medium", "high", "blocked"].includes(step.risk)) meta.append(make("span", "risk-tag", `${step.risk} consequence`));
+      if (["medium", "high", "blocked"].includes(step.risk)) meta.append(make("span", "risk-tag", importanceLabel(step.risk)));
       card.append(meta, make("h3", "", step.title), make("p", "", step.prompt));
       if (step.consequence) card.append(make("p", "consequence", step.consequence));
       const source = make("button", "source-button", "Show on original page ↗");
@@ -44,8 +56,8 @@
       source.addEventListener("click", async () => {
         try {
           const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: step.metadata?.source_selector });
-          setStatus(response?.ok ? "Source evidence highlighted on the original page." : response?.reason || "Source element could not be highlighted.");
-        } catch (error) { setStatus(`Highlight unavailable: ${error.message}`, "error"); }
+          setStatus(response?.ok ? "The matching item is highlighted on the original page." : response?.reason || "The matching item could not be highlighted.");
+        } catch { setStatus("The matching item could not be highlighted.", "error"); }
       });
       card.append(source);
       elements.steps.append(card);
@@ -58,29 +70,29 @@
     elements.result.hidden = false;
     text(elements.sourceHost, hostFrom(result.source_url));
     text(elements.resultGoal, result.goal);
-    text(elements.resultSummary, `${result.steps.length} source-linked steps · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
+    text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
     const passed = result.verification.checks.filter((check) => check.passed).length;
     const total = result.verification.checks.length;
-    text(elements.verified, result.verification.passed ? "Semantics verified" : "Review required");
+    text(elements.verified, result.verification.passed ? "Draft — check page" : "Check needed");
     elements.verified.classList.toggle("failed", !result.verification.passed);
     elements.proof.replaceChildren(
-      make("span", "", `${passed}/${total} semantic checks`),
-      make("span", "", "No field values"),
-      make("span", "", "No clicks or actions"),
-      make("span", "", `${result.extraction.source_links} evidence links`),
+      make("span", "", `${passed}/${total} page checks passed`),
+      make("span", "", "Nothing you typed was read"),
+      make("span", "", "No website buttons used"),
+      make("span", "", `${result.extraction.source_links} page matches`),
     );
     renderSteps(result);
     elements.warnings.replaceChildren();
     (result.warnings || []).forEach((warning) => elements.warnings.append(make("li", "", warning)));
     elements.warningBox.hidden = !(result.warnings || []).length;
-    setStatus("Compiled successfully. The original website remains unchanged.", "success");
+    setStatus("Your draft view is ready. Check it against the original page.", "success");
   };
 
   const activeTab = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id || !tab.url) throw new Error("Open a normal http or https website first.");
+    if (!tab?.id || !tab.url) throw new UserMessage("Open a normal website first.");
     const parsed = new URL(tab.url);
-    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Human Mode can only inspect http or https pages.");
+    if (!["http:", "https:"].includes(parsed.protocol)) throw new UserMessage("Open a normal website first.");
     return { ...tab, originPattern: `${parsed.origin}/*` };
   };
 
@@ -90,29 +102,29 @@
     const alreadyGranted = await chrome.permissions.contains({ origins: [tab.originPattern] });
     if (!alreadyGranted) {
       const granted = await chrome.permissions.request({ origins: [tab.originPattern] });
-      if (!granted) throw new Error("Page access was not granted. Human Mode read nothing.");
+      if (!granted) throw new UserMessage("Page access was not allowed. Human Mode read nothing.");
     }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
     const response = await chrome.tabs.sendMessage(tab.id, { type: "HM_CAPTURE_PAGE" });
-    if (!response?.ok || !response.snapshot) throw new Error(response?.error || "The page snapshot could not be created.");
+    if (!response?.ok || !response.snapshot) throw new UserMessage("Human Mode could not read the page labels.");
     return response.snapshot;
   };
 
   const compile = async () => {
     elements.compile.disabled = true;
-    setStatus("Mapping visible structure and labels…");
+    setStatus("Reading page labels and layout…");
     try {
       const snapshot = await captureCurrentPage();
-      setStatus("Linking source evidence and locking action authority…");
+      setStatus("Checking each item against the page…");
       const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/live/compile`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ page: snapshot, mode: mode(), user_goal: elements.goal.value.trim() || null, prefer_live_ai: false }),
       });
-      if (!response.ok) throw new Error(`Compiler returned ${response.status}: ${await response.text()}`);
+      if (!response.ok) throw new UserMessage("Human Mode could not make this view. Try again or check the service address.");
       renderResult(await response.json());
     } catch (error) {
-      setStatus(error.message || String(error), "error");
+      setStatus(error instanceof UserMessage ? error.message : "Human Mode could not make this view. Try again or check the service address.", "error");
     } finally { elements.compile.disabled = false; }
   };
 
@@ -134,27 +146,27 @@
       state.backend = candidate;
       if (globalThis.chrome?.storage?.local) await chrome.storage.local.set({ humanModeBackend: candidate });
       else localStorage.setItem("humanModeBackend", candidate);
-      setStatus("Local compiler URL saved.", "success");
-    } catch { setStatus("Enter a valid http or https compiler URL.", "error"); }
+      setStatus("Human Mode service address saved.", "success");
+    } catch { setStatus("Enter a valid http or https service address.", "error"); }
   };
 
   const preview = async () => {
     if (!new URLSearchParams(location.search).has("preview")) return;
     try {
-      setStatus("Loading the deterministic live-adapter preview…");
+      setStatus("Loading the sample page view…");
       const snapshot = await fetch("/api/live/sample").then((response) => response.json());
       const result = await fetch("/api/live/compile", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ page: snapshot, mode: "clearstep", user_goal: "Apply for a reduced-fee recreation pass", prefer_live_ai: false }),
       }).then((response) => response.json());
       renderResult(result);
-    } catch (error) { setStatus(`Preview unavailable: ${error.message}`, "error"); }
+    } catch { setStatus("The sample view could not be loaded.", "error"); }
   };
 
   elements.compile?.addEventListener("click", compile);
   elements.saveBackend?.addEventListener("click", saveBackend);
   document.querySelectorAll("input[name='mode']").forEach((input) => input.addEventListener("change", () => {
-    if (state.result) setStatus("Mode changed. Compile again to render the same source task differently.");
+    if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
   window.HumanModePanel = Object.freeze({ renderResult, setStatus });

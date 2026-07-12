@@ -12,7 +12,7 @@
   "source_highlighting": "pass",
   "sidepanel_rendering": "pass",
   "mv3_unpacked_sideload_runtime": "not_run",
-  "mv3_unpacked_sideload_reason": "The available managed Chromium enforces URLBlocklist=* and ExtensionInstallBlocklist=*; the extension package was statically validated and its production scripts were executed in a serverless browser harness instead.",
+  "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
   "screenshots": [
     "09_live_adapter_source_highlight.png",
     "10_live_adapter_panel.png"

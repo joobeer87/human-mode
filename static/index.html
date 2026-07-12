@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Human Mode compiles website tasks into verified interfaces for different people.">
-  <title>Human Mode — the web, compiled for you</title>
+  <meta name="description" content="Human Mode shows a website task in a clearer way without changing the original page.">
+  <title>Human Mode — a clearer way through the web</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -16,18 +16,18 @@
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 44 44" role="img"><path d="M10 8.5v27M34 8.5v27M10 22h24"/><circle cx="22" cy="22" r="18.5"/></svg>
       </span>
-      <span class="brand-copy"><strong>Human Mode</strong><small>MEAT MODE · BUILD 0.3</small></span>
+      <span class="brand-copy"><strong>Human Mode</strong><small>VERSION 0.4</small></span>
     </a>
 
     <nav class="nav-list" aria-label="Product views">
-      <button class="nav-button is-active" type="button" data-view="journey">Experience</button>
-      <button class="nav-button" type="button" data-view="graph">Action map</button>
+      <button class="nav-button is-active" type="button" data-view="journey">Easier view</button>
+      <button class="nav-button" type="button" data-view="graph">Task details</button>
       <button class="nav-button" type="button" data-view="studio">For websites</button>
-      <button class="nav-button" type="button" data-view="about">Platform</button>
+      <button class="nav-button" type="button" data-view="about">About</button>
     </nav>
 
     <div class="header-tools">
-      <div class="runtime-pill" title="Local prototype runtime status">
+      <div class="runtime-pill" title="Local demo status">
         <span class="status-dot" id="serverDot"></span>
         <span id="serverStatus">Connecting</span>
       </div>
@@ -35,7 +35,7 @@
         <span class="showcase-icon" aria-hidden="true">▶</span>
         <span class="desktop-only"><strong>Watch the product</strong><small>90-second guided demo</small></span>
       </button>
-      <button class="passport-button" id="passportButton" type="button" aria-label="Open Interaction Passport">
+      <button class="passport-button" id="passportButton" type="button" aria-label="Open my preferences">
         <span class="passport-avatar" aria-hidden="true">A</span>
         <span class="desktop-only"><strong>My preferences</strong><small>Private to this browser</small></span>
         <span aria-hidden="true">↗</span>
@@ -44,12 +44,12 @@
   </header>
 
   <main class="main" id="main-content">
-    <section class="browser-stage" aria-label="Human Mode controlled browser">
+    <section class="browser-stage" aria-label="Human Mode demo">
       <div class="mode-transition" id="modeTransition" hidden aria-live="polite">
         <span class="mode-transition-mark" id="modeTransitionMark">H</span>
-        <span><small>Recompiling this task</small><strong id="modeTransitionLabel">For ClearStep</strong></span>
+        <span><small>Updating this view</small><strong id="modeTransitionLabel">For ClearStep</strong></span>
       </div>
-      <header class="browser-bar" aria-label="Controlled browser shell">
+      <header class="browser-bar" aria-label="Demo browser">
         <div class="browser-controls" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="url-field"><span class="lock" aria-hidden="true">◆</span><span id="browserUrl">demo.local/transit/renew</span></div>
         <div class="scenario-switcher" aria-label="Demo journey">
@@ -64,18 +64,18 @@
 
       <section class="control-bar" aria-label="Human Mode controls">
         <div class="control-title">
-          <span class="eyebrow">Interaction lens</span>
-          <strong>How should this page meet you?</strong>
+          <span class="eyebrow">Choose a view</span>
+          <strong>How would you like to use this page?</strong>
         </div>
-        <div class="mode-group" role="group" aria-label="Interaction mode">
+        <div class="mode-group" role="group" aria-label="Page view">
           <button class="mode-button is-active" type="button" data-mode="clearstep"><span class="mode-glyph">1</span><span><strong>ClearStep</strong><small>One decision at a time</small></span></button>
           <button class="mode-button" type="button" data-mode="picturepath"><span class="mode-glyph">◫</span><span><strong>PicturePath</strong><small>Pictures and spoken cues</small></span></button>
           <button class="mode-button" type="button" data-mode="focus"><span class="mode-glyph">◎</span><span><strong>Focus</strong><small>Less noise, more context</small></span></button>
-          <button class="mode-button" type="button" data-mode="trust"><span class="mode-glyph">◇</span><span><strong>Trust</strong><small>Costs, sharing, consequences</small></span></button>
+          <button class="mode-button" type="button" data-mode="trust"><span class="mode-glyph">◇</span><span><strong>Trust</strong><small>Costs, sharing, what happens next</small></span></button>
         </div>
         <div class="control-actions">
-          <label class="ai-toggle" title="Uses GPT-5.6 only when the server has an API key and live mode enabled"><input id="liveAiToggle" type="checkbox"><span>Live compiler</span></label>
-          <button class="primary-button activate-button" id="activateButton" type="button"><span aria-hidden="true">↗</span> Adapt this page</button>
+          <label class="ai-toggle" title="Uses AI only to make instructions easier to read"><input id="liveAiToggle" type="checkbox"><span>Use AI wording</span></label>
+          <button class="primary-button activate-button" id="activateButton" type="button"><span aria-hidden="true">↗</span> Show clearer view</button>
         </div>
       </section>
 
@@ -83,8 +83,8 @@
         <div class="workspace-grid">
           <article class="site-panel" aria-labelledby="originalTitle">
             <header class="panel-header">
-              <div class="panel-label"><span class="panel-index">A</span><div><div class="eyebrow">Website</div><h1 id="originalTitle">The task as published</h1></div></div>
-              <span class="panel-chip">Source of truth</span>
+              <div class="panel-label"><span class="panel-index">A</span><div><div class="eyebrow">Website</div><h1 id="originalTitle">The original page</h1></div></div>
+              <span class="panel-chip">Original website</span>
             </header>
             <div class="site-frame-wrap"><iframe id="siteFrame" title="Original demo website" src="/demo/transit"></iframe></div>
           </article>
@@ -97,13 +97,13 @@
 
           <article class="adaptive-panel" aria-labelledby="adaptiveTitle">
             <header class="panel-header adaptive-header">
-              <div class="panel-label"><span class="panel-index">B</span><div><div class="eyebrow">For you</div><h2 id="adaptiveTitle">A verified way through</h2></div></div>
-              <div class="verification-badge" id="verificationBadge" hidden><span aria-hidden="true">✓</span> Semantics verified</div>
+              <div class="panel-label"><span class="panel-index">B</span><div><div class="eyebrow">For you</div><h2 id="adaptiveTitle">Your clearer view</h2></div></div>
+              <div class="verification-badge" id="verificationBadge" hidden><span aria-hidden="true">✓</span> Checked against the demo task</div>
             </header>
             <div class="evidence-ribbon" id="evidenceRibbon" hidden aria-live="polite">
               <span class="evidence-pulse" aria-hidden="true"><i></i></span>
-              <span class="evidence-copy"><small id="evidenceKicker">Source connected</small><strong id="evidenceLabel">Waiting for a verified step</strong></span>
-              <span class="evidence-state" id="evidenceState">Mapped</span>
+              <span class="evidence-copy"><small id="evidenceKicker">Matched with the page</small><strong id="evidenceLabel">Waiting for the next step</strong></span>
+              <span class="evidence-state" id="evidenceState">Matched</span>
             </div>
             <div id="adaptiveContent" class="adaptive-content"></div>
           </article>
@@ -112,87 +112,87 @@
 
       <section class="view" id="graphView" data-view-panel="graph" hidden>
         <header class="section-heading">
-          <div><div class="eyebrow">Meaning before interface</div><h1>Every task becomes an inspectable action map.</h1></div>
-          <p>The map preserves what is required, what is optional, what leaves the device, and which actions have consequences.</p>
+          <div><div class="eyebrow">What the page asks you to do</div><h1>See every part of this task.</h1></div>
+          <p>See what you must do, what you can skip, what information may be shared, and what happens when you send it.</p>
         </header>
-        <div class="graph-layout"><div class="graph-canvas" id="graphCanvas" aria-live="polite"></div><aside class="graph-inspector" id="graphInspector"><div class="inspector-empty">Choose a node to see its source, dependencies, risk, and disclosure state.</div></aside></div>
+        <div class="graph-layout"><div class="graph-canvas" id="graphCanvas" aria-live="polite"></div><aside class="graph-inspector" id="graphInspector"><div class="inspector-empty">Choose an item to see where it came from, what it needs, and what may happen.</div></aside></div>
       </section>
 
       <section class="view" id="studioView" data-view-panel="studio" hidden>
         <header class="section-heading">
-          <div><div class="eyebrow">The other side of the platform</div><h1>Help the website remove the barrier permanently.</h1></div>
-          <p>Only consented, aggregated friction evidence reaches the site. Interaction preferences and disability information do not.</p>
+          <div><div class="eyebrow">Help websites improve</div><h1>Show the website where people get stuck.</h1></div>
+          <p>The website only receives group totals when people agree to share them. It never receives a person's preferences or disability information.</p>
         </header>
         <div id="studioContent" class="studio-content"><div class="loading-card">Loading website evidence…</div></div>
       </section>
 
       <section class="view" id="aboutView" data-view-panel="about" hidden>
         <div class="platform-hero">
-          <span class="eyebrow">The missing responsive layer</span>
-          <h1>Responsive design taught websites to adapt to screens. <em>Human Mode teaches websites to adapt to people.</em></h1>
-          <p>One verified task model can become many interfaces—without changing the transaction, guessing a diagnosis, or giving an agent unchecked authority.</p>
+          <span class="eyebrow">One task, shown in different ways</span>
+          <h1>Websites already change to fit different screens. <em>Human Mode helps them fit different people.</em></h1>
+          <p>Human Mode can show the same website task in different ways. It does not guess why someone wants help, and it cannot use website buttons on its own.</p>
         </div>
         <div class="platform-principles">
-          <article><span>01</span><h2>User-owned</h2><p>Your interaction preferences follow you. The website receives only what the task requires.</p></article>
-          <article><span>02</span><h2>Meaning-preserving</h2><p>Every adapted control maps to the original task, evidence, and consequence.</p></article>
-          <article><span>03</span><h2>Human-approved</h2><p>Payments, submissions, purchases, deletion, and sharing stop for explicit review.</p></article>
+          <article><span>01</span><h2>Controlled by you</h2><p>You choose how the page is shown. The website receives only what the task needs.</p></article>
+          <article><span>02</span><h2>The same task</h2><p>Every item stays connected to the matching part of the original page.</p></article>
+          <article><span>03</span><h2>You approve important actions</h2><p>Human Mode stops before anything is paid, sent, bought, deleted, or shared.</p></article>
         </div>
         <div class="platform-comparison">
-          <div><span class="comparison-label">Accessibility widget</span><strong>Adjusts the page</strong><p>Text size, contrast, spacing, reading aids.</p></div>
+          <div><span class="comparison-label">Website display tools</span><strong>Change how a page looks</strong><p>Text size, contrast, spacing, and reading help.</p></div>
           <span class="comparison-sign" aria-hidden="true">≠</span>
-          <div class="is-human"><span class="comparison-label">Human Mode</span><strong>Understands the task</strong><p>Goal, choices, evidence, disclosures, authority, and safe completion.</p></div>
+          <div class="is-human"><span class="comparison-label">Human Mode</span><strong>Shows the task differently</strong><p>What to do, what to choose, what may be shared, and what happens next.</p></div>
         </div>
         <section class="mode-roadmap-section">
-          <header><div><span class="eyebrow">One engine, many ways through</span><h2>Interaction modes</h2></div><p>The user chooses. Human Mode never diagnoses.</p></header>
+          <header><div><span class="eyebrow">Choose what helps</span><h2>Page views</h2></div><p>You choose the view. Human Mode never guesses why you chose it.</p></header>
           <div class="mode-roadmap">
             <div><span>1</span><strong>ClearStep</strong><small>One clear decision at a time</small></div>
-            <div><span>◫</span><strong>PicturePath</strong><small>Pre-readers and visual guidance</small></div>
-            <div><span>◎</span><strong>Focus</strong><small>Attention, stress, and cognitive fatigue</small></div>
-            <div><span>◇</span><strong>Trust</strong><small>Fees, privacy, and consequences</small></div>
-            <div class="roadmap-future"><span>A</span><strong>Access</strong><small>Motor and alternative controls</small></div>
-            <div class="roadmap-future"><span>R</span><strong>Read</strong><small>Literacy, dyslexia, and language</small></div>
-            <div class="roadmap-future"><span>G</span><strong>Guide</strong><small>Unfamiliar navigation support</small></div>
-            <div class="roadmap-future"><span>Q</span><strong>QuickPath</strong><small>Shortest verified route</small></div>
+            <div><span>◫</span><strong>PicturePath</strong><small>Pictures and spoken help</small></div>
+            <div><span>◎</span><strong>Focus</strong><small>Show the most important parts first</small></div>
+            <div><span>◇</span><strong>Trust</strong><small>Show costs, sharing, and what happens next</small></div>
+            <div class="roadmap-future"><span>A</span><strong>Access</strong><small>Make controls easier to use</small></div>
+            <div class="roadmap-future"><span>R</span><strong>Read</strong><small>Make words easier to read</small></div>
+            <div class="roadmap-future"><span>G</span><strong>Guide</strong><small>Help with an unfamiliar page</small></div>
+            <div class="roadmap-future"><span>Q</span><strong>QuickPath</strong><small>Show the shortest safe route</small></div>
           </div>
         </section>
       </section>
     </section>
 
     <footer class="product-footer">
-      <div><span class="status-dot status-dot-ai" id="aiDot"></span><span id="aiStatus">Compiler check</span></div>
-      <p>Responsive design taught websites to adapt to screens. <strong>Human Mode teaches websites to adapt to people.</strong></p>
-      <span>Not an overlay · no real submission or purchase</span>
+      <div><span class="status-dot status-dot-ai" id="aiDot"></span><span id="aiStatus">Checking wording help</span></div>
+      <p>Websites already change to fit different screens. <strong>Human Mode helps them fit different people.</strong></p>
+      <span>Separate from the website · this demo does not send or buy anything</span>
     </footer>
   </main>
 </div>
 
 <dialog id="passportDialog" class="dialog">
   <form method="dialog" id="passportForm">
-    <header class="dialog-header"><div><div class="eyebrow">Your private interaction profile</div><h2>How should the web meet you?</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
-    <p class="dialog-intro">Preferences, not diagnoses. This profile stays in your browser and is never sent to the website.</p>
-    <div class="form-grid"><label>Language<select id="passportLanguage"><option value="en-CA">English (Canada)</option><option value="fr-CA">Français (Canada)</option></select></label><label>Instruction detail<select id="passportDensity"><option value="low">Brief</option><option value="standard">Standard</option></select></label><label>Steps visible<select id="passportSteps"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select></label><label>Confirmation<select id="passportConfirmation"><option value="explicit">Always ask clearly</option><option value="standard">Standard</option></select></label></div>
-    <div class="toggle-list"><label><input id="passportAudio" type="checkbox"> Spoken instructions</label><label><input id="passportSymbols" type="checkbox"> Picture and symbol support</label><label><input id="passportShare" type="checkbox"> Allow one-question supporter sharing</label><label><input id="passportMotion" type="checkbox"> Reduce motion</label></div>
+    <header class="dialog-header"><div><div class="eyebrow">Your private page preferences</div><h2>How should pages be shown?</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
+    <p class="dialog-intro">These choices stay in Human Mode. The website never sees them.</p>
+    <div class="form-grid"><label>Language<select id="passportLanguage"><option value="en-CA">English (Canada)</option><option value="fr-CA">Français (Canada)</option></select></label><label>How much detail<select id="passportDensity"><option value="low">Brief</option><option value="standard">Standard</option></select></label><label>Steps visible<select id="passportSteps"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select></label><label>Before important actions<select id="passportConfirmation"><option value="explicit">Always ask me clearly</option><option value="standard">Use normal checks</option></select></label></div>
+    <div class="toggle-list"><label><input id="passportAudio" type="checkbox"> Spoken instructions</label><label><input id="passportSymbols" type="checkbox"> Picture and symbol support</label><label><input id="passportShare" type="checkbox"> Allow help with one question</label><label><input id="passportMotion" type="checkbox"> Reduce motion</label></div>
     <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="savePassportButton" value="default">Save my preferences</button></footer>
   </form>
 </dialog>
 
 <dialog id="supportDialog" class="dialog">
-  <form method="dialog" id="supportForm"><header class="dialog-header"><div><div class="eyebrow">Supported decision-making</div><h2>Ask about this step only</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div class="scope-box"><span class="scope-icon" aria-hidden="true">↗</span><div><strong id="supportScopeTitle">One question only</strong><p>The supporter cannot see the rest of the application or control the session.</p></div></div>
-    <label>Contact<select id="supportContact"><option>Dad</option><option>Trusted supporter</option></select></label><label>Your question<textarea id="supportNote" rows="3">Which date should I use from this letter?</textarea></label><label class="check-row"><input id="supportConsent" type="checkbox"> I agree to share only this step for 30 minutes.</label>
+  <form method="dialog" id="supportForm"><header class="dialog-header"><div><div class="eyebrow">Help from someone you trust</div><h2>Ask about this step only</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div class="scope-box"><span class="scope-icon" aria-hidden="true">↗</span><div><strong id="supportScopeTitle">One question only</strong><p>This person cannot see the rest of the application or control your session.</p></div></div>
+    <label>Contact<select id="supportContact"><option>Dad</option><option>Someone I trust</option></select></label><label>Your question<textarea id="supportNote" rows="3">Which date should I use from this letter?</textarea></label><label class="check-row"><input id="supportConsent" type="checkbox"> I agree to share only this step for 30 minutes.</label>
     <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="sendSupportButton" value="default">Share this question</button></footer>
   </form>
 </dialog>
 
 <dialog id="guardDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Nothing leaves without you</div><h2>Review before anything is sent</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="guardSummary" class="guard-summary"></div><div class="guard-warning"><span aria-hidden="true">!</span><p id="guardConsequence">This action has a consequence.</p></div><label class="check-row"><input id="guardReviewCheck" type="checkbox"> I reviewed every value and source.</label><label class="check-row"><input id="guardAcknowledgeCheck" type="checkbox"> I understand what will be sent and what happens next.</label><footer class="dialog-footer"><button class="secondary-button" value="cancel">Go back</button><button class="danger-safe-button" id="confirmActionButton" value="default">Confirm simulated action</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Nothing leaves without you</div><h2>Review before anything is sent</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="guardSummary" class="guard-summary"></div><div class="guard-warning"><span aria-hidden="true">!</span><p id="guardConsequence">Check what will happen.</p></div><label class="check-row"><input id="guardReviewCheck" type="checkbox"> I reviewed every answer and where it came from.</label><label class="check-row"><input id="guardAcknowledgeCheck" type="checkbox"> I understand what will be sent and what happens next.</label><footer class="dialog-footer"><button class="secondary-button" value="cancel">Go back</button><button class="danger-safe-button" id="confirmActionButton" value="default">Confirm in demo</button></footer></form>
 </dialog>
 
 <dialog id="parentDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Parent review</div><h2>One toy request is ready</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="parentSummary" class="parent-summary"></div><div class="scope-box parent-scope"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>No purchase occurred</strong><p>The child session has no payment, address, account, or checkout authority.</p></div></div><footer class="dialog-footer"><button class="secondary-button" id="parentDeclineButton" value="default">Choose again</button><button class="primary-button" id="parentApproveButton" value="default">Dad approves the demo request</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Parent review</div><h2>One toy request is ready</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="parentSummary" class="parent-summary"></div><div class="scope-box parent-scope"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>No purchase occurred</strong><p>The child view has no payment, address, or account access. It cannot buy the toy.</p></div></div><footer class="dialog-footer"><button class="secondary-button" id="parentDeclineButton" value="default">Choose again</button><button class="primary-button" id="parentApproveButton" value="default">Dad approves the demo request</button></footer></form>
 </dialog>
 
 <dialog id="receiptDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Action and disclosure receipt</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy JSON</button><button class="primary-button" value="cancel">Done</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">What was sent</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy technical details</button><button class="primary-button" value="cancel">Done</button></footer></form>
 </dialog>
 
 <aside class="demo-director" id="demoDirector" hidden aria-live="polite" aria-label="Guided product demo">
@@ -208,7 +208,7 @@
     </div>
   </div>
 </aside>
-<div class="stage-caption" id="stageCaption" hidden aria-live="polite"><span id="stageCaptionKicker">Human Mode</span><strong id="stageCaptionTitle">The web, compiled for you.</strong></div>
+<div class="stage-caption" id="stageCaption" hidden aria-live="polite"><span id="stageCaptionKicker">Human Mode</span><strong id="stageCaptionTitle">A clearer way through the web.</strong></div>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="/static/app.js" defer></script>
 </body>

@@ -50,6 +50,18 @@ def shot(page: Page, name: str) -> None:
     mark(f"captured {name}")
 
 
+def chromium_path(playwright: Any) -> str | None:
+    configured = os.getenv("CHROMIUM_PATH")
+    if configured and Path(configured).exists():
+        return configured
+    bundled = Path(playwright.chromium.executable_path)
+    if bundled.exists():
+        return str(bundled)
+    cache = Path(os.getenv("LOCALAPPDATA", "")) / "ms-playwright"
+    installed = sorted(cache.glob("chromium-*/chrome-win64/chrome.exe"), reverse=True)
+    return str(installed[0]) if installed else None
+
+
 def close_receipt(page: Page) -> None:
     page.locator("#receiptDialog").get_by_role("button", name="Done").click()
     page.locator("#receiptDialog").wait_for(state="hidden")
@@ -60,8 +72,8 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.on("console", lambda msg: errors.append(f"console-error: {msg.text}") if msg.type == "error" else None)
     page.set_default_timeout(15_000)
     page.goto(base_url, wait_until="networkidle")
-    page.get_by_text("Runtime online", exact=True).wait_for()
-    assert "Responsive design taught websites to adapt to screens" in page.locator("body").inner_text()
+    page.get_by_text("Human Mode ready", exact=True).wait_for()
+    assert "Websites already change to fit different screens" in page.locator("body").inner_text()
     shot(page, "01_original_transit.png")
 
     # ClearStep: full transit flow, scoped sharing, deterministic guard, and receipt.
@@ -70,7 +82,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator('[data-testid="compile-theatre"]').wait_for()
     page.locator('[data-testid="experience-shell"]').wait_for()
     page.wait_for_timeout(1250)  # settled cinematic state, not the arrival blur
-    assert "Semantics verified" in page.locator("#verificationBadge").inner_text()
+    assert page.locator("#verificationBadge").inner_text().strip().endswith("Checked against the demo task")
     assert page.locator(".progress-label").inner_text() == "Step 1 of 5"
     assert page.locator("#evidenceRibbon").is_visible()
     assert "Transit card illustration" in page.locator("#evidenceLabel").inner_text()
@@ -79,7 +91,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     # The cinematic entry is proven above; the remainder runs in reduced-motion mode for deterministic CI.
     page.evaluate("document.body.classList.add('reduce-motion')")
 
-    # A mode change recompiles presentation while preserving the task runtime.
+    # A mode change updates the presentation while preserving the task.
     page.locator('[data-mode="focus"]').click()
     expect(page.locator("body")).to_have_attribute("data-mode", "focus")
     page.locator('[data-testid="experience-shell"][data-mode="focus"]').wait_for()
@@ -102,14 +114,14 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     assert page.locator(".progress-label").inner_text() == "Step 5 of 5"
     page.locator("#nextStepButton").click()
     page.locator("#guardDialog").wait_for()
-    assert "Omitted" in page.locator("#guardSummary").inner_text()
+    assert "Left blank" in page.locator("#guardSummary").inner_text()
     page.locator("#guardReviewCheck").check()
     page.locator("#guardAcknowledgeCheck").check()
     page.locator("#confirmActionButton").click()
     page.locator("#receiptDialog").wait_for()
     receipt_text = page.locator("#receiptContent").inner_text()
-    assert "simulated service portal" in receipt_text
-    assert "integrity" in receipt_text.lower()
+    assert "No real information was sent" in receipt_text
+    assert "Technical record check" in receipt_text
     close_receipt(page)
     mark("ClearStep journey complete")
 
@@ -140,8 +152,9 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.wait_for_timeout(850)
     page.locator("#nextStepButton").click()
     expect(page.locator(".progress-label")).to_have_text("Step 5 of 5")
-    assert "Purchase" in page.locator(".review-list").inner_text()
-    assert "Blocked" in page.locator(".review-list").inner_text()
+    current_review = page.locator(".step-card .review-list")
+    assert "Can this page buy it?" in current_review.inner_text()
+    assert "No" in current_review.inner_text()
     page.locator("#nextStepButton").click()
     page.locator("#guardReviewCheck").check()
     page.locator("#guardAcknowledgeCheck").check()
@@ -152,14 +165,14 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     shot(page, "04_parent_review.png")
     page.locator("#parentApproveButton").click()
     page.locator("#receiptDialog").wait_for()
-    assert "No real order or payment occurred" in page.locator("#receiptContent").inner_text()
+    assert "No real order or payment happened" in page.locator("#receiptContent").inner_text()
     close_receipt(page)
     mark("PicturePath journey complete")
 
     page.locator('[data-view="studio"]').click()
     page.locator(".kpi-grid").wait_for()
-    assert "Synthetic evidence" in page.locator("#studioContent").inner_text()
-    assert "human-mode.json" in page.locator("#studioView").inner_text()
+    assert "Example data" in page.locator("#studioContent").inner_text()
+    assert "Website task guide" in page.locator("#studioView").inner_text()
     shot(page, "05_website_studio.png")
     mark("Studio validated")
 
@@ -233,8 +246,8 @@ def main() -> None:
     result: dict[str, Any] = {"status": "fail", "base_url": base_url}
     try:
         wait_for_server(base_url)
-        executable = os.getenv("CHROMIUM_PATH")
         with sync_playwright() as playwright:
+            executable = chromium_path(playwright)
             launch_options = {
                 "headless": True,
                 "args": ["--no-sandbox", "--disable-dev-shm-usage"],

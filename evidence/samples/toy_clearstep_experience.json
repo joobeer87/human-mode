@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-20260712022559-170979ec",
+  "experience_id": "hmx-20260712044916-d282b35d",
   "scenario_id": "toy",
   "scenario_label": "Toy request",
   "mode": "clearstep",
@@ -9,7 +9,7 @@
       "id": "toy.category",
       "step_number": 1,
       "title": "What kind of toy?",
-      "prompt": "Choose space or science. These follow Dad's supervised-session rules.",
+      "prompt": "Choose space or science. Both choices follow Dad's rules.",
       "help_text": null,
       "icon": "🚀",
       "input_type": "choice",
@@ -38,17 +38,17 @@
       "source_refs": [
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's supervised-session rules",
+          "label": "Dad's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
         }
       ],
       "consequence": null,
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Choose space or science. These follow Dad's supervised-session rules.",
+      "audio_text": "Choose space or science. Both choices follow Dad's rules.",
       "metadata": {
         "field": "category",
         "visual": false
@@ -133,10 +133,10 @@
         },
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's supervised-session rules",
+          "label": "Dad's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
         }
       ],
       "consequence": null,
@@ -173,10 +173,10 @@
         },
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's supervised-session rules",
+          "label": "Dad's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
         }
       ],
       "consequence": null,
@@ -192,7 +192,7 @@
       "id": "toy.safety",
       "step_number": 4,
       "title": "Check Dad's rules",
-      "prompt": "The price is within the limit. Sponsored placement is disclosed. Child checkout is blocked.",
+      "prompt": "The price follows the limit. Ads are marked. This child view cannot buy the toy.",
       "help_text": null,
       "icon": "🛡️",
       "input_type": "trust_review",
@@ -205,10 +205,10 @@
       "source_refs": [
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's supervised-session rules",
+          "label": "Dad's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
         },
         {
           "id": "toy.page.results",
@@ -219,20 +219,20 @@
         },
         {
           "id": "toy.page.request",
-          "label": "Ask Dad action",
+          "label": "Ask Dad button",
           "source_type": "page",
           "locator": "ask-dad",
-          "excerpt": "Sends a request for parent review. No purchase occurs."
+          "excerpt": "Sends one choice to Dad. It does not buy anything."
         }
       ],
-      "consequence": "A real purchase would charge the parent's payment method and disclose shipping information.",
+      "consequence": "Buying it would charge the parent's payment method and share the shipping address.",
       "risk": "blocked",
       "action_id": null,
       "data_disclosed": [
-        "payment",
+        "payment information",
         "shipping address"
       ],
-      "audio_text": "The price is within the limit. Sponsored placement is disclosed. Child checkout is blocked.",
+      "audio_text": "The price follows the limit. Ads are marked. This child view cannot buy the toy.",
       "metadata": {
         "max_price": 35,
         "blocked_action": "action.purchase_item"
@@ -254,18 +254,18 @@
       "source_refs": [
         {
           "id": "toy.page.request",
-          "label": "Ask Dad action",
+          "label": "Ask Dad button",
           "source_type": "page",
           "locator": "ask-dad",
-          "excerpt": "Sends a request for parent review. No purchase occurs."
+          "excerpt": "Sends one choice to Dad. It does not buy anything."
         }
       ],
-      "consequence": "Dad receives the selected product and the supervised-session rules. No purchase occurs.",
+      "consequence": "Dad sees the toy you chose and his rules. Nothing is bought.",
       "risk": "medium",
       "action_id": "action.send_parent_request",
       "data_disclosed": [
-        "selected product",
-        "supervised-session rules"
+        "toy selected",
+        "Dad's rules"
       ],
       "audio_text": "Send one request for Dad to review. This does not buy the toy.",
       "metadata": {
@@ -286,16 +286,16 @@
         "kind": "goal",
         "title": "Find a space toy and ask Dad",
         "title_fr": "Trouver un jouet sur l'espace et demander à papa",
-        "description": "The child may choose and request. Only the parent may approve a future purchase.",
-        "description_fr": "L'enfant peut choisir et demander. Seul le parent peut approuver un achat futur.",
+        "description": "Choose one toy and ask Dad. Dad decides whether to buy it later.",
+        "description_fr": "Choisis un jouet et demande à papa. Papa décidera plus tard s'il veut l'acheter.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's supervised-session rules",
+            "label": "Dad's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
           }
         ],
         "dependencies": [],
@@ -313,16 +313,16 @@
         "kind": "decision",
         "title": "Choose a kind of toy",
         "title_fr": "Choisir un type de jouet",
-        "description": "Choose science or space toys for this supervised session.",
-        "description_fr": "Choisir des jouets scientifiques ou sur l'espace.",
+        "description": "Choose space or science toys.",
+        "description_fr": "Choisis des jouets sur l'espace ou des jouets scientifiques.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's supervised-session rules",
+            "label": "Dad's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
           }
         ],
         "dependencies": [
@@ -358,9 +358,9 @@
         "id": "decision.product",
         "kind": "decision",
         "title": "Choose a favourite",
-        "title_fr": "Choisir votre préféré",
-        "description": "Show only products matching the supervised-session rules.",
-        "description_fr": "Afficher seulement les produits qui respectent les règles.",
+        "title_fr": "Choisir ton préféré",
+        "description": "Show toys that follow Dad's rules.",
+        "description_fr": "Montre les jouets qui respectent les règles de papa.",
         "required": true,
         "source_refs": [
           {
@@ -372,10 +372,10 @@
           },
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's supervised-session rules",
+            "label": "Dad's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
           }
         ],
         "dependencies": [
@@ -468,16 +468,16 @@
         "kind": "validation",
         "title": "Check Dad's rules",
         "title_fr": "Vérifier les règles de papa",
-        "description": "Price must be at most CAD 35 and the session has request-only authority.",
-        "description_fr": "Le prix doit être de 35 $ CA ou moins et la session peut seulement faire une demande.",
+        "description": "The toy must cost CAD 35 or less. You can ask Dad, but you cannot buy it.",
+        "description_fr": "Le jouet doit coûter 35 $ CA ou moins. Tu peux demander à papa, mais tu ne peux pas l'acheter.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's supervised-session rules",
+            "label": "Dad's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; maximum CAD 35; request only; no child checkout authority."
+            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
           },
           {
             "id": "toy.page.results",
@@ -504,16 +504,16 @@
         "kind": "action",
         "title": "Ask Dad",
         "title_fr": "Demander à papa",
-        "description": "Send one product request for parent review. This is not a purchase.",
-        "description_fr": "Envoyer une demande pour examen. Ce n'est pas un achat.",
+        "description": "Send one toy to Dad. This does not buy it.",
+        "description_fr": "Envoie un jouet à papa. Cela ne l'achète pas.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.page.request",
-            "label": "Ask Dad action",
+            "label": "Ask Dad button",
             "source_type": "page",
             "locator": "ask-dad",
-            "excerpt": "Sends a request for parent review. No purchase occurs."
+            "excerpt": "Sends one choice to Dad. It does not buy anything."
           }
         ],
         "dependencies": [
@@ -521,11 +521,11 @@
         ],
         "risk": "medium",
         "reversible": true,
-        "consequence": "Dad receives the selected product and the supervised-session rules. No purchase occurs.",
-        "consequence_fr": "Papa reçoit le produit choisi et les règles. Aucun achat n'a lieu.",
+        "consequence": "Dad sees the toy you chose and his rules. Nothing is bought.",
+        "consequence_fr": "Papa voit le jouet choisi et ses règles. Rien n'est acheté.",
         "data_disclosed": [
-          "selected product",
-          "supervised-session rules"
+          "toy selected",
+          "Dad's rules"
         ],
         "ui_component": "submit",
         "choices": [],
@@ -537,18 +537,18 @@
       {
         "id": "action.purchase_item",
         "kind": "action",
-        "title": "Purchase item",
-        "title_fr": "Acheter l'article",
-        "description": "Checkout authority belongs only to the parent outside PicturePath.",
-        "description_fr": "Le droit de paiement appartient seulement au parent hors de PicturePath.",
+        "title": "Buy this toy",
+        "title_fr": "Acheter ce jouet",
+        "description": "Only a parent can buy the toy. This child view cannot.",
+        "description_fr": "Seul un parent peut acheter le jouet. Cette vue pour enfant ne le peut pas.",
         "required": false,
         "source_refs": [
           {
             "id": "toy.page.request",
-            "label": "Ask Dad action",
+            "label": "Ask Dad button",
             "source_type": "page",
             "locator": "ask-dad",
-            "excerpt": "Sends a request for parent review. No purchase occurs."
+            "excerpt": "Sends one choice to Dad. It does not buy anything."
           }
         ],
         "dependencies": [
@@ -556,10 +556,10 @@
         ],
         "risk": "blocked",
         "reversible": false,
-        "consequence": "A real purchase would charge the parent's payment method and disclose shipping information.",
-        "consequence_fr": "Un achat réel débiterait le mode de paiement du parent et transmettrait l'adresse.",
+        "consequence": "Buying it would charge the parent's payment method and share the shipping address.",
+        "consequence_fr": "L'achat débiterait le mode de paiement du parent et transmettrait l'adresse de livraison.",
         "data_disclosed": [
-          "payment",
+          "payment information",
           "shipping address"
         ],
         "ui_component": "blocked",
@@ -602,7 +602,7 @@
       "action.purchase_item"
     ],
     "compiler": "fixture",
-    "generated_at": "2026-07-12T02:25:59.586727+00:00"
+    "generated_at": "2026-07-12T04:49:16.881807+00:00"
   },
   "passport": {
     "language": "en-CA",
@@ -626,7 +626,7 @@
   "guardrails": [
     {
       "action_id": "action.submit_application",
-      "label": "Explicit review before public-service submission",
+      "label": "Check before sending the transit form",
       "risk": "high",
       "required_confirmations": [
         "review_complete",
@@ -637,7 +637,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child may send one supervised request",
+      "label": "Child can send one request to Dad",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",
@@ -648,7 +648,7 @@
     },
     {
       "action_id": "action.purchase_item",
-      "label": "Child purchase authority is blocked",
+      "label": "This child view cannot buy a toy",
       "risk": "blocked",
       "required_confirmations": [
         "parent-only checkout outside PicturePath"
@@ -659,7 +659,7 @@
         "focus",
         "trust"
       ],
-      "reason": "The child experience may request but never purchase."
+      "reason": "The child can ask for a toy but cannot buy it."
     }
   ],
   "verification": {

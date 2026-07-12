@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-20260712022559-dc23a783",
+  "experience_id": "hmx-20260712044916-c2063445",
   "scenario_id": "transit",
   "scenario_label": "Transit renewal",
   "mode": "clearstep",
@@ -49,8 +49,8 @@
       "choices": [
         {
           "id": "eligibility_letter",
-          "label": "I have an approved eligibility letter",
-          "label_fr": "J'ai une lettre d'admissibilité approuvée",
+          "label": "I have an approved letter for the reduced fare",
+          "label_fr": "J'ai une lettre approuvée pour le tarif réduit",
           "icon": "📄",
           "image": null,
           "metadata": {}
@@ -104,9 +104,9 @@
     {
       "id": "transit.letter",
       "step_number": 3,
-      "title": "Use your eligibility letter",
-      "prompt": "The letter says your eligibility started June 1, 2026. Human Mode will not guess a different date.",
-      "help_text": "You can ask a supporter about only this step.",
+      "title": "Use your approval letter",
+      "prompt": "The letter says your reduced fare started June 1, 2026. Human Mode will not guess a different date.",
+      "help_text": "You can ask someone you trust about only this step.",
       "icon": "📄",
       "input_type": "document",
       "choices": [],
@@ -128,9 +128,9 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [
-        "eligibility letter"
+        "approval letter"
       ],
-      "audio_text": "The letter says your eligibility started June 1, 2026. Human Mode will not guess a different date.",
+      "audio_text": "The letter says your reduced fare started June 1, 2026. Human Mode will not guess a different date.",
       "metadata": {
         "field": "eligibility_start_date",
         "date": "2026-06-01",
@@ -175,7 +175,7 @@
       "id": "transit.review",
       "step_number": 5,
       "title": "Review before sending",
-      "prompt": "Check every answer, source, and disclosure. Nothing is sent until you confirm.",
+      "prompt": "Check every answer, where it came from, and what MetroLink will receive. Nothing is sent until you confirm.",
       "help_text": null,
       "icon": "✓",
       "input_type": "review",
@@ -194,17 +194,17 @@
           "excerpt": "Submission sends the application to MetroLink."
         }
       ],
-      "consequence": "MetroLink receives the application and listed supporting information.",
+      "consequence": "MetroLink receives your answers, letter, and phone number if you added it.",
       "risk": "high",
       "action_id": "action.submit_application",
       "data_disclosed": [
         "transit card number",
-        "eligibility basis",
-        "eligibility letter",
-        "eligibility start date",
+        "reason for reduced fare",
+        "approval letter",
+        "reduced-fare start date",
         "phone number only if provided"
       ],
-      "audio_text": "Check every answer, source, and disclosure. Nothing is sent until you confirm.",
+      "audio_text": "Check every answer, where it came from, and what MetroLink will receive. Nothing is sent until you confirm.",
       "metadata": {}
     }
   ],
@@ -221,8 +221,8 @@
         "kind": "goal",
         "title": "Renew a reduced-fare transit card",
         "title_fr": "Renouveler une carte de transport à tarif réduit",
-        "description": "Complete the renewal without guessing or sharing unnecessary data.",
-        "description_fr": "Effectuer le renouvellement sans deviner ni partager de données inutiles.",
+        "description": "Finish the renewal without guessing or sharing more than needed.",
+        "description_fr": "Terminer le renouvellement sans deviner ni partager plus que nécessaire.",
         "required": true,
         "source_refs": [
           {
@@ -277,8 +277,8 @@
         "kind": "decision",
         "title": "Reason for reduced fare",
         "title_fr": "Raison du tarif réduit",
-        "description": "Choose the statement matching the current proof.",
-        "description_fr": "Choisir l'énoncé qui correspond à la preuve actuelle.",
+        "description": "Choose the answer that matches your current document.",
+        "description_fr": "Choisir la réponse qui correspond à votre document actuel.",
         "required": true,
         "source_refs": [
           {
@@ -308,8 +308,8 @@
         "choices": [
           {
             "id": "eligibility_letter",
-            "label": "I have an approved eligibility letter",
-            "label_fr": "J'ai une lettre d'admissibilité approuvée",
+            "label": "I have an approved letter for the reduced fare",
+            "label_fr": "J'ai une lettre approuvée pour le tarif réduit",
             "icon": "📄",
             "image": null,
             "metadata": {}
@@ -336,10 +336,10 @@
       {
         "id": "document.eligibility_letter",
         "kind": "document",
-        "title": "Eligibility document",
-        "title_fr": "Document d'admissibilité",
-        "description": "Use the provided letter and preserve its source.",
-        "description_fr": "Utiliser la lettre fournie et conserver sa provenance.",
+        "title": "Approval letter",
+        "title_fr": "Lettre d'approbation",
+        "description": "Use the letter provided for this step.",
+        "description_fr": "Utiliser la lettre fournie pour cette étape.",
         "required": true,
         "source_refs": [
           {
@@ -358,7 +358,7 @@
         "consequence": null,
         "consequence_fr": null,
         "data_disclosed": [
-          "eligibility letter"
+          "approval letter"
         ],
         "ui_component": "document",
         "choices": [],
@@ -367,10 +367,10 @@
       {
         "id": "info.benefit_start_date",
         "kind": "information",
-        "title": "Eligibility start date",
-        "title_fr": "Date de début d'admissibilité",
-        "description": "The letter states 2026-06-01. Do not infer another date.",
-        "description_fr": "La lettre indique 2026-06-01. Ne pas déduire une autre date.",
+        "title": "Reduced-fare start date",
+        "title_fr": "Date de début du tarif réduit",
+        "description": "The letter says June 1, 2026. Use that date.",
+        "description_fr": "La lettre indique le 1er juin 2026. Utiliser cette date.",
         "required": true,
         "source_refs": [
           {
@@ -398,8 +398,8 @@
         "kind": "disclosure",
         "title": "Phone number",
         "title_fr": "Numéro de téléphone",
-        "description": "Optional. Used only if MetroLink needs clarification.",
-        "description_fr": "Facultatif. Utilisé seulement si MetroLink doit demander une précision.",
+        "description": "Optional. MetroLink uses it only if they have a question.",
+        "description_fr": "Facultatif. MetroLink l'utilise seulement s'il a une question.",
         "required": false,
         "source_refs": [
           {
@@ -432,8 +432,8 @@
         "kind": "validation",
         "title": "Review every answer",
         "title_fr": "Vérifier chaque réponse",
-        "description": "Show values, sources, optional omissions, and disclosures.",
-        "description_fr": "Afficher les valeurs, les sources, les omissions facultatives et les données partagées.",
+        "description": "Check your answers, where they came from, what you skipped, and what will be sent.",
+        "description_fr": "Vérifier les réponses, leur source, les éléments laissés vides et ce qui sera envoyé.",
         "required": true,
         "source_refs": [],
         "dependencies": [
@@ -454,10 +454,10 @@
       {
         "id": "action.submit_application",
         "kind": "action",
-        "title": "Submit renewal application",
-        "title_fr": "Soumettre la demande de renouvellement",
-        "description": "Send the application to MetroLink.",
-        "description_fr": "Envoyer la demande à MetroLink.",
+        "title": "Send renewal form",
+        "title_fr": "Envoyer le formulaire de renouvellement",
+        "description": "Send the form to MetroLink.",
+        "description_fr": "Envoyer le formulaire à MetroLink.",
         "required": true,
         "source_refs": [
           {
@@ -473,13 +473,13 @@
         ],
         "risk": "high",
         "reversible": false,
-        "consequence": "MetroLink receives the application and listed supporting information.",
-        "consequence_fr": "MetroLink reçoit la demande et les pièces justificatives indiquées.",
+        "consequence": "MetroLink receives your answers, letter, and phone number if you added it.",
+        "consequence_fr": "MetroLink reçoit vos réponses, votre lettre et votre numéro de téléphone si vous l'avez ajouté.",
         "data_disclosed": [
           "transit card number",
-          "eligibility basis",
-          "eligibility letter",
-          "eligibility start date",
+          "reason for reduced fare",
+          "approval letter",
+          "reduced-fare start date",
           "phone number only if provided"
         ],
         "ui_component": "submit",
@@ -530,7 +530,7 @@
       "action.submit_application"
     ],
     "compiler": "fixture",
-    "generated_at": "2026-07-12T02:25:59.536903+00:00"
+    "generated_at": "2026-07-12T04:49:16.827158+00:00"
   },
   "passport": {
     "language": "en-CA",
@@ -554,7 +554,7 @@
   "guardrails": [
     {
       "action_id": "action.submit_application",
-      "label": "Explicit review before public-service submission",
+      "label": "Check before sending the transit form",
       "risk": "high",
       "required_confirmations": [
         "review_complete",
@@ -565,7 +565,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child may send one supervised request",
+      "label": "Child can send one request to Dad",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",
@@ -576,7 +576,7 @@
     },
     {
       "action_id": "action.purchase_item",
-      "label": "Child purchase authority is blocked",
+      "label": "This child view cannot buy a toy",
       "risk": "blocked",
       "required_confirmations": [
         "parent-only checkout outside PicturePath"
@@ -587,7 +587,7 @@
         "focus",
         "trust"
       ],
-      "reason": "The child experience may request but never purchase."
+      "reason": "The child can ask for a toy but cannot buy it."
     }
   ],
   "verification": {

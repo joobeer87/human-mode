@@ -5,7 +5,7 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 ## What it does
 
 1. The user opens the side panel from the browser toolbar.
-2. On **Compile this page**, the extension requests access to that page's origin.
+2. On **Make my view**, the extension requests access to that page's origin.
 3. It injects `content.js` into the active tab and captures visible structure, labels, required state, and choice labels.
 4. It sends the redacted snapshot to the local Human Mode API.
 5. It renders a source-linked, read-only path and can highlight the exact original element on request.

@@ -6,7 +6,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from human_mode.compiler import compile_experience
+from human_mode.compiler import apply_live_wording, compile_experience
 from human_mode.guard import create_scoped_share, evaluate_action
 from human_mode.models import (
     CompileRequest,
@@ -17,6 +17,7 @@ from human_mode.models import (
     SupportShareRequest,
 )
 from human_mode.openai_adapter import live_ai_enabled
+from human_mode.plain_language import PlainLanguageError
 from human_mode.receipts import create_receipt
 from human_mode.scenarios import get_graph, get_manifest
 
@@ -36,6 +37,26 @@ def test_picturepath_has_request_but_never_purchase_action() -> None:
     assert any(step.action_id == "action.send_parent_request" for step in result.steps)
     assert all(step.action_id != "action.purchase_item" for step in result.steps)
     assert any(check.id == "child-purchase-blocked" and check.passed for check in result.verification.checks)
+
+
+@pytest.mark.parametrize(
+    ("language", "first_prompt", "last_prompt"),
+    [
+        ("en-CA", "Pick space or science.", "Send your choice to Dad. This does not buy the toy."),
+        ("fr-CA", "Choisis l'espace ou la science.", "Envoie ton choix à papa. Le jouet n'est pas acheté."),
+    ],
+)
+def test_picturepath_uses_short_direct_language(language: str, first_prompt: str, last_prompt: str) -> None:
+    result = compile_experience(
+        CompileRequest(
+            scenario_id="toy",
+            mode=Mode.PICTUREPATH,
+            passport=InteractionPassport(language=language),
+        )
+    )
+    assert result.steps[0].prompt == first_prompt
+    assert result.steps[-1].prompt == last_prompt
+    assert all(len(step.prompt.split()) <= 16 for step in result.steps)
 
 
 def test_guard_denies_consequential_action_until_both_confirmations() -> None:
@@ -135,7 +156,7 @@ def test_receipt_has_reproducible_integrity_shape() -> None:
     assert receipt.receipt_id.startswith("hmr-")
     assert len(receipt.integrity_sha256) == 64
     int(receipt.integrity_sha256, 16)
-    assert "No purchase occurred" in receipt.statement
+    assert "Nothing was bought" in receipt.statement
 
 
 def test_manifest_preserves_authority_and_optional_fields() -> None:
@@ -152,6 +173,30 @@ def test_french_passport_localizes_goal_and_steps() -> None:
     result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP, passport=passport))
     assert "Renouveler" in result.goal
     assert "numéro" in result.steps[0].title.lower()
+
+
+@pytest.mark.parametrize(
+    ("scenario", "mode", "language"),
+    [
+        ("transit", Mode.CLEARSTEP, "en-CA"),
+        ("transit", Mode.TRUST, "fr-CA"),
+        ("toy", Mode.PICTUREPATH, "en-CA"),
+    ],
+)
+def test_fixture_wording_uses_public_language(scenario: str, mode: Mode, language: str) -> None:
+    passport = InteractionPassport(language=language)
+    result = compile_experience(CompileRequest(scenario_id=scenario, mode=mode, passport=passport))
+    visible_wording = " ".join(
+        text
+        for item in result.steps
+        for text in (item.title, item.prompt, item.help_text)
+        if text
+    ).casefold()
+    for jargon in (
+        "actiongraph", "semantic", "compiler", "runtime", "fixture", "provenance", "authority",
+        "disclosure", "transaction", "checkout", "supervised-session", "sponsored placement",
+    ):
+        assert jargon not in visible_wording
 
 
 def test_prefer_live_ai_without_explicit_activation_stays_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -171,23 +216,153 @@ def test_action_graph_ids_are_unique() -> None:
 
 
 def test_live_wording_adapter_cannot_change_semantics() -> None:
-    from human_mode.compiler import apply_live_wording
-
     result = compile_experience(CompileRequest(scenario_id="toy", mode=Mode.PICTUREPATH))
     original = result.steps[0].model_copy(deep=True)
     plan = {
+        "mode": Mode.PICTUREPATH.value,
+        "summary": "Short, clear wording for this view.",
         "steps": [
             {
                 "source_node_ids": original.source_node_ids,
                 "title": "Pick a picture",
                 "prompt": "Choose one kind of toy.",
-                "help_text": "The source task and authority stay unchanged.",
+                "help_text": "This only changes the words you see.",
             }
         ]
     }
-    adapted = apply_live_wording([step.model_copy(deep=True) for step in result.steps], plan)[0]
+    adapted = apply_live_wording([step.model_copy(deep=True) for step in result.steps], plan, Mode.PICTUREPATH)[0]
     assert adapted.title == "Pick a picture"
     assert adapted.source_node_ids == original.source_node_ids
     assert adapted.action_id == original.action_id
     assert adapted.risk == original.risk
     assert adapted.required == original.required
+
+
+def test_live_wording_accepts_plain_french() -> None:
+    passport = InteractionPassport(language="fr-CA")
+    result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP, passport=passport))
+    original = result.steps[0]
+    plan = {
+        "mode": Mode.CLEARSTEP.value,
+        "summary": "Des mots simples pour cette vue.",
+        "steps": [
+            {
+                "source_node_ids": original.source_node_ids,
+                "title": "Trouvez votre numéro",
+                "prompt": "Regardez le devant de votre carte et entrez les dix chiffres.",
+                "help_text": "Vous pouvez prendre votre temps.",
+            }
+        ],
+    }
+    adapted = apply_live_wording(result.steps, plan, Mode.CLEARSTEP)
+    assert adapted[0].title == "Trouvez votre numéro"
+    assert adapted[0].prompt.endswith("dix chiffres.")
+
+
+@pytest.mark.parametrize(
+    "safe_message",
+    ["Nothing is sent until you confirm.", "Rien n'est envoyé avant votre confirmation."],
+)
+def test_live_wording_allows_clear_no_action_messages(safe_message: str) -> None:
+    result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP))
+    plan = {
+        "mode": Mode.CLEARSTEP.value,
+        "summary": "Clear wording.",
+        "steps": [
+            {
+                "source_node_ids": result.steps[0].source_node_ids,
+                "title": "Find your number",
+                "prompt": "Enter the number printed on your card.",
+                "help_text": safe_message,
+            }
+        ],
+    }
+    adapted = apply_live_wording(result.steps, plan, Mode.CLEARSTEP)
+    assert adapted[0].help_text == safe_message
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("prompt", "The semantic compiler preserved the ActionGraph."),
+        ("help_text", "Le compilateur vérifie la sémantique."),
+        ("prompt", "Human Mode submitted your form."),
+        ("help_text", "La demande est envoyée."),
+        ("prompt", "The transaction authority remains in the deterministic runtime."),
+        ("help_text", "Checkout uses a supervised-session disclosure."),
+    ],
+)
+def test_live_wording_rejects_jargon_and_false_action_claims(field: str, value: str) -> None:
+    result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP))
+    original = result.steps[0]
+    item = {
+        "source_node_ids": original.source_node_ids,
+        "title": "Find your number",
+        "prompt": "Enter the number printed on your card.",
+        "help_text": "This view does not send anything.",
+    }
+    item[field] = value
+    plan = {"mode": Mode.CLEARSTEP.value, "summary": "Clear wording.", "steps": [item]}
+    with pytest.raises(PlainLanguageError):
+        apply_live_wording(result.steps, plan, Mode.CLEARSTEP)
+
+
+@pytest.mark.parametrize(
+    "extra_location",
+    ["plan", "step"],
+)
+def test_live_wording_rejects_unknown_fields(extra_location: str) -> None:
+    result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP))
+    item = {
+        "source_node_ids": result.steps[0].source_node_ids,
+        "title": "Find your number",
+        "prompt": "Enter the number printed on your card.",
+    }
+    plan = {"mode": Mode.CLEARSTEP.value, "summary": "Clear wording.", "steps": [item]}
+    if extra_location == "plan":
+        plan["confidence"] = 0.9
+    else:
+        item["required"] = False
+    with pytest.raises(PlainLanguageError):
+        apply_live_wording(result.steps, plan, Mode.CLEARSTEP)
+
+
+def test_picturepath_wording_rejects_long_sentences() -> None:
+    result = compile_experience(CompileRequest(scenario_id="toy", mode=Mode.PICTUREPATH))
+    plan = {
+        "mode": Mode.PICTUREPATH.value,
+        "summary": "Clear wording for this view.",
+        "steps": [
+            {
+                "source_node_ids": result.steps[0].source_node_ids,
+                "title": "Choose a toy kind",
+                "prompt": "Choose the toy kind you like after checking the price, seller, delivery time, ad label, and Dad's spending limit today.",
+            }
+        ],
+    }
+    with pytest.raises(PlainLanguageError, match="sentence that is too long"):
+        apply_live_wording(result.steps, plan, Mode.PICTUREPATH)
+
+
+def test_compile_falls_back_when_model_wording_is_not_plain(monkeypatch: pytest.MonkeyPatch) -> None:
+    unsafe_plan = {
+        "mode": Mode.CLEARSTEP.value,
+        "summary": "Clear wording.",
+        "steps": [
+            {
+                "source_node_ids": ["info.card_number"],
+                "title": "Semantic result",
+                "prompt": "Human Mode submitted your form.",
+            }
+        ],
+    }
+    monkeypatch.setattr("human_mode.compiler.live_ai_enabled", lambda: True)
+    monkeypatch.setattr("human_mode.compiler.compile_adaptation_plan", lambda *_args, **_kwargs: unsafe_plan)
+
+    result = compile_experience(
+        CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP, prefer_live_ai=True)
+    )
+
+    assert result.compiler == "gpt-5.6-fallback"
+    assert result.graph.compiler == "fixture"
+    assert result.steps[0].title == "Find your card number"

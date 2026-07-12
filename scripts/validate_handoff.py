@@ -65,12 +65,12 @@ def main() -> None:
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 33, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 61, "Current-state test count mismatch")
     require(state["working_product"]["true_unpacked_mv3_runtime"] == "not_run", "Do not overclaim unpacked runtime")
 
     handoff = load("codex/HANDOFF_MANIFEST.json")
     require(handoff["start_file"] == "AGENTS.md", "Codex must start from AGENTS.md")
-    require(handoff["next_task"] == "HM-041", "Handoff next task mismatch")
+    require(handoff["next_task"] == "HM-050", "Handoff next task mismatch")
     for path in handoff["required_reading"] + handoff["machine_contracts"]:
         require((ROOT / path).exists(), f"Handoff references missing path: {path}")
 

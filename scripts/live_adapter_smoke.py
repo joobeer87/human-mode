@@ -22,14 +22,21 @@ SCREENSHOTS = ROOT / "evidence" / "screenshots"
 REPORT = ROOT / "evidence" / "live_adapter_smoke.json"
 
 
-def browser_path() -> str:
+def browser_path(playwright: Any) -> str:
     configured = os.getenv("CHROMIUM_PATH")
     if configured and Path(configured).exists():
         return configured
     found = shutil.which("chromium") or shutil.which("chromium-browser")
-    if not found:
-        raise RuntimeError("No Chromium executable is available for the serverless browser harness")
-    return found
+    if found:
+        return found
+    bundled = Path(playwright.chromium.executable_path)
+    if bundled.exists():
+        return str(bundled)
+    cache = Path(os.getenv("LOCALAPPDATA", "")) / "ms-playwright"
+    installed = sorted(cache.glob("chromium-*/chrome-win64/chrome.exe"), reverse=True)
+    if installed:
+        return str(installed[0])
+    raise RuntimeError("No Chromium executable is available for the serverless browser harness")
 
 
 def main() -> None:
@@ -45,7 +52,7 @@ def main() -> None:
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
-            executable_path=browser_path(),
+            executable_path=browser_path(playwright),
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"],
         )
@@ -96,6 +103,7 @@ def main() -> None:
         assert result.privacy.values_transmitted is False
         assert result.extraction.consequential_actions_detected == 2
         assert all(step.action_id is None for step in result.steps)
+        assert "This is a draft based on the page. Check every step against the original website." in result.warnings
 
         first_selector = result.steps[0].metadata["source_selector"]
         highlight = page.evaluate("selector => window.__HumanModeLiveTest.highlight(selector)", first_selector)
@@ -123,8 +131,15 @@ def main() -> None:
         panel.locator("#resultPanel").wait_for(state="visible")
         assert panel.locator("#resultGoal").inner_text() == "Apply for a reduced-fee recreation pass"
         assert panel.locator(".step-card").count() == len(result.steps)
+        trust_label = panel.locator("#verifiedPill").text_content()
+        assert trust_label == "Draft — check page", f"unexpected live trust label: {trust_label!r}"
         proof = panel.locator("#proofStrip").inner_text()
-        assert "No field values" in proof and "No clicks or actions" in proof
+        assert "Nothing you typed was read" in proof
+        assert "No website buttons used" in proof
+        assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        panel.set_viewport_size({"width": 360, "height": 980})
+        assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        panel.set_viewport_size({"width": 430, "height": 980})
         panel.screenshot(path=str(SCREENSHOTS / "10_live_adapter_panel.png"), full_page=True)
         browser.close()
 
@@ -142,7 +157,7 @@ def main() -> None:
         "source_highlighting": "pass",
         "sidepanel_rendering": "pass",
         "mv3_unpacked_sideload_runtime": "not_run",
-        "mv3_unpacked_sideload_reason": "The available managed Chromium enforces URLBlocklist=* and ExtensionInstallBlocklist=*; the extension package was statically validated and its production scripts were executed in a serverless browser harness instead.",
+        "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
         "screenshots": ["09_live_adapter_source_highlight.png", "10_live_adapter_panel.png"],
         "errors": errors,
     }

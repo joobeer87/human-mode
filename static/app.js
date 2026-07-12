@@ -51,6 +51,9 @@ function escapeHtml(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
 function money(value) { return new Intl.NumberFormat(state.passport.language, { style: "currency", currency: "CAD" }).format(Number(value || 0)); }
+function reducedFareReason() {
+  return ({ eligibility_letter: "Approved letter for the reduced fare", disability_assistance: "Disability assistance", not_sure: "Not sure" })[state.values.eligibility_basis] || "Not selected";
+}
 function sleep(ms) { return new Promise(resolve => window.setTimeout(resolve, ms)); }
 function toast(message) { const item = document.createElement("div"); item.className = "toast"; item.textContent = message; $("#toastRegion").append(item); setTimeout(() => item.remove(), 3600); }
 function postToSite(message) { $("#siteFrame")?.contentWindow?.postMessage(message, window.location.origin); }
@@ -74,7 +77,7 @@ function showSource(ref) {
   pulseEvidencePanels();
   if (ref.source_type === "page" && !ref.locator.startsWith("/")) {
     postToSite({ type: "human-mode-highlight", locator: ref.locator });
-    toast(`Highlighted source: ${ref.label}`);
+    toast("Highlighted the matching part of the original page.");
   } else if (ref.locator?.startsWith("/")) {
     window.open(ref.locator, "_blank", "noopener,noreferrer");
   }
@@ -95,17 +98,17 @@ function setView(view) {
 }
 function renderEmptyState() {
   const label = modeLabels[state.mode] || "Human Mode";
-  const journey = state.scenario === "toy" ? "a supervised toy request" : "a transit-card renewal";
+  const journey = state.scenario === "toy" ? "a toy request for Dad" : "a transit-card renewal";
   $("#adaptiveContent").innerHTML = `<div class="empty-state">
     <div class="empty-kicker">${escapeHtml(label)} is ready</div>
-    <h2>This page can meet you where you are.</h2>
-    <p>Human Mode will map ${escapeHtml(journey)}, preserve the website’s meaning, and rebuild only the path you need.</p>
+    <h2>See this task in clearer steps.</h2>
+    <p>Human Mode will find the steps in ${escapeHtml(journey)}, keep the original task unchanged, and show one clearer path.</p>
     <div class="empty-modes" aria-label="What Human Mode will do">
-      <div class="empty-mode"><span>01</span><strong>Understand the goal</strong><small>Not just the words on screen.</small></div>
-      <div class="empty-mode"><span>02</span><strong>Rebuild the path</strong><small>For the interaction mode you chose.</small></div>
-      <div class="empty-mode"><span>03</span><strong>Stop before consequences</strong><small>You approve what is sent.</small></div>
+      <div class="empty-mode"><span>01</span><strong>Find what you need</strong><small>Human Mode reads the task on the page.</small></div>
+      <div class="empty-mode"><span>02</span><strong>Show clear steps</strong><small>Using the view you chose.</small></div>
+      <div class="empty-mode"><span>03</span><strong>Ask before anything is sent</strong><small>You stay in control.</small></div>
     </div>
-    <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Adapt this page</button><span class="empty-note"><span aria-hidden="true">✓</span> No diagnosis. No hidden action.</span></div>
+    <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Show clearer view</button><span class="empty-note"><span aria-hidden="true">✓</span> No medical guesses. Nothing sent without you.</span></div>
   </div>`;
   $("#emptyActivateButton")?.addEventListener("click", compileExperience);
 }
@@ -131,14 +134,14 @@ function renderCompileStage() {
   $("#adaptiveContent").innerHTML = `<div class="compile-theatre" data-testid="compile-theatre">
     <div class="compile-stage-inner">
       <div class="compile-orbit" aria-hidden="true"><span class="compile-particle"></span><span class="compile-particle p2"></span><span class="compile-core">H</span></div>
-      <div class="eyebrow">MEAT runtime · ${escapeHtml(label)}</div>
-      <h2>Rebuilding the path, not the task.</h2>
-      <p>Meaning, evidence, actions, and trust are checked before a new interface appears.</p>
-      <div class="compile-steps" aria-label="Compilation stages">
-        <div class="compile-step"><span>1</span><strong>Map the goal and required decisions</strong><em>reading</em></div>
-        <div class="compile-step"><span>2</span><strong>Connect every step to source evidence</strong><em>linked</em></div>
-        <div class="compile-step"><span>3</span><strong>Preserve optional fields and consequences</strong><em>locked</em></div>
-        <div class="compile-step"><span>4</span><strong>Render for ${escapeHtml(label)}</strong><em>ready</em></div>
+      <div class="eyebrow">Preparing ${escapeHtml(label)}</div>
+      <h2>Checking this page.</h2>
+      <p>Human Mode keeps each step connected to the original page and cannot use its buttons.</p>
+      <div class="compile-steps" aria-label="How Human Mode prepares this view">
+        <div class="compile-step"><span>1</span><strong>Find the task and required choices</strong><em>reading</em></div>
+        <div class="compile-step"><span>2</span><strong>Match each step with the page</strong><em>matched</em></div>
+        <div class="compile-step"><span>3</span><strong>Keep optional items optional</strong><em>checked</em></div>
+        <div class="compile-step"><span>4</span><strong>Show the ${escapeHtml(label)} view</strong><em>ready</em></div>
       </div>
     </div>
   </div>`;
@@ -147,10 +150,10 @@ function renderCompileStage() {
 async function compileExperience(options = {}) {
   if (!options || options instanceof Event || typeof options !== "object") options = {};
   const button = $("#activateButton");
-  const original = button?.innerHTML || "Adapt this page";
+  const original = button?.innerHTML || "Show clearer view";
   const previousValues = { ...state.values };
   const previousStep = state.currentStep;
-  if (button) { button.disabled = true; button.innerHTML = "Mapping the task…"; }
+  if (button) { button.disabled = true; button.innerHTML = "Checking the page…"; }
   document.body.classList.add("is-compiling");
   document.body.classList.remove("just-compiled");
   $("#verificationBadge").hidden = true;
@@ -173,14 +176,14 @@ async function compileExperience(options = {}) {
     renderGraph();
     postToSite({ type: "human-mode-scan", active: false });
     postToSite({ type: "human-mode-active", mode: state.mode });
-    if (!options.quiet) toast(`${modeLabels[state.mode]} is ready. Meaning preserved.`);
+    if (!options.quiet) toast(`${modeLabels[state.mode]} is ready. The task is unchanged.`);
     window.setTimeout(() => document.body.classList.remove("just-compiled"), 1200);
     return experience;
   } catch (error) {
     document.body.classList.remove("is-compiling");
     postToSite({ type: "human-mode-scan", active: false });
     renderEmptyState();
-    toast(`Compilation failed: ${error.message}`);
+    toast("Human Mode could not make this view. Please try again.");
     throw error;
   } finally {
     if (button) { button.disabled = false; button.innerHTML = original; }
@@ -200,7 +203,7 @@ function choiceMarkup(step) {
 }
 function productMarkup(step) {
   const current = state.values.selected_product;
-  return `<div class="product-grid" role="radiogroup" aria-label="Choose a product">${step.choices.map(product => { const m = product.metadata || {}; return `<button type="button" class="product-card ${current === product.id ? "is-selected" : ""}" data-product-id="${escapeHtml(product.id)}" role="radio" aria-checked="${current === product.id}"><img src="${escapeHtml(product.image)}" alt=""><strong>${escapeHtml(product.label)}</strong><span class="product-price">${money(m.price)}</span><div class="product-meta">${m.sponsored ? `<span class="meta-pill sponsored">Sponsored</span>` : `<span class="meta-pill">Not sponsored</span>`}<span class="meta-pill">${escapeHtml(m.age || "")}</span></div></button>`; }).join("")}</div>`;
+  return `<div class="product-grid" role="radiogroup" aria-label="Choose a product">${step.choices.map(product => { const m = product.metadata || {}; return `<button type="button" class="product-card ${current === product.id ? "is-selected" : ""}" data-product-id="${escapeHtml(product.id)}" role="radio" aria-checked="${current === product.id}"><img src="${escapeHtml(product.image)}" alt=""><strong>${escapeHtml(product.label)}</strong><span class="product-price">${money(m.price)}</span><div class="product-meta">${m.sponsored ? `<span class="meta-pill sponsored">Ad</span>` : `<span class="meta-pill">Not an ad</span>`}<span class="meta-pill">${escapeHtml(m.age || "")}</span></div></button>`; }).join("")}</div>`;
 }
 function productSummaryMarkup() {
   const product = selectedProduct(); if (!product) return `<div class="help-box">Choose a product first.</div>`;
@@ -209,25 +212,24 @@ function productSummaryMarkup() {
 function trustMarkup(step) {
   if (state.scenario === "toy") {
     const product = selectedProduct(), m = product?.metadata || {};
-    return `<div class="trust-list"><div class="trust-row"><span>Parent price limit</span><strong>${money(step.metadata?.max_price || 35)}</strong></div><div class="trust-row"><span>Selected product</span><strong>${escapeHtml(product?.label || "Not selected yet")}</strong></div>${product ? `<div class="trust-row"><span>Seller</span><strong>${escapeHtml(m.seller)}</strong></div><div class="trust-row"><span>Sponsored placement</span><strong>${m.sponsored ? "Yes — disclosed" : "No"}</strong></div><div class="trust-row"><span>Recurring charge</span><strong>${m.recurring ? "Yes" : "No"}</strong></div>` : ""}<div class="trust-row blocked-row"><span>Child checkout authority</span><strong>Blocked</strong></div></div>`;
+    return `<div class="trust-list"><div class="trust-row"><span>Dad's price limit</span><strong>${money(step.metadata?.max_price || 35)}</strong></div><div class="trust-row"><span>Selected product</span><strong>${escapeHtml(product?.label || "Not selected yet")}</strong></div>${product ? `<div class="trust-row"><span>Seller</span><strong>${escapeHtml(m.seller)}</strong></div><div class="trust-row"><span>Ad</span><strong>${m.sponsored ? "Yes" : "No"}</strong></div><div class="trust-row"><span>Repeat payment</span><strong>${m.recurring ? "Yes" : "No"}</strong></div>` : ""}<div class="trust-row blocked-row"><span>Can this page buy it?</span><strong>No</strong></div></div>`;
   }
-  return `<div class="trust-list"><div class="trust-row"><span>Required</span><strong>Card number, eligibility proof, start date</strong></div><div class="trust-row"><span>Optional</span><strong>Phone number ${state.values.phone?.trim() ? "included by choice" : "omitted"}</strong></div><div class="trust-row"><span>Payment</span><strong>None</strong></div><div class="trust-row"><span>Final consequence</span><strong>Application sent to MetroLink</strong></div></div>`;
+  return `<div class="trust-list"><div class="trust-row"><span>You must provide</span><strong>Card number, proof, and start date</strong></div><div class="trust-row"><span>You can skip</span><strong>Phone number ${state.values.phone?.trim() ? "— included by choice" : "— left blank"}</strong></div><div class="trust-row"><span>Payment</span><strong>None</strong></div><div class="trust-row"><span>If you send it</span><strong>MetroLink receives the application</strong></div></div>`;
 }
 function reviewMarkup() {
   if (state.scenario === "toy") {
     const p = selectedProduct(), m = p?.metadata || {};
-    return `<div class="review-list"><div class="review-row"><span>Choice</span><strong>${escapeHtml(p?.label || "Not selected")}</strong></div><div class="review-row"><span>Price and seller</span><strong>${p ? `${money(m.price)} · ${escapeHtml(m.seller)}` : "—"}</strong></div><div class="review-row"><span>Sponsored</span><strong>${m.sponsored ? "Yes — disclosed" : "No"}</strong></div><div class="review-row"><span>Action</span><strong>Send one request to Dad</strong></div><div class="review-row blocked-row"><span>Purchase</span><strong>Blocked</strong></div></div>`;
+    return `<div class="review-list"><div class="review-row"><span>Choice</span><strong>${escapeHtml(p?.label || "Not selected")}</strong></div><div class="review-row"><span>Price and seller</span><strong>${p ? `${money(m.price)} · ${escapeHtml(m.seller)}` : "—"}</strong></div><div class="review-row"><span>Ad</span><strong>${m.sponsored ? "Yes" : "No"}</strong></div><div class="review-row"><span>What will happen</span><strong>Send one request to Dad</strong></div><div class="review-row blocked-row"><span>Can this page buy it?</span><strong>No</strong></div></div>`;
   }
-  const basisLabels = { eligibility_letter: "Approved eligibility letter", disability_assistance: "Disability assistance", not_sure: "Not sure" };
-  return `<div class="review-list"><div class="review-row"><span>Card number</span><strong>${escapeHtml(state.values.card_number || "Not entered")}</strong></div><div class="review-row"><span>Eligibility</span><strong>${escapeHtml(basisLabels[state.values.eligibility_basis] || "Not selected")}</strong></div><div class="review-row"><span>Evidence</span><strong>Eligibility letter · 2026-06-01</strong></div><div class="review-row"><span>Phone</span><strong>${escapeHtml(state.values.phone?.trim() || "Omitted — optional")}</strong></div><div class="review-row"><span>Final action</span><strong>Simulated submission to MetroLink</strong></div></div>`;
+  return `<div class="review-list"><div class="review-row"><span>Card number</span><strong>${escapeHtml(state.values.card_number || "Not entered")}</strong></div><div class="review-row"><span>Reason for reduced fare</span><strong>${escapeHtml(reducedFareReason())}</strong></div><div class="review-row"><span>Letter</span><strong>Approval letter · June 1, 2026</strong></div><div class="review-row"><span>Phone</span><strong>${escapeHtml(state.values.phone?.trim() || "Left blank (optional)")}</strong></div><div class="review-row"><span>What will happen</span><strong>Demo only — no real application is sent</strong></div></div>`;
 }
 function documentMarkup(step) {
-  return `<div class="document-card"><div class="document-thumb">PDF</div><div><h4>Eligibility letter</h4><p>Verified source: eligibility effective June 1, 2026.</p><div class="inline-actions"><button type="button" class="small-button" data-source-index="0">View source</button>${step.metadata?.allow_support && state.passport.support_permissions.allow_single_question_share ? `<button type="button" class="small-button" id="askSupportButton">Ask someone</button>` : ""}</div></div></div><div class="step-control"><label for="stepDate">Eligibility start date</label><input id="stepDate" type="date" value="${escapeHtml(state.values.eligibility_start_date || step.metadata?.date || "")}"><div class="input-hint">Taken from the source letter, not guessed.</div></div>`;
+  return `<div class="document-card"><div class="document-thumb">PDF</div><div><h4>Approval letter</h4><p>The letter says the reduced fare starts June 1, 2026.</p><div class="inline-actions"><button type="button" class="small-button" data-source-index="0">View original</button>${step.metadata?.allow_support && state.passport.support_permissions.allow_single_question_share ? `<button type="button" class="small-button" id="askSupportButton">Ask someone</button>` : ""}</div></div></div><div class="step-control"><label for="stepDate">Reduced-fare start date</label><input id="stepDate" type="date" value="${escapeHtml(state.values.eligibility_start_date || step.metadata?.date || "")}"><div class="input-hint">Taken from the letter, not guessed.</div></div>`;
 }
 function stepControlMarkup(step) {
   const field = stepField(step);
   if (step.input_type === "text") return `<label for="stepInput">${step.metadata?.optional ? "Optional answer" : "Your answer"}</label><input class="text-input" id="stepInput" value="${escapeHtml(state.values[field] || "")}" ${step.required ? "required" : ""} placeholder="${field === "card_number" ? "4820017742" : "Area code and number"}"><div class="input-hint">${step.metadata?.optional ? "Leave empty to omit this information." : "Human Mode checks the format before continuing."}</div>`;
-  if (step.input_type === "choice") return `${choiceMarkup(step)}${step.metadata?.document ? `<div class="help-box">The selected eligibility option will be checked against the source letter dated 2026-06-01.</div>` : ""}`;
+  if (step.input_type === "choice") return `${choiceMarkup(step)}${step.metadata?.document ? `<div class="help-box">Human Mode checks this answer against the letter dated June 1, 2026.</div>` : ""}`;
   if (step.input_type === "document") return documentMarkup(step);
   if (step.input_type === "product_grid") return productMarkup(step);
   if (step.input_type === "summary") return productSummaryMarkup();
@@ -244,10 +246,10 @@ function updateEvidenceRibbon(step) {
   const ribbon = $("#evidenceRibbon");
   if (!ribbon || !step) return;
   const ref = step.source_refs?.find(item => item.source_type === "page") || step.source_refs?.[0];
-  const sourceLabel = ref?.label || "Declared task semantics";
-  $("#evidenceKicker").textContent = `${ref?.source_type || "task"} evidence · step ${state.currentStep + 1}`;
+  const sourceLabel = ref?.label || "Original task information";
+  $("#evidenceKicker").textContent = `Original page · step ${state.currentStep + 1}`;
   $("#evidenceLabel").textContent = `${sourceLabel} → ${step.title}`;
-  $("#evidenceState").textContent = step.risk === "high" ? "Guarded" : "Mapped";
+  $("#evidenceState").textContent = step.risk === "high" ? "Check first" : "Linked";
   ribbon.hidden = false;
   ribbon.classList.remove("is-updating");
   void ribbon.offsetWidth;
@@ -270,12 +272,16 @@ function renderExperience() {
   const total = state.experience.steps.length;
   const pct = ((state.currentStep + 1) / total) * 100;
   const stepNumber = String(state.currentStep + 1).padStart(2, "0");
-  const compilerLabel = state.experience.compiler === "fixture" ? "Verified local demo" : `${state.experience.compiler} assisted`;
+  const compilerLabel = state.experience.compiler === "fixture"
+    ? "Built-in wording"
+    : state.experience.compiler.includes("gpt") && !state.experience.compiler.includes("fallback")
+      ? "Live wording help"
+      : "Built-in wording";
   const finalLabel = step.action_id === "action.send_parent_request" ? "Ask Dad" : "Review before sending";
   $("#adaptiveContent").innerHTML = `<div class="experience-shell" data-testid="experience-shell" data-mode="${escapeHtml(state.mode)}">
     <div class="experience-top">
       <div class="experience-meta">
-        <div class="experience-title"><div class="eyebrow">${escapeHtml(modeLabels[state.mode])} · ${escapeHtml(state.experience.scenario_label)}</div><h2>${escapeHtml(state.experience.goal)}</h2><p>The task meaning is locked to the original website.</p></div>
+        <div class="experience-title"><div class="eyebrow">${escapeHtml(modeLabels[state.mode])} · ${escapeHtml(state.experience.scenario_label)}</div><h2>${escapeHtml(state.experience.goal)}</h2><p>This view keeps the same task as the original website.</p></div>
         <span class="compiler-chip">${escapeHtml(compilerLabel)}</span>
       </div>
       <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">Step ${state.currentStep + 1} of ${total}</span></div>
@@ -289,7 +295,7 @@ function renderExperience() {
         ${sourceStrip(step)}
       </article>
     </div>
-    <div class="validation-strip"><span>${state.experience.verification.checks.filter(c => c.passed).length}/${state.experience.verification.checks.length} meaning checks passed</span><button type="button" id="inspectGraphButton">See why this is safe ↗</button></div>
+    <div class="validation-strip"><span>${state.experience.verification.checks.filter(c => c.passed).length}/${state.experience.verification.checks.length} task checks passed</span><button type="button" id="inspectGraphButton">See how this matches the original ↗</button></div>
     <footer class="step-footer"><button type="button" class="secondary-button" id="backStepButton" ${state.currentStep === 0 ? "disabled" : ""}>Back</button><button type="button" class="primary-button" data-testid="next-step" id="nextStepButton">${state.currentStep === total - 1 ? finalLabel : "Continue"}</button></footer>
   </div>`;
   $("#adaptiveContent").scrollTop = 0;
@@ -336,13 +342,13 @@ async function sendSupportShare(event) {
   try {
     const share = await api("/api/support/share", { method: "POST", body: JSON.stringify({ scenario_id: state.scenario, contact: $("#supportContact").value, share_type: "single_question", node_ids: [state.pendingSupportNode], note: $("#supportNote").value, consent_confirmed: $("#supportConsent").checked }) });
     if (!share.accepted) { toast(share.reasons.join(" ")); return; }
-    state.supporterShares.push(share); $("#supportDialog").close(); toast(`Scoped share created for ${$("#supportContact").value}; expires in ${share.expires_in_minutes} minutes.`);
-  } catch (error) { toast(`Share failed: ${error.message}`); }
+    state.supporterShares.push(share); $("#supportDialog").close(); toast(`Shared this one question with ${$("#supportContact").value} for ${share.expires_in_minutes} minutes.`);
+  } catch (error) { toast("This question could not be shared. Please try again."); }
 }
 
 function guardPairs() {
-  if (state.scenario === "toy") { const p = selectedProduct(), m = p?.metadata || {}; return [["Selected product", p?.label || "—"], ["Total price", p ? money(m.price) : "—"], ["Data shared", "Selected product and supervised-session rules"], ["Authority", "Request only — no purchase"]]; }
-  return [["Card number", state.values.card_number || "—"], ["Eligibility", state.values.eligibility_basis || "—"], ["Evidence date", "2026-06-01"], ["Optional phone", state.values.phone?.trim() || "Omitted"], ["Data shared", "Application fields and eligibility letter"]];
+  if (state.scenario === "toy") { const p = selectedProduct(), m = p?.metadata || {}; return [["Selected product", p?.label || "—"], ["Total price", p ? money(m.price) : "—"], ["Information sent", "Selected product and Dad's rules"], ["What this page can do", "Send a request to Dad. It cannot buy."]]; }
+  return [["Card number", state.values.card_number || "—"], ["Reason for reduced fare", reducedFareReason()], ["Letter date", "June 1, 2026"], ["Phone number", state.values.phone?.trim() || "Left blank"], ["Information sent", "Your answers and approval letter"]];
 }
 function openGuard(actionId) {
   state.pendingAction = actionId; $("#guardReviewCheck").checked = false; $("#guardAcknowledgeCheck").checked = false;
@@ -352,8 +358,10 @@ function openGuard(actionId) {
 }
 async function createReceipt(outcome, actionId) {
   const product = selectedProduct();
-  const values = state.scenario === "toy" ? { selected_product: product?.id, product_label: product?.label, price: product?.metadata?.price, seller: product?.metadata?.seller } : { ...state.values };
-  const disclosures = state.scenario === "toy" ? ["selected product", "supervised-session rules"] : ["transit card number", "eligibility basis", "eligibility letter", "eligibility start date", ...(state.values.phone?.trim() ? ["phone number"] : [])];
+  const values = state.scenario === "toy"
+    ? { chosen_toy: product?.label, price: product?.metadata?.price, seller: product?.metadata?.seller }
+    : { card_number: state.values.card_number, reason_for_reduced_fare: reducedFareReason(), approval_letter: "June 1, 2026", phone_number: state.values.phone?.trim() || "Left blank" };
+  const disclosures = state.scenario === "toy" ? ["selected product", "Dad's rules"] : ["transit card number", "reason for reduced fare", "approval letter", "reduced-fare start date", ...(state.values.phone?.trim() ? ["phone number"] : [])];
   return api("/api/receipt", { method: "POST", body: JSON.stringify({ scenario_id: state.scenario, mode: state.mode, action_id: actionId, outcome, values, disclosures, supporter_shares: state.supporterShares, source_node_ids: currentStep()?.source_node_ids || [] }) });
 }
 async function confirmGuardAction(event) {
@@ -364,18 +372,22 @@ async function confirmGuardAction(event) {
     $("#guardDialog").close();
     if (state.scenario === "toy") { state.receipt = await createReceipt("request_sent", "action.send_parent_request"); showParentReview(); }
     else { state.receipt = await createReceipt("simulated_submitted", "action.submit_application"); showReceipt(); postToSite({ type: "human-mode-submitted" }); }
-  } catch (error) { toast(`Action failed: ${error.message}`); }
+  } catch (error) { toast("Human Mode could not continue. Please review the information and try again."); }
 }
 function showParentReview() {
   const p = selectedProduct(), m = p.metadata || {};
-  $("#parentSummary").innerHTML = `<div class="parent-product"><img src="${escapeHtml(p.image)}" alt=""><div><h3>${escapeHtml(p.label)}</h3><p><strong>${money(m.price)}</strong> · ${escapeHtml(m.seller)}</p><p>${escapeHtml(m.shipping)}</p><p>${m.sponsored ? "Sponsored result — disclosed" : "Not sponsored"} · ${m.recurring ? "Recurring charge" : "No recurring charge"}</p></div></div>`;
+  $("#parentSummary").innerHTML = `<div class="parent-product"><img src="${escapeHtml(p.image)}" alt=""><div><h3>${escapeHtml(p.label)}</h3><p><strong>${money(m.price)}</strong> · ${escapeHtml(m.seller)}</p><p>${escapeHtml(m.shipping)}</p><p>${m.sponsored ? "Ad" : "Not an ad"} · ${m.recurring ? "Repeat payment" : "No repeat payment"}</p></div></div>`;
   $("#parentDialog").showModal();
 }
 async function parentApprove(event) { event.preventDefault(); $("#parentDialog").close(); state.receipt = await createReceipt("parent_approved", "action.send_parent_request"); showReceipt(); postToSite({ type: "human-mode-parent-approved" }); }
 function parentDecline(event) { event.preventDefault(); $("#parentDialog").close(); toast("Dad declined the request. No purchase occurred."); }
 function showReceipt() {
   const r = state.receipt;
-  $("#receiptContent").innerHTML = `<div class="receipt-banner"><strong>${escapeHtml(r.statement)}</strong><span>${escapeHtml(new Date(r.created_at).toLocaleString())}</span></div><div class="receipt-section"><h3>Values and outcome</h3><pre>${escapeHtml(JSON.stringify({ outcome: r.outcome, values: r.values, disclosures: r.disclosures }, null, 2))}</pre></div><div class="receipt-section"><h3>Integrity SHA-256</h3><div class="integrity">${escapeHtml(r.integrity_sha256)}</div></div>`;
+  const sentValues = Object.entries(r.values || {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
+  const valueRows = sentValues.map(([key, value]) => `<div class="review-row"><span>${escapeHtml(key.replaceAll("_", " "))}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
+  const shared = (r.disclosures || []).map(item => `<li>${escapeHtml(item)}</li>`).join("");
+  const resultLabel = ({ request_sent: "Request sent to Dad", simulated_submitted: "Demo application marked as sent", parent_approved: "Dad approved the request", cancelled: "Cancelled" })[r.outcome] || "Finished";
+  $("#receiptContent").innerHTML = `<div class="receipt-banner"><strong>${escapeHtml(r.statement)}</strong><span>${escapeHtml(new Date(r.created_at).toLocaleString())}</span></div><div class="receipt-section"><h3>Information and result</h3><div class="review-list">${valueRows}<div class="review-row"><span>Result</span><strong>${escapeHtml(resultLabel)}</strong></div></div>${shared ? `<h3>Information shared</h3><ul>${shared}</ul>` : ""}</div><details class="receipt-section"><summary>Technical record check</summary><div class="integrity">${escapeHtml(r.integrity_sha256)}</div></details>`;
   $("#receiptDialog").showModal();
 }
 
@@ -383,7 +395,7 @@ function syncPassportForm() {
   $("#passportLanguage").value = state.passport.language; $("#passportDensity").value = state.passport.instruction_density; $("#passportSteps").value = String(state.passport.steps_visible); $("#passportConfirmation").value = state.passport.confirmation_level; $("#passportAudio").checked = state.passport.audio_support; $("#passportSymbols").checked = state.passport.symbol_support !== "off"; $("#passportShare").checked = state.passport.support_permissions.allow_single_question_share; $("#passportMotion").checked = state.passport.reduced_motion;
 }
 function savePassport(event) {
-  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your interaction preferences were saved in this browser session."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
+  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your preferences were saved for this visit."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
 }
 
 async function switchMode(mode) {
@@ -406,9 +418,15 @@ async function switchMode(mode) {
 }
 
 function groupGraphNodes(nodes) {
-  const lanes = { "Goal & inputs": [], "Choices & evidence": [], "Validation & disclosure": [], "Actions & consequences": [] };
-  nodes.forEach(node => { if (["goal", "information"].includes(node.kind)) lanes["Goal & inputs"].push(node); else if (["decision", "document", "support"].includes(node.kind)) lanes["Choices & evidence"].push(node); else if (["validation", "disclosure"].includes(node.kind)) lanes["Validation & disclosure"].push(node); else lanes["Actions & consequences"].push(node); });
+  const lanes = { "Goal and answers": [], "Choices and documents": [], "Review": [], "What happens next": [] };
+  nodes.forEach(node => { if (["goal", "information"].includes(node.kind)) lanes["Goal and answers"].push(node); else if (["decision", "document", "support"].includes(node.kind)) lanes["Choices and documents"].push(node); else if (["validation", "disclosure"].includes(node.kind)) lanes.Review.push(node); else lanes["What happens next"].push(node); });
   return lanes;
+}
+function graphKindLabel(kind) {
+  return ({ goal: "Goal", information: "Answer", decision: "Choice", document: "Document", support: "Help", validation: "Review", disclosure: "Information sharing", action: "Next action" })[kind] || "Task step";
+}
+function graphRiskLabel(risk) {
+  return ({ low: "Normal", medium: "Check first", high: "Important", blocked: "Not allowed" })[risk] || "Normal";
 }
 async function renderGraph() {
   const canvas = $("#graphCanvas"); if (!canvas) return;
@@ -416,95 +434,96 @@ async function renderGraph() {
     const graph = state.experience?.graph || await api(`/api/graph/${state.scenario}`);
     if (!graph.nodes.some(node => node.id === state.selectedGraphNode)) state.selectedGraphNode = graph.nodes[0]?.id || null;
     const lanes = groupGraphNodes(graph.nodes);
-    canvas.innerHTML = `<div class="graph-lanes">${Object.entries(lanes).map(([label, nodes]) => `<section class="graph-lane"><h3>${escapeHtml(label)}</h3>${nodes.map(node => `<button type="button" class="graph-node ${state.selectedGraphNode === node.id ? "is-selected" : ""}" data-node-id="${escapeHtml(node.id)}"><strong>${escapeHtml(node.title)}</strong><small><span>${escapeHtml(node.kind)}</span><span class="risk-pill risk-${escapeHtml(node.risk)}">${escapeHtml(node.risk)}</span></small></button>`).join("") || `<div class="inspector-empty">No nodes</div>`}</section>`).join("")}</div>`;
+    canvas.innerHTML = `<div class="graph-lanes">${Object.entries(lanes).map(([label, nodes]) => `<section class="graph-lane"><h3>${escapeHtml(label)}</h3>${nodes.map(node => `<button type="button" class="graph-node ${state.selectedGraphNode === node.id ? "is-selected" : ""}" data-node-id="${escapeHtml(node.id)}"><strong>${escapeHtml(node.title)}</strong><small><span>${escapeHtml(graphKindLabel(node.kind))}</span><span class="risk-pill risk-${escapeHtml(node.risk)}">${escapeHtml(graphRiskLabel(node.risk))}</span></small></button>`).join("") || `<div class="inspector-empty">No steps</div>`}</section>`).join("")}</div>`;
     $$(".graph-node", canvas).forEach(button => button.addEventListener("click", () => { state.selectedGraphNode = button.dataset.nodeId; renderGraphInspector(graph, state.selectedGraphNode); renderGraph(); }));
     if (state.selectedGraphNode) renderGraphInspector(graph, state.selectedGraphNode);
-  } catch (error) { canvas.innerHTML = `<div class="loading-card">Could not load graph: ${escapeHtml(error.message)}</div>`; }
+  } catch (error) { canvas.innerHTML = `<div class="loading-card">Human Mode could not load the task details.</div>`; }
 }
 function renderGraphInspector(graph, nodeId) {
   const node = graph.nodes.find(item => item.id === nodeId); if (!node) return; state.selectedGraphNode = node.id;
-  $("#graphInspector").innerHTML = `<div class="eyebrow">${escapeHtml(node.kind)} · ${node.required ? "required" : "optional"}</div><h2 class="inspector-title">${escapeHtml(node.title)}</h2><p>${escapeHtml(node.description || "")}</p><div class="inspector-section"><h4>Risk and action state</h4><p><strong>${escapeHtml(node.risk.toUpperCase())}</strong> · ${node.reversible ? "Reversible" : "Not reversible"}</p>${node.consequence ? `<p>${escapeHtml(node.consequence)}</p>` : ""}</div><div class="inspector-section"><h4>Dependencies</h4>${node.dependencies.length ? `<ul>${node.dependencies.map(id => `<li>${escapeHtml(id)}</li>`).join("")}</ul>` : `<p>None</p>`}</div><div class="inspector-section"><h4>Data disclosed</h4>${node.data_disclosed.length ? `<ul>${node.data_disclosed.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p>None declared</p>`}</div><div class="inspector-section"><h4>Source evidence</h4>${node.source_refs.length ? node.source_refs.map((ref, i) => `<button type="button" class="source-button inspector-source" data-ref-index="${i}">↗ ${escapeHtml(ref.label)}</button>`).join(" ") : `<p>No direct source reference.</p>`}</div>`;
+  const dependencyTitles = node.dependencies.map(id => graph.nodes.find(item => item.id === id)?.title || "Related task step");
+  $("#graphInspector").innerHTML = `<div class="eyebrow">${escapeHtml(graphKindLabel(node.kind))} · ${node.required ? "you must do this" : "you can skip this"}</div><h2 class="inspector-title">${escapeHtml(node.title)}</h2><p>${escapeHtml(node.description || "")}</p><div class="inspector-section"><h4>What to know</h4><p><strong>${escapeHtml(graphRiskLabel(node.risk))}</strong> · ${node.reversible ? "You can change this later" : "This cannot be undone"}</p>${node.consequence ? `<p>${escapeHtml(node.consequence)}</p>` : ""}</div><div class="inspector-section"><h4>Needed first</h4>${dependencyTitles.length ? `<ul>${dependencyTitles.map(title => `<li>${escapeHtml(title)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Information sent</h4>${node.data_disclosed.length ? `<ul>${node.data_disclosed.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Where this came from</h4>${node.source_refs.length ? node.source_refs.map((ref, i) => `<button type="button" class="source-button inspector-source" data-ref-index="${i}">↗ ${escapeHtml(ref.label)}</button>`).join(" ") : `<p>No matching page item.</p>`}</div>`;
   $$(".inspector-source").forEach(button => button.addEventListener("click", () => showSource(node.source_refs[Number(button.dataset.refIndex)])));
 }
 async function renderStudio() {
-  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading website evidence…</div>`;
+  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading website results…</div>`;
   try {
     const data = await api(`/api/studio/${state.scenario}`), a = data.analytics, delta = a.completion_after - a.completion_before;
-    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Demo sessions</span><strong>${a.sample_sessions}</strong><em>Synthetic evidence</em></div><div class="kpi-card"><span>Completion before</span><strong>${a.completion_before}%</strong><em>Original task</em></div><div class="kpi-card"><span>Completion with Human Mode</span><strong>${a.completion_after}%</strong><em>Illustrative target</em></div><div class="kpi-card"><span>Completion delta</span><strong>+${delta}</strong><em>Points</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where the task creates friction</h2><p>These metrics are synthetic and included to show the website-side product.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>Privacy boundary:</strong> ${escapeHtml(data.privacy.reporting)}. Individual passports and diagnoses are never shared with the site.</div></article><article class="studio-card"><h2>Generated human-mode.json</h2><p>Partner sites can publish authoritative task semantics instead of forcing the runtime to infer everything.</p><pre class="code-block">${escapeHtml(JSON.stringify(data.manifest, null, 2))}</pre></article></div>`;
-  } catch (error) { content.innerHTML = `<div class="loading-card">Could not load Studio: ${escapeHtml(error.message)}</div>`; }
+    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Example visits</span><strong>${a.sample_sessions}</strong><em>Example data</em></div><div class="kpi-card"><span>Finished before</span><strong>${a.completion_before}%</strong><em>Original task</em></div><div class="kpi-card"><span>Finished with Human Mode</span><strong>${a.completion_after}%</strong><em>Example goal</em></div><div class="kpi-card"><span>Change</span><strong>+${delta}</strong><em>Points</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where people got stuck</h2><p>This example shows the kind of group totals a website could receive.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>What the website receives:</strong> Group totals only. It never receives a person's settings or medical information.</div></article><article class="studio-card"><h2>Website task guide</h2><p>A website can publish its own guide so Human Mode does not have to guess the task.</p><details><summary>Show the technical website file</summary><pre class="code-block">${escapeHtml(JSON.stringify(data.manifest, null, 2))}</pre></details></article></div>`;
+  } catch (error) { content.innerHTML = `<div class="loading-card">Human Mode could not load the website results.</div>`; }
 }
 
 const demoScenes = [
   {
-    duration: 8, kicker: "The problem", title: "The web expects every person to adapt.",
-    text: "Dense language, unfamiliar conventions, and hidden consequences turn ordinary tasks into barriers.",
-    caption: ["The problem", "One interface still expects every person to adapt."], focus: ".site-panel",
+    duration: 8, kicker: "The problem", title: "Many websites are hard to follow.",
+    text: "Long instructions, unfamiliar layouts, and unclear results can make an ordinary task difficult.",
+    caption: ["The problem", "Many websites are hard to follow."], focus: ".site-panel",
     action: async () => { if (state.scenario !== "transit") setScenario("transit"); else resetJourney(); setView("journey"); await sleep(180); },
   },
   {
-    duration: 8, kicker: "The shift", title: "Human Mode compiles the task—not just the text.",
-    text: "The runtime maps goals, evidence, required choices, optional data, and consequential actions.",
-    caption: ["The shift", "Rebuild the path. Preserve the task."], focus: ".adaptive-panel",
+    duration: 8, kicker: "A clearer view", title: "Human Mode finds the task and shows clearer steps.",
+    text: "It keeps the same goal, choices, and result as the original website.",
+    caption: ["A clearer view", "Same task. Clearer steps."], focus: ".adaptive-panel",
     action: async () => { state.mode = "clearstep"; updateActiveButtons(); await compileExperience({ demo: true, quiet: true }); },
   },
   {
-    duration: 7, kicker: "Source-linked guidance", title: "Every decision remains connected to evidence.",
-    text: "ClearStep presents one decision while the exact source location lights up beside it.",
-    caption: ["ClearStep", "One clear decision. One visible source."], focus: ".step-card",
+    duration: 7, kicker: "Linked to the page", title: "Each step stays linked to the original.",
+    text: "ClearStep shows one decision and points to the matching place on the page.",
+    caption: ["ClearStep", "One clear decision. One matching page item."], focus: ".step-card",
     action: async () => { state.currentStep = 0; state.values.card_number = "0482917356"; syncValueToSite("card_number", state.values.card_number); renderExperience(); },
   },
   {
-    duration: 7, kicker: "Meaning preserved", title: "Required, optional, and consequential stay distinct.",
-    text: "The adapted interface cannot silently change eligibility, invent a field, or promote an optional answer.",
-    caption: ["Meaning preserved", "The new interface cannot change the transaction."], focus: ".evidence-ribbon",
+    duration: 7, kicker: "Same task", title: "Required and optional information stay different.",
+    text: "Human Mode cannot add a question or turn an optional answer into a required one.",
+    caption: ["Same task", "The clearer view cannot change what the website asks."], focus: ".evidence-ribbon",
     action: async () => { state.currentStep = 1; state.values.eligibility_basis = "eligibility_letter"; syncValueToSite("eligibility_basis", "eligibility_letter"); renderExperience(); },
   },
   {
-    duration: 8, kicker: "Supported decisions", title: "Ask for help without surrendering the whole task.",
-    text: "Only one question and one ActionGraph node are shared, for thirty minutes, after explicit consent.",
-    caption: ["Supported decision-making", "Share one question—not the whole application."], focus: "#supportDialog",
+    duration: 8, kicker: "Ask for help", title: "Share one question, not the whole application.",
+    text: "You choose the question, the person, and how long they can see it.",
+    caption: ["Ask someone you trust", "Share one question, not the whole application."], focus: "#supportDialog",
     action: async () => { state.currentStep = 2; renderExperience(); await sleep(250); openSupport(currentStep()); },
   },
   {
-    duration: 8, kicker: "Human approval", title: "Nothing consequential leaves without review.",
-    text: "Deterministic code—not model confidence—guards submission, payment, deletion, and disclosure.",
-    caption: ["Action guard", "The model can explain. Only the person can approve."], focus: "#guardDialog",
+    duration: 8, kicker: "You stay in control", title: "Nothing is sent until you review it.",
+    text: "Human Mode shows the information and what will happen before you confirm.",
+    caption: ["Review first", "Nothing is sent until you approve."], focus: "#guardDialog",
     action: async () => { closeAllDialogs(); state.values.phone = ""; state.currentStep = 4; renderExperience(); await sleep(180); openGuard("action.submit_application"); },
   },
   {
-    duration: 8, kicker: "Curb-cut expansion", title: "One task model can serve a very different person.",
-    text: "PicturePath turns a crowded marketplace into a visual, spoken, parent-supervised request flow.",
-    caption: ["One engine, many interfaces", "Now compile for a pre-reader."], focus: ".adaptive-panel",
+    duration: 8, kicker: "PicturePath", title: "The same task can use pictures and spoken words.",
+    text: "PicturePath shows a short, supervised way to choose a toy and ask a parent.",
+    caption: ["PicturePath", "Pictures and spoken words can make the task easier."], focus: ".adaptive-panel",
     action: async () => { closeAllDialogs(); setScenario("toy"); setView("journey"); await sleep(260); await compileExperience({ demo: true, quiet: true }); },
   },
   {
-    duration: 8, kicker: "PicturePath", title: "The child chooses. Dad keeps transaction authority.",
-    text: "Products are filtered by the parent’s declared rules; price, seller, sponsorship, and delivery stay visible.",
+    duration: 8, kicker: "A supervised choice", title: "The child chooses. Only Dad can buy.",
+    text: "The price, seller, ad label, delivery day, and any repeat payment stay visible.",
     caption: ["PicturePath", "Choose with pictures and spoken cues."], focus: ".product-grid",
     action: async () => { state.values.category = "space"; state.values.selected_product = "moon_rocket"; state.currentStep = 1; renderExperience(); postToSite({ type: "human-mode-product", product_id: "moon_rocket" }); },
   },
   {
-    duration: 7, kicker: "Authority boundary", title: "Request is allowed. Purchase is technically blocked.",
-    text: "No payment, checkout, address, or account capability exists inside the child experience.",
-    caption: ["Trust", "Request only. Purchase authority: blocked."], focus: ".trust-list",
+    duration: 7, kicker: "A safe limit", title: "The child can ask Dad. This page cannot buy.",
+    text: "The child view has no payment, address, or account access.",
+    caption: ["A safe limit", "Ask Dad. This page cannot buy."], focus: ".trust-list",
     action: async () => { state.currentStep = 3; renderExperience(); },
   },
   {
-    duration: 7, kicker: "Inspectable architecture", title: "The interface is generated from an ActionGraph.",
-    text: "Judges can inspect provenance, dependencies, disclosure, reversibility, and blocked actions.",
-    caption: ["ActionGraph", "Meaning before interface."], focus: ".graph-layout",
+    duration: 7, kicker: "Task details", title: "Each step shows where it came from.",
+    text: "You can inspect what comes first, what information is sent, and what happens next.",
+    caption: ["Task details", "Every step links back to the original."], focus: ".graph-layout",
     action: async () => { closeAllDialogs(); state.selectedGraphNode = "action.purchase_item"; setView("graph"); await renderGraph(); },
   },
   {
-    duration: 7, kicker: "Platform flywheel", title: "Websites see friction—not diagnoses.",
-    text: "Aggregated evidence becomes source-level recommendations and an authoritative human-mode.json manifest.",
-    caption: ["Human Mode Studio", "Help the website remove the barrier permanently."], focus: ".studio-grid",
+    duration: 7, kicker: "Better websites", title: "Websites see hard parts, not diagnoses.",
+    text: "Group totals can show where people got stuck without sharing anyone's settings or medical information.",
+    caption: ["Website results", "Help the website make the task clearer."], focus: ".studio-grid",
     action: async () => { setView("studio"); await renderStudio(); },
   },
   {
-    duration: 7, kicker: "The thesis", title: "Responsive design for the person using the screen.",
-    text: "ClearStep is the launch wedge. Human Mode is the missing adaptive runtime for the web.",
-    caption: ["Human Mode", "Responsive design taught websites to adapt to screens. We adapt them to people."], focus: ".platform-hero",
+    duration: 7, kicker: "The idea", title: "Websites can adapt to the person using them.",
+    text: "Human Mode keeps the task while changing how the steps are shown.",
+    caption: ["Human Mode", "Same task. A view that works better for you."], focus: ".platform-hero",
     action: async () => { setView("about"); await sleep(180); },
   },
 ];
@@ -598,10 +617,10 @@ function previousDemoScene() { if (state.demo.active) runDemoScene(Math.max(0, s
 
 async function initCapabilities() {
   try {
-    await api("/api/health"); $("#serverStatus").textContent = "Runtime online"; $("#serverDot").classList.add("is-ok"); state.capabilities = await api("/api/capabilities");
-    if (state.capabilities.live_ai_available) { $("#aiStatus").textContent = `${state.capabilities.model} live`; $("#aiDot").classList.add("is-ok"); $("#liveAiToggle").disabled = false; }
-    else { $("#aiStatus").textContent = "GPT‑5.6 adapter ready · fixture mode"; $("#liveAiToggle").disabled = true; $("#liveAiToggle").checked = false; }
-  } catch (error) { $("#serverStatus").textContent = "Runtime unavailable"; toast(`Server connection failed: ${error.message}`); }
+    await api("/api/health"); $("#serverStatus").textContent = "Human Mode ready"; $("#serverDot").classList.add("is-ok"); state.capabilities = await api("/api/capabilities");
+    if (state.capabilities.live_ai_available) { $("#aiStatus").textContent = "AI wording available"; $("#aiDot").classList.add("is-ok"); $("#liveAiToggle").disabled = false; }
+    else { $("#aiStatus").textContent = "Demo uses saved wording"; $("#liveAiToggle").disabled = true; $("#liveAiToggle").checked = false; }
+  } catch (error) { $("#serverStatus").textContent = "Human Mode unavailable"; toast("Human Mode could not connect. Please try again."); }
 }
 function bindGlobalEvents() {
   $$(".scenario-button").forEach(button => button.addEventListener("click", () => setScenario(button.dataset.scenario)));

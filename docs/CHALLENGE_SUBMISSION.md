@@ -8,7 +8,7 @@ Internal code name: **MEAT Mode — Meaning, Evidence, Actions, Trust**
 
 ## Tagline
 
-**The web, compiled for you.**
+**A clearer way through the web.**
 
 ## Thesis
 

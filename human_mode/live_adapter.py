@@ -15,6 +15,7 @@ from .live_models import (
     LivePageSnapshot,
 )
 from .openai_adapter import OpenAIAdapterError, compile_adaptation_plan, live_ai_enabled
+from .plain_language import PlainLanguageError
 from .models import (
     ActionEdge,
     ActionGraph,
@@ -60,6 +61,26 @@ def _contains_any(label: str, words: set[str]) -> bool:
     return bool(tokens & words)
 
 
+def _combined_label(element: LiveElement) -> str:
+    """Keep distinct label evidence without repeating identical accessible text."""
+    parts: list[str] = []
+    seen: set[str] = set()
+    for value in (element.label, element.accessible_name):
+        cleaned = re.sub(r"\s+", " ", value).strip()
+        key = cleaned.casefold()
+        if cleaned and key not in seen:
+            parts.append(cleaned)
+            seen.add(key)
+    return " ".join(parts)
+
+
+def _display_label(element: LiveElement) -> str:
+    """Remove a duplicated trailing status word that the UI shows separately."""
+    label = element.label.rstrip(" .:?")
+    status = "required" if element.required else "optional"
+    return re.sub(rf"\s+{status}$", "", label, flags=re.IGNORECASE).strip()
+
+
 def _source_ref(element: LiveElement, page: LivePageSnapshot) -> SourceRef:
     return SourceRef(
         id=f"source.{element.element_id}",
@@ -72,30 +93,31 @@ def _source_ref(element: LiveElement, page: LivePageSnapshot) -> SourceRef:
 
 def _classify(element: LiveElement) -> tuple[NodeKind, str, RiskLevel, str | None]:
     input_type = (element.input_type or "").casefold()
-    label = f"{element.label} {element.accessible_name}".strip()
+    label = _combined_label(element)
+    action_label = _display_label(element).casefold()
     if element.tag == "button" or input_type in {"submit", "button", "reset", "image"}:
         risk = RiskLevel.HIGH if _contains_any(label, HIGH_RISK_WORDS) else RiskLevel.MEDIUM
-        consequence = f"This control may cause the website to {label.casefold()}. Human Mode will not activate it in read-only mode."
+        consequence = f"Using this website button may {action_label}. Human Mode will not use it."
         return NodeKind.ACTION, "review", risk, consequence
     if element.tag == "a" and _contains_any(label, CONSEQUENTIAL_WORDS):
         risk = RiskLevel.HIGH if _contains_any(label, HIGH_RISK_WORDS) else RiskLevel.MEDIUM
-        consequence = f"Following this link may continue or change the transaction. Human Mode will not open it automatically."
+        consequence = "Opening this link may continue or change the task. Human Mode will not open it."
         return NodeKind.ACTION, "review", risk, consequence
     if input_type == "file":
-        return NodeKind.DOCUMENT, "document", RiskLevel.MEDIUM, "Selecting a file may expose document contents to the website after the user confirms."
+        return NodeKind.DOCUMENT, "document", RiskLevel.MEDIUM, "If you choose this file on the website, the website may receive it. Human Mode will not read or upload it."
     if input_type == "password":
-        return NodeKind.INFORMATION, "text", RiskLevel.HIGH, "This is a sensitive field. Human Mode never reads or transmits its value."
+        return NodeKind.INFORMATION, "text", RiskLevel.HIGH, "This is private information. Human Mode never reads or sends what you type."
     if element.tag == "select" or input_type in {"radio"}:
         return NodeKind.DECISION, "choice", RiskLevel.LOW, None
     if input_type == "checkbox":
         if _contains_any(label, DISCLOSURE_WORDS):
-            return NodeKind.DISCLOSURE, "choice", RiskLevel.MEDIUM, "This choice may grant consent or change what information the website may use."
+            return NodeKind.DISCLOSURE, "choice", RiskLevel.MEDIUM, "This choice may allow the website to use or share information. Check the original page before choosing."
         return NodeKind.DECISION, "choice", RiskLevel.LOW, None
     return NodeKind.INFORMATION, "text", RiskLevel.LOW, None
 
 
 def _action_is_consequential(element: LiveElement) -> bool:
-    label = f"{element.label} {element.accessible_name}".strip()
+    label = _combined_label(element)
     input_type = (element.input_type or "").casefold()
     return (
         element.tag == "button"
@@ -132,26 +154,32 @@ def _choices(element: LiveElement) -> list[Choice]:
 
 
 def _mode_copy(mode: Mode, element: LiveElement, kind: NodeKind, consequence: str | None) -> tuple[str, str, str | None, str]:
-    label = element.label.rstrip(" .:?")
+    label = _display_label(element)
     if mode == Mode.CLEARSTEP:
         title = label
-        prompt = f"One clear step: {label}."
-        help_text = "This step comes directly from the original page. Nothing is entered or activated in read-only mode."
+        prompts = {
+            NodeKind.ACTION: "Review this website button. Human Mode will not use it.",
+            NodeKind.DOCUMENT: "The website asks for this file. Human Mode will not open or upload it.",
+            NodeKind.DISCLOSURE: "Check what this choice allows before you decide.",
+            NodeKind.DECISION: "Choose on the original page when you are ready.",
+        }
+        prompt = prompts.get(kind, "Use the original page to complete this item.")
+        help_text = "This item comes from the original page. Human Mode cannot type, choose, or send anything."
         icon = "1"
     elif mode == Mode.FOCUS:
         title = label
-        prompt = f"Focus on this next: {label}."
-        help_text = "Unrelated page elements are left out of this focused path."
+        prompt = "Start with this item on the original page."
+        help_text = "Other page items are shown later so you can focus on one part at a time."
         icon = "○"
     elif mode == Mode.TRUST:
         title = f"Review: {label}" if kind in {NodeKind.ACTION, NodeKind.DISCLOSURE, NodeKind.DOCUMENT} else label
-        prompt = consequence or f"Confirm what the website is asking for: {label}."
-        help_text = "Human Mode exposes optionality, disclosure, and consequences before any action."
+        prompt = consequence or "Check what the website is asking for before you continue."
+        help_text = "Human Mode shows what is optional, what may be shared, and what a website button may do."
         icon = "!" if kind in {NodeKind.ACTION, NodeKind.DISCLOSURE, NodeKind.DOCUMENT} else "·"
     else:
         title = label
-        prompt = f"See and hear this choice: {label}."
-        help_text = "PicturePath is presentation-only here; it never grants purchase or submission authority."
+        prompt = "See or hear this choice, then decide on the original page."
+        help_text = "PicturePath only changes how this item is shown. It cannot buy or send anything."
         icon = "◆"
     return title, prompt, help_text, icon
 
@@ -393,13 +421,13 @@ def verify_live_compilation(
             detail=f"Compiled source URL: {request.page.url}",
         ),
     ]
-    warnings: list[str] = []
-    if not request.page.manifest_url:
-        warnings.append("No website-authored human-mode.json manifest was declared; this graph is an inferred candidate.")
+    warnings = ["This is a draft based on the page. Check every step against the original website."]
+    if request.page.manifest_url:
+        warnings.append("The website lists a Human Mode instructions file, but this version has not checked it yet.")
     if request.page.privacy.password_controls_omitted:
-        warnings.append("Sensitive password controls were identified, but their values were never read or transmitted.")
+        warnings.append("The page has a password box. Human Mode found the box but never read or sent what was typed in it.")
     if not steps:
-        warnings.append("No supported interactive controls were found on this page.")
+        warnings.append("Human Mode could not find any page controls it can show safely.")
     return VerificationResult(passed=all(check.passed for check in checks), checks=checks, warnings=warnings)
 
 
@@ -411,12 +439,12 @@ def compile_live_page(request: LiveCompileRequest) -> LiveCompileResult:
     if request.prefer_live_ai and live_ai_enabled():
         try:
             wording_plan = compile_adaptation_plan(graph, request.mode, request.passport)
-            steps = apply_live_wording(steps, wording_plan)
+            steps = apply_live_wording(steps, wording_plan, request.mode)
             graph.compiler = "gpt-5.6-live"
             compiler = "gpt-5.6-live"
-        except OpenAIAdapterError as exc:
+        except (OpenAIAdapterError, PlainLanguageError):
             compiler = "gpt-5.6-live-fallback"
-            model_warning = f"GPT-5.6 wording adaptation failed safely; deterministic wording was retained: {exc}"
+            model_warning = "AI wording was not used, so Human Mode kept its built-in wording."
     verification = verify_live_compilation(request, graph, mapping, steps)
     if not verification.passed:
         failed = ", ".join(check.id for check in verification.checks if not check.passed)
@@ -435,7 +463,7 @@ def compile_live_page(request: LiveCompileRequest) -> LiveCompileResult:
     warnings = [
         *verification.warnings,
         *([model_warning] if model_warning else []),
-        "Read-only adapter: Human Mode did not click, fill, submit, purchase, message, or alter the source page.",
+        "Human Mode only made a view of this page. It did not click, type, submit, buy, send, or change the original page.",
     ]
     return LiveCompileResult(
         compilation_id=f"hml-{uuid4().hex[:16]}",

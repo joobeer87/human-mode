@@ -17,6 +17,11 @@ def main() -> None:
     manifest = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
     require(manifest.get("manifest_version") == 3, "Extension must use Manifest V3")
     require(manifest.get("version") == "0.4.0", "Extension version must match Human Mode v0.4.0")
+    require(manifest.get("name") == "Human Mode — Clear Page View", "Extension name must describe the user-facing view")
+    require(
+        manifest.get("description") == "Make the current page easier to follow. Human Mode reads page labels, never what you typed, and never uses website buttons.",
+        "Extension description must state the privacy and action boundary in plain language",
+    )
     require("content_scripts" not in manifest, "Content scripts must be injected only after explicit user action")
 
     permissions = set(manifest.get("permissions", []))
@@ -51,6 +56,18 @@ def main() -> None:
     require("cookies" in content and "local storage" in content, "Privacy boundary must be explicit in capture output")
     require("value:" not in content, "Captured element payload must not contain a value property")
     require("HM_CAPTURE_PAGE" in content and "HM_HIGHLIGHT" in content, "Capture and source-highlight contracts are required")
+
+    panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
+    panel_js = (EXT / "sidepanel.js").read_text(encoding="utf-8")
+    panel_css = (EXT / "sidepanel.css").read_text(encoding="utf-8")
+    for phrase in ("Make my view", "Draft — check page", "Nothing you typed"):
+        require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
+    for phrase in ("Draft — check page", "Nothing you typed was read", "No website buttons used"):
+        require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
+    for phrase in ("semantic checks", "Semantics verified", "Compile this page", "source-linked"):
+        require(phrase.casefold() not in f"{panel_html}\n{panel_js}".casefold(), f"Side panel exposes internal wording: {phrase}")
+    require("response.text()" not in panel_js, "Side panel must not expose raw service responses")
+    require("width:1px;height:1px" in panel_css, "Hidden mode controls must not create horizontal overflow")
 
     for script in ("background.js", "content.js", "sidepanel.js"):
         subprocess.run(["node", "--check", str(EXT / script)], check=True, capture_output=True, text=True)

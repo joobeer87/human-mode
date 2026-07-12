@@ -35,7 +35,7 @@ Move to eligibility. Show the evidence ribbon and semantic-verification state.
 
 > Required, optional, and consequential cannot silently change during adaptation.
 
-## 0:30–0:38 — Supported decision-making
+## 0:30–0:38 — Ask someone you trust
 
 Open **Ask someone** on the document-date step.
 
@@ -91,7 +91,7 @@ End on the platform page.
 
 Final line:
 
-> **One verified task. Many human interfaces. The web, compiled for you.**
+> **One task. A view that works better for you. A clearer way through the web.**
 
 ## Recording notes
 
@@ -107,10 +107,10 @@ Final line:
 
 1. **Normal page, 0–4 s:** show the synthetic recreation-pass page with ordinary form friction.
 2. **User launch, 4–8 s:** open Human Mode from the browser toolbar. Emphasize that this is user-owned, not a website bubble.
-3. **Compile, 8–16 s:** press **Compile this page**. Show Map, Link, Lock, Render.
-4. **Proof, 16–23 s:** show seven semantic checks, no field values, no clicks or actions.
-5. **Source evidence, 23–29 s:** select **Show on original page** and highlight the exact source control.
-6. **Platform reveal, 29–35 s:** switch from ClearStep to Trust and recompile the same task.
+3. **Make the view, 8–16 s:** press **Make my view**. Show Find, Match, Check, Show.
+4. **Proof, 16–23 s:** show seven page checks, nothing typed, and no website buttons used.
+5. **Original page, 23–29 s:** select **Show on original page** and highlight the matching item.
+6. **Another view, 29–35 s:** switch from ClearStep to Trust and show the same task in a different way.
 
 On-screen truth line:
 

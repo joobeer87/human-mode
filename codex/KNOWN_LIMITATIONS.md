@@ -1,12 +1,14 @@
 # Known Limitations
 
-1. **No true unpacked-extension smoke in this environment.** Managed Chromium blocks all URL navigation and unpacked extension installation. Production scripts were executed in a serverless browser harness; HM-041 remains mandatory.
+1. **No true unpacked-extension smoke yet.** The production scripts pass in the browser harness, but HM-041's installed-extension runner is still missing and the real toolbar-to-side-panel journey has not run. A fresh registry check did not reproduce the older managed-policy evidence, so policy must not be cited as the current blocker until it is tested again.
 2. **DOM-first capture.** The adapter uses accessible labels available through DOM APIs. It does not yet fuse a browser accessibility-tree snapshot or rendered screenshot.
 3. **Element-level decisions.** Radio groups are currently represented as individual controls rather than one semantic group.
 4. **Capture IDs are not yet stable across sessions.** Graph identity is stable per source URL and goal, but source-node IDs can depend on current element IDs/order.
 5. **Candidate semantics only.** Without a validated partner manifest, live graphs are inferred and may be wrong.
 6. **No arbitrary-web reliability claim.** Shadow DOM, cross-origin iframes, SPAs, dynamic validation, duplicate IDs, and hostile markup need adversarial coverage.
-7. **Optional GPT-5.6 path not live-smoke-tested.** The wording-only integration exists, but no external API key was authorized in this run.
+7. **Optional GPT-5.6 path not live-smoke-tested.** The wording-only integration now rejects technical language, long wording, unexpected fields, and false action claims, but no external API key was authorized in this run.
 8. **No real action execution.** This is intentional. Click, fill, submit, payment, purchase, deletion, and communication remain absent.
 9. **No effectiveness claim.** ClearStep requires co-design and validation with adults from the intended community.
 10. **Synthetic evidence.** Services, identities, products, metrics, and outcomes are fictional.
+11. **Publication evidence is not yet commit-bound or reproducible.** The current publication validator selects paths from Git but reads working-tree bytes, skips some tracked formats, and the sample generator changes timestamps and IDs on every run. Treat the current public build receipt as informative, not release-grade proof.
+12. **Build Week rules are not posted yet.** As of July 12, the official rules page has not published the final eligibility, track, or submission conditions. Refresh it on July 13 before making competition claims.

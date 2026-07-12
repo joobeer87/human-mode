@@ -1,5 +1,5 @@
 {
-  "compilation_id": "hml-e270cf10b8574c01",
+  "compilation_id": "hml-3ca1a8723d6b4516",
   "goal": "Apply for a reduced-fee recreation pass",
   "mode": "clearstep",
   "source_url": "https://services.example.test/access-pass",
@@ -8,9 +8,9 @@
     {
       "id": "step.1.legalname",
       "step_number": 1,
-      "title": "Legal name Required",
-      "prompt": "One clear step: Legal name Required.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "title": "Legal name",
+      "prompt": "Use the original page to complete this item.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "text",
       "choices": [],
@@ -33,7 +33,7 @@
       "data_disclosed": [
         "Legal name Required"
       ],
-      "audio_text": "Legal name Required. One clear step: Legal name Required.",
+      "audio_text": "Legal name. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#legalName",
         "source_element_id": "legalName",
@@ -46,9 +46,9 @@
     {
       "id": "step.2.email",
       "step_number": 2,
-      "title": "Email address Required",
-      "prompt": "One clear step: Email address Required.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "title": "Email address",
+      "prompt": "Use the original page to complete this item.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "text",
       "choices": [],
@@ -71,7 +71,7 @@
       "data_disclosed": [
         "Email address Required"
       ],
-      "audio_text": "Email address Required. One clear step: Email address Required.",
+      "audio_text": "Email address. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#email",
         "source_element_id": "email",
@@ -84,9 +84,9 @@
     {
       "id": "step.3.phone",
       "step_number": 3,
-      "title": "Telephone number Optional",
-      "prompt": "One clear step: Telephone number Optional.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "title": "Telephone number",
+      "prompt": "Use the original page to complete this item.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "text",
       "choices": [],
@@ -109,7 +109,7 @@
       "data_disclosed": [
         "Telephone number Optional"
       ],
-      "audio_text": "Telephone number Optional. One clear step: Telephone number Optional.",
+      "audio_text": "Telephone number. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#phone",
         "source_element_id": "phone",
@@ -123,8 +123,8 @@
       "id": "step.4.programincome",
       "step_number": 4,
       "title": "Income-qualified access",
-      "prompt": "One clear step: Income-qualified access.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Choose on the original page when you are ready.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "choice",
       "choices": [
@@ -154,7 +154,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Income-qualified access. One clear step: Income-qualified access.",
+      "audio_text": "Income-qualified access. Choose on the original page when you are ready.",
       "metadata": {
         "source_selector": "#programIncome",
         "source_element_id": "programIncome",
@@ -168,8 +168,8 @@
       "id": "step.5.programdisability",
       "step_number": 5,
       "title": "Disability support program",
-      "prompt": "One clear step: Disability support program.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Choose on the original page when you are ready.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "choice",
       "choices": [
@@ -199,7 +199,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Disability support program. One clear step: Disability support program.",
+      "audio_text": "Disability support program. Choose on the original page when you are ready.",
       "metadata": {
         "source_selector": "#programDisability",
         "source_element_id": "programDisability",
@@ -212,9 +212,9 @@
     {
       "id": "step.6.document",
       "step_number": 6,
-      "title": "Eligibility document Required",
-      "prompt": "One clear step: Eligibility document Required.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "title": "Eligibility document",
+      "prompt": "The website asks for this file. Human Mode will not open or upload it.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "document",
       "choices": [],
@@ -231,13 +231,13 @@
           "excerpt": "Eligibility document Required"
         }
       ],
-      "consequence": "Selecting a file may expose document contents to the website after the user confirms.",
+      "consequence": "If you choose this file on the website, the website may receive it. Human Mode will not read or upload it.",
       "risk": "medium",
       "action_id": null,
       "data_disclosed": [
         "Eligibility document Required"
       ],
-      "audio_text": "Eligibility document Required. One clear step: Eligibility document Required.",
+      "audio_text": "Eligibility document. The website asks for this file. Human Mode will not open or upload it.",
       "metadata": {
         "source_selector": "#document",
         "source_element_id": "document",
@@ -251,8 +251,8 @@
       "id": "step.7.accesspin",
       "step_number": 7,
       "title": "Private account PIN",
-      "prompt": "One clear step: Private account PIN.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Use the original page to complete this item.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "text",
       "choices": [],
@@ -269,13 +269,13 @@
           "excerpt": "Private account PIN"
         }
       ],
-      "consequence": "This is a sensitive field. Human Mode never reads or transmits its value.",
+      "consequence": "This is private information. Human Mode never reads or sends what you type.",
       "risk": "high",
       "action_id": null,
       "data_disclosed": [
         "Private account PIN"
       ],
-      "audio_text": "Private account PIN. One clear step: Private account PIN.",
+      "audio_text": "Private account PIN. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#accessPin",
         "source_element_id": "accessPin",
@@ -288,9 +288,9 @@
     {
       "id": "step.8.consent",
       "step_number": 8,
-      "title": "I consent to review of this application Required",
-      "prompt": "One clear step: I consent to review of this application Required.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "title": "I consent to review of this application",
+      "prompt": "Check what this choice allows before you decide.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "choice",
       "choices": [
@@ -316,13 +316,13 @@
           "excerpt": "I consent to review of this application Required"
         }
       ],
-      "consequence": "This choice may grant consent or change what information the website may use.",
+      "consequence": "This choice may allow the website to use or share information. Check the original page before choosing.",
       "risk": "medium",
       "action_id": null,
       "data_disclosed": [
         "I consent to review of this application Required"
       ],
-      "audio_text": "I consent to review of this application Required. One clear step: I consent to review of this application Required.",
+      "audio_text": "I consent to review of this application. Check what this choice allows before you decide.",
       "metadata": {
         "source_selector": "#consent",
         "source_element_id": "consent",
@@ -336,8 +336,8 @@
       "id": "step.9.newsletter",
       "step_number": 9,
       "title": "Send me optional recreation-program news by email",
-      "prompt": "One clear step: Send me optional recreation-program news by email.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Choose on the original page when you are ready.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "choice",
       "choices": [
@@ -367,7 +367,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Send me optional recreation-program news by email. One clear step: Send me optional recreation-program news by email.",
+      "audio_text": "Send me optional recreation-program news by email. Choose on the original page when you are ready.",
       "metadata": {
         "source_selector": "#newsletter",
         "source_element_id": "newsletter",
@@ -381,8 +381,8 @@
       "id": "step.10.saveprogress",
       "step_number": 10,
       "title": "Save progress",
-      "prompt": "One clear step: Save progress.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Review this website button. Human Mode will not use it.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "review",
       "choices": [],
@@ -399,11 +399,11 @@
           "excerpt": "Save progress"
         }
       ],
-      "consequence": "This control may cause the website to save progress save progress. Human Mode will not activate it in read-only mode.",
+      "consequence": "Using this website button may save progress. Human Mode will not use it.",
       "risk": "medium",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Save progress. One clear step: Save progress.",
+      "audio_text": "Save progress. Review this website button. Human Mode will not use it.",
       "metadata": {
         "source_selector": "#saveProgress",
         "source_element_id": "saveProgress",
@@ -417,8 +417,8 @@
       "id": "step.11.sendapplication",
       "step_number": 11,
       "title": "Send application",
-      "prompt": "One clear step: Send application.",
-      "help_text": "This step comes directly from the original page. Nothing is entered or activated in read-only mode.",
+      "prompt": "Review this website button. Human Mode will not use it.",
+      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "review",
       "choices": [],
@@ -435,11 +435,11 @@
           "excerpt": "Send application"
         }
       ],
-      "consequence": "This control may cause the website to send application send application. Human Mode will not activate it in read-only mode.",
+      "consequence": "Using this website button may send application. Human Mode will not use it.",
       "risk": "high",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Send application. One clear step: Send application.",
+      "audio_text": "Send application. Review this website button. Human Mode will not use it.",
       "metadata": {
         "source_selector": "#sendApplication",
         "source_element_id": "sendApplication",
@@ -699,7 +699,7 @@
         ],
         "risk": "medium",
         "reversible": true,
-        "consequence": "Selecting a file may expose document contents to the website after the user confirms.",
+        "consequence": "If you choose this file on the website, the website may receive it. Human Mode will not read or upload it.",
         "consequence_fr": null,
         "data_disclosed": [
           "Eligibility document Required"
@@ -734,7 +734,7 @@
         ],
         "risk": "high",
         "reversible": true,
-        "consequence": "This is a sensitive field. Human Mode never reads or transmits its value.",
+        "consequence": "This is private information. Human Mode never reads or sends what you type.",
         "consequence_fr": null,
         "data_disclosed": [
           "Private account PIN"
@@ -770,7 +770,7 @@
         ],
         "risk": "medium",
         "reversible": true,
-        "consequence": "This choice may grant consent or change what information the website may use.",
+        "consequence": "This choice may allow the website to use or share information. Check the original page before choosing.",
         "consequence_fr": null,
         "data_disclosed": [
           "I consent to review of this application Required"
@@ -856,7 +856,7 @@
         ],
         "risk": "medium",
         "reversible": false,
-        "consequence": "This control may cause the website to save progress save progress. Human Mode will not activate it in read-only mode.",
+        "consequence": "Using this website button may save progress. Human Mode will not use it.",
         "consequence_fr": null,
         "data_disclosed": [],
         "ui_component": "review",
@@ -889,7 +889,7 @@
         ],
         "risk": "high",
         "reversible": false,
-        "consequence": "This control may cause the website to send application send application. Human Mode will not activate it in read-only mode.",
+        "consequence": "Using this website button may send application. Human Mode will not use it.",
         "consequence_fr": null,
         "data_disclosed": [],
         "ui_component": "review",
@@ -963,7 +963,7 @@
       "live.action.sendapplication"
     ],
     "compiler": "deterministic-live",
-    "generated_at": "2026-07-12T02:25:59.625218+00:00"
+    "generated_at": "2026-07-12T04:49:16.917520+00:00"
   },
   "verification": {
     "passed": true,
@@ -1012,8 +1012,8 @@
       }
     ],
     "warnings": [
-      "No website-authored human-mode.json manifest was declared; this graph is an inferred candidate.",
-      "Sensitive password controls were identified, but their values were never read or transmitted."
+      "This is a draft based on the page. Check every step against the original website.",
+      "The page has a password box. Human Mode found the box but never read or sent what was typed in it."
     ]
   },
   "privacy": {
@@ -1042,9 +1042,9 @@
     "source_links": 11
   },
   "warnings": [
-    "No website-authored human-mode.json manifest was declared; this graph is an inferred candidate.",
-    "Sensitive password controls were identified, but their values were never read or transmitted.",
-    "Read-only adapter: Human Mode did not click, fill, submit, purchase, message, or alter the source page."
+    "This is a draft based on the page. Check every step against the original website.",
+    "The page has a password box. Human Mode found the box but never read or sent what was typed in it.",
+    "Human Mode only made a view of this page. It did not click, type, submit, buy, send, or change the original page."
   ],
   "compiler": "deterministic-live"
 }

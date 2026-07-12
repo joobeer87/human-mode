@@ -24,8 +24,8 @@
       "acceptance": [
         "Load browser_extension/ as unpacked MV3 in a clean unrestricted Chromium profile.",
         "Open the synthetic /demo/live page and open the real side panel from the toolbar action.",
-        "Grant only the active origin after pressing Compile this page.",
-        "Capture and compile the page; seven semantic checks pass and every live step remains action_id=null.",
+        "Grant only the active origin after pressing Make my view.",
+        "Capture the page and make the view; seven page checks pass and every live step remains action_id=null.",
         "Intercept or log the request payload and prove all canary field values, hidden token, password, query, and fragment are absent.",
         "Use Show on original page and capture the real source highlight.",
         "Record Chromium version, extension ID, screenshots, console errors, and pass/fail in evidence/extension_e2e.json.",
@@ -52,6 +52,7 @@
         "scripts/live_adapter_smoke.py",
         "human_mode/live_models.py",
         "human_mode/live_adapter.py",
+        "human_mode/plain_language.py",
         "schemas/**",
         "evidence/samples/**",
         "codex/**"
@@ -267,6 +268,100 @@
         "git status --short --ignored"
       ],
       "rollback": "Remove the PowerShell entrypoints and publication validator, restore the prior handoff docs, and delete the local Git metadata if the bootstrap is abandoned."
+    },
+    {
+      "id": "HM-049",
+      "title": "Harden public language and candidate trust",
+      "priority": "P0",
+      "status": "completed",
+      "lane": "public-experience",
+      "parallelizable": false,
+      "dependencies": [],
+      "allowed_paths": [
+        "browser_extension/**",
+        "static/**",
+        "human_mode/live_adapter.py",
+        "human_mode/compiler.py",
+        "human_mode/plain_language.py",
+        "human_mode/receipts.py",
+        "human_mode/scenarios.py",
+        "human_mode/guard.py",
+        "tests/**",
+        "scripts/validate_ui.py",
+        "scripts/validate_extension.py",
+        "scripts/validate_handoff.py",
+        "scripts/e2e_smoke.py",
+        "scripts/live_adapter_smoke.py",
+        "scripts/generate_artifacts.py",
+        "evidence/samples/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Make every public adult-facing screen understandable without internal framework vocabulary while clearly distinguishing inferred live-page candidates from verified source-backed results.",
+      "acceptance": [
+        "Adult-facing controls, status text, instructions, and safety explanations use short common-language wording; internal compiler, runtime, semantic, fixture, disclosure, and authority terminology is absent or placed behind explicitly technical details.",
+        "PicturePath keeps a separate age-appropriate vocabulary and does not expose internal architecture labels to the child path.",
+        "An inferred live-page result is labeled as a draft to check against the original page and is never presented as semantics verified.",
+        "Repeated source label and accessible-name text cannot produce duplicated prompts or consequences.",
+        "The extension side panel has no horizontal overflow at supported narrow widths.",
+        "Regression tests enforce the public-language boundary, candidate trust label, generated-copy quality, and narrow side-panel layout."
+      ],
+      "tests": [
+        "python scripts/validate_ui.py",
+        "python scripts/validate_extension.py",
+        "pytest -q tests/test_live_adapter.py tests/test_core.py",
+        "python scripts/live_adapter_smoke.py",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Revert only HM-049 copy, trust-label, layout, test, generated-sample, and handoff-state changes; no schema or authority migration is required."
+    },
+    {
+      "id": "HM-050",
+      "title": "Make publication evidence reproducible and index-bound",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "publication-safety",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-049"
+      ],
+      "allowed_paths": [
+        ".codex/**",
+        ".gitignore",
+        "codex/**",
+        "docs/**",
+        "evidence/public_build_receipt.json",
+        "evidence/samples/**",
+        "human_mode/compiler.py",
+        "human_mode/live_adapter.py",
+        "human_mode/receipts.py",
+        "schemas/**",
+        "scripts/generate_artifacts.py",
+        "scripts/validate_artifacts.py",
+        "scripts/validate_handoff.py",
+        "scripts/validate_publication.py",
+        "scripts/validate.sh",
+        "static/manifests/**",
+        "tests/test_generated_artifacts.py",
+        "tests/test_publication.py"
+      ],
+      "goal": "Ensure publication checks examine the exact Git content being published, generated samples are byte-stable, and release evidence is tied to a validated source commit.",
+      "acceptance": [
+        "The publication validator reads every stage-0 Git index blob, fails closed on unmerged or unsupported entries, and never substitutes working-tree bytes for staged bytes.",
+        "Private control-plane paths, environment files, Windows paths, POSIX home paths, and UNC paths are rejected without printing sensitive matched content.",
+        "All indexed UTF-8 content is scanned regardless of filename suffix, including SVG and arbitrary text-like files.",
+        "Sample generation is byte-reproducible, supports a non-writing --check mode, and routine fast/full validation does not mutate tracked artifacts.",
+        "A version-2 public build receipt names the validated source commit and tree and verifies validator and evidence hashes through an explicit source-commit plus attestation-commit workflow.",
+        "Regression tests prove staged-byte scanning, private-path rejection, deterministic artifacts, receipt verification, and dirty-release failure behavior."
+      ],
+      "tests": [
+        "python -m pytest -q tests/test_publication.py tests/test_generated_artifacts.py",
+        "python scripts/generate_artifacts.py --check",
+        "python scripts/validate_publication.py",
+        ".\\.codex\\validate_fast.ps1",
+        "git diff --check"
+      ],
+      "rollback": "Revert HM-050 validator, generator, receipt, test, and validation-entrypoint changes together; restore the prior v1 receipt only as historical evidence, not as release-grade proof."
     }
   ]
 }

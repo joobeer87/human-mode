@@ -26,6 +26,62 @@ def validate_html(path: Path) -> None:
         raise AssertionError(f"duplicate ids in {path.name}: {duplicates}")
 
 
+def validate_public_language() -> None:
+    public_files = (
+        ROOT / "static" / "index.html",
+        ROOT / "static" / "app.js",
+        ROOT / "browser_extension" / "manifest.json",
+        ROOT / "browser_extension" / "sidepanel.html",
+        ROOT / "browser_extension" / "sidepanel.js",
+    )
+    forbidden = (
+        "MEAT MODE",
+        "MEAT runtime",
+        "Interaction lens",
+        "Action map",
+        "Semantics verified",
+        "semantic checks",
+        "source-linked",
+        "Verified local demo",
+        "task meaning is locked",
+        "meaning checks",
+        "Supported decision-making",
+        "Action and disclosure receipt",
+        "Copy JSON",
+        "Integrity SHA-256",
+        "ActionGraph",
+        "provenance",
+        "deterministic code",
+        "fixture mode",
+        "transaction authority",
+        "checkout authority",
+        "supervised-session",
+        "Sponsored placement",
+        "Generated human-mode.json",
+        "The web, compiled for you",
+    )
+    findings: list[str] = []
+    for path in public_files:
+        content = path.read_text(encoding="utf-8").casefold()
+        for phrase in forbidden:
+            if phrase.casefold() in content:
+                findings.append(f"{path.relative_to(ROOT)}: {phrase}")
+    if findings:
+        raise AssertionError(f"public copy contains internal language: {findings}")
+
+    required_copy = {
+        ROOT / "static" / "index.html": ("Checked against the demo task", "How would you like to use this page?"),
+        ROOT / "static" / "app.js": ("Built-in wording", "Websites see hard parts, not diagnoses."),
+        ROOT / "browser_extension" / "sidepanel.html": ("Make my view", "Draft — check page"),
+        ROOT / "browser_extension" / "sidepanel.js": ("Nothing you typed was read", "No website buttons used"),
+    }
+    for path, phrases in required_copy.items():
+        content = path.read_text(encoding="utf-8")
+        missing = [phrase for phrase in phrases if phrase not in content]
+        if missing:
+            raise AssertionError(f"missing plain-language copy in {path.relative_to(ROOT)}: {missing}")
+
+
 def main() -> None:
     for name in ("index.html", "transit.html", "toy.html"):
         validate_html(ROOT / "static" / name)
@@ -42,6 +98,7 @@ def main() -> None:
         raise AssertionError(f"missing UI contract ids: {missing}")
     if 'class="sidebar"' in index:
         raise AssertionError("v0.3 must not regress to a permanent admin sidebar")
+    validate_public_language()
 
     css = (ROOT / "static" / "styles.css").read_text(encoding="utf-8")
     if css.count("{") != css.count("}"):
@@ -69,7 +126,7 @@ def main() -> None:
             if not (ROOT / "static" / asset).exists():
                 raise AssertionError(f"missing static asset referenced by {html_name}: {asset}")
 
-    print("PASS: UI structure, cinematic contracts, reduced-motion safeguards, unique IDs, and static assets")
+    print("PASS: UI structure, plain public language, motion safeguards, unique IDs, and static assets")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
-  "receipt_id": "hmr-e530f5523c7d6ad2",
-  "created_at": "2026-07-12T02:25:59.635393+00:00",
+  "receipt_id": "hmr-bb9b6ef145a1dffe",
+  "created_at": "2026-07-12T04:49:16.917520+00:00",
   "scenario_id": "toy",
   "mode": "picturepath",
   "action_id": "action.send_parent_request",
@@ -17,6 +17,6 @@
   "source_node_ids": [
     "action.send_parent_request"
   ],
-  "statement": "One supervised product request was sent to Dad. No purchase occurred.",
-  "integrity_sha256": "e530f5523c7d6ad249920ea6bb472102972e1ddefdc1287d698cbbdbec84a280"
+  "statement": "One toy request was sent to Dad. Nothing was bought.",
+  "integrity_sha256": "bb9b6ef145a1dffe6995e6b4885b032a59a773db2183ec6b5df3aeebd76b8010"
 }

@@ -10,36 +10,36 @@
   <main class="panel-shell">
     <header class="masthead">
       <div class="wordmark" aria-label="Human Mode"><span class="mark">H</span><span>Human Mode</span></div>
-      <div class="runtime-state"><span class="pulse" aria-hidden="true"></span> Read-only live adapter</div>
+      <div class="runtime-state"><span class="pulse" aria-hidden="true"></span> View only</div>
     </header>
 
     <section class="intro">
-      <p class="kicker">MEAT runtime · Meaning, Evidence, Actions, Trust</p>
-      <h1>Rebuild the path.<br><em>Keep the task.</em></h1>
-      <p class="intro-copy">Compile this page into a verified way through it. No field values, clicks, fills, or submissions.</p>
+      <p class="kicker">A clearer view of this page</p>
+      <h1>Make this page<br><em>easier to follow.</em></h1>
+      <p class="intro-copy">Human Mode reads page labels only when you ask. It never reads what you typed or uses website buttons.</p>
     </section>
 
-    <section class="control-dock" aria-label="Compilation controls">
+    <section class="control-dock" aria-label="Page view settings">
       <label class="goal-field" for="goalInput">
         <span>Your goal <small>Optional</small></span>
         <input id="goalInput" autocomplete="off" placeholder="Example: apply for a reduced-fee pass">
       </label>
       <fieldset class="mode-field">
-        <legend>Render for</legend>
+        <legend>Choose a view</legend>
         <div class="mode-switch" role="radiogroup" aria-label="Human Mode">
           <label><input type="radio" name="mode" value="clearstep" checked><span>ClearStep</span></label>
           <label><input type="radio" name="mode" value="focus"><span>Focus</span></label>
           <label><input type="radio" name="mode" value="trust"><span>Trust</span></label>
         </div>
       </fieldset>
-      <button class="compile-button" id="compileButton" type="button"><span>Compile this page</span><span aria-hidden="true">→</span></button>
+      <button class="compile-button" id="compileButton" type="button"><span>Make my view</span><span aria-hidden="true">→</span></button>
       <p class="status" id="statusText" role="status">Waiting for you. Nothing has been read yet.</p>
     </section>
 
-    <section class="privacy-ledger" aria-label="Capture boundary">
-      <div><strong>Page structure</strong><span>Read on request</span></div>
-      <div><strong>Field values</strong><span>Never inspected</span></div>
-      <div><strong>Website actions</strong><span>Always blocked</span></div>
+    <section class="privacy-ledger" aria-label="What Human Mode can read or do">
+      <div><strong>Page labels</strong><span>Read when you ask</span></div>
+      <div><strong>What you typed</strong><span>Not read</span></div>
+      <div><strong>Website buttons</strong><span>Not used</span></div>
     </section>
 
     <section class="empty-stage" id="emptyStage">
@@ -47,46 +47,46 @@
         <span class="source-block">Website</span><i></i><span class="compiler-block">HM</span><i></i><span class="human-block">For you</span>
       </div>
       <h2>One task. A different way through it.</h2>
-      <p>Human Mode maps required information, choices, disclosures, and consequential actions before rendering a new interface.</p>
+      <p>Human Mode finds the information, choices, and important warnings on the page, then shows them in a clearer order.</p>
     </section>
 
     <section class="result-panel" id="resultPanel" hidden>
       <div class="result-head">
-        <p class="source-line"><span id="sourceHost">Source website</span><span class="verified-pill" id="verifiedPill">Verified</span></p>
-        <h2 id="resultGoal">Compiled goal</h2>
-        <p id="resultSummary">0 source-linked steps</p>
+        <p class="source-line"><span id="sourceHost">Original website</span><span class="verified-pill" id="verifiedPill">Draft — check page</span></p>
+        <h2 id="resultGoal">Your goal</h2>
+        <p id="resultSummary">0 steps from this page</p>
       </div>
 
-      <ol class="compiler-rail" aria-label="Compilation stages">
-        <li class="done"><b>1</b><span>Map</span><small>controls</small></li>
-        <li class="done"><b>2</b><span>Link</span><small>evidence</small></li>
-        <li class="done"><b>3</b><span>Lock</span><small>authority</small></li>
-        <li class="done"><b>4</b><span>Render</span><small>for you</small></li>
+      <ol class="compiler-rail" aria-label="How Human Mode made this view">
+        <li class="done"><b>1</b><span>Find</span><small>the task</small></li>
+        <li class="done"><b>2</b><span>Match</span><small>the page</small></li>
+        <li class="done"><b>3</b><span>Check</span><small>safety</small></li>
+        <li class="done"><b>4</b><span>Show</span><small>your view</small></li>
       </ol>
 
       <div class="proof-strip" id="proofStrip">
-        <span>0/0 semantic checks</span><span>No field values</span><span>No actions</span>
+        <span>0/0 page checks</span><span>Nothing you typed</span><span>No buttons used</span>
       </div>
 
       <div class="step-list" id="stepList" aria-live="polite"></div>
 
       <details class="warnings" id="warningBox">
-        <summary>Inference and safety notes</summary>
+        <summary>What to check</summary>
         <ul id="warningList"></ul>
       </details>
     </section>
 
     <details class="settings">
-      <summary>Local runtime settings</summary>
-      <label for="backendInput">Compiler URL</label>
+      <summary>Technical settings</summary>
+      <label for="backendInput">Human Mode service address</label>
       <input id="backendInput" value="http://127.0.0.1:8000">
       <button id="saveBackendButton" type="button">Save local URL</button>
-      <p>Only the Human Mode service receives the redacted page snapshot. No website receives your Interaction Passport.</p>
+      <p>For local testing only. The website never receives your Human Mode preferences.</p>
     </details>
 
     <footer>
       <span>Human Mode v0.4</span>
-      <span>The web, compiled for you.</span>
+      <span>A clearer way through the web.</span>
     </footer>
   </main>
   <script src="sidepanel.js"></script>

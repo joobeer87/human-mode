@@ -10,23 +10,23 @@ def evaluate_action(request: GuardRequest) -> GuardResponse:
     graph = get_graph(request.scenario_id)
     node = next((item for item in graph.nodes if item.id == request.action_id), None)
     if node is None:
-        return GuardResponse(allowed=False, action_id=request.action_id, risk=RiskLevel.BLOCKED, reasons=["Action is not declared by the website task model."], required_confirmations=[])
+        return GuardResponse(allowed=False, action_id=request.action_id, risk=RiskLevel.BLOCKED, reasons=["Human Mode cannot use this website button."], required_confirmations=[])
     if request.action_id == "action.purchase_item":
-        return GuardResponse(allowed=False, action_id=request.action_id, risk=RiskLevel.BLOCKED, reasons=["PicturePath never grants checkout or payment authority to the child session."], required_confirmations=["Parent must leave PicturePath and use a separate authenticated checkout flow."])
+        return GuardResponse(allowed=False, action_id=request.action_id, risk=RiskLevel.BLOCKED, reasons=["This child view cannot buy or pay for anything."], required_confirmations=["A parent must check out separately."])
     reasons: list[str] = []
     if not request.review_complete:
-        reasons.append("Complete the transaction review.")
+        reasons.append("Review the information before continuing.")
     if not request.user_acknowledged:
-        reasons.append("Acknowledge the consequence before continuing.")
+        reasons.append("Confirm that you understand what will happen.")
     if request.action_id == "action.submit_application" and request.mode == Mode.PICTUREPATH:
-        reasons.append("Public-service submission is not available in PicturePath.")
-    return GuardResponse(allowed=not reasons, action_id=request.action_id, risk=node.risk, reasons=["All deterministic confirmation gates passed."] if not reasons else reasons, required_confirmations=["review_complete", "user_acknowledged"])
+        reasons.append("This child view cannot send this application.")
+    return GuardResponse(allowed=not reasons, action_id=request.action_id, risk=node.risk, reasons=["The checks are complete."] if not reasons else reasons, required_confirmations=["review_complete", "user_acknowledged"])
 
 
 def create_scoped_share(request: SupportShareRequest) -> SupportShareResponse:
     if not request.consent_confirmed:
-        return SupportShareResponse(accepted=False, reasons=["The user must confirm consent for this exact share."])
+        return SupportShareResponse(accepted=False, reasons=["Check the box to share this one question."])
     valid_ids = {node.id for node in get_graph(request.scenario_id).nodes}
     if request.node_ids[0] not in valid_ids:
-        return SupportShareResponse(accepted=False, reasons=[f"Unknown ActionGraph node: {request.node_ids[0]}"])
-    return SupportShareResponse(accepted=True, share_id=f"share-{uuid4().hex[:12]}", visible_scope=request.node_ids, expires_in_minutes=30, reasons=["Only the selected question or field is visible to the supporter."])
+        return SupportShareResponse(accepted=False, reasons=["That question could not be found."])
+    return SupportShareResponse(accepted=True, share_id=f"share-{uuid4().hex[:12]}", visible_scope=request.node_ids, expires_in_minutes=30, reasons=["Only this question or field is shared."])

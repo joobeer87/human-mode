@@ -15,6 +15,7 @@ from human_mode.models import Mode
 
 FIXTURE = Path(__file__).parent / "fixtures" / "live_page_snapshot.json"
 client = TestClient(app)
+DRAFT_WARNING = "This is a draft based on the page. Check every step against the original website."
 
 
 def sample() -> dict:
@@ -32,6 +33,29 @@ def test_live_page_compiles_read_only_and_source_linked() -> None:
     assert all(step.metadata["source_selector"] == step.source_refs[0].locator for step in result.steps)
     assert result.extraction.consequential_actions_detected == 2
     assert result.privacy.values_transmitted is False
+    assert DRAFT_WARNING in result.warnings
+
+
+def test_live_copy_removes_duplicate_labels_and_status_words() -> None:
+    result = compile_live_page(
+        LiveCompileRequest(page=LivePageSnapshot.model_validate(sample()), mode=Mode.CLEARSTEP)
+    )
+    by_selector = {step.metadata["source_selector"]: step for step in result.steps}
+    assert by_selector["#legalName"].title == "Legal name"
+    assert by_selector["#phone"].title == "Telephone number"
+    save_consequence = by_selector["#saveProgress"].consequence
+    assert save_consequence is not None
+    assert save_consequence.casefold().count("save progress") == 1
+
+
+def test_manifest_declaration_does_not_upgrade_candidate_trust() -> None:
+    data = sample()
+    data["manifest_url"] = "https://services.example.test/.well-known/human-mode.json"
+    result = compile_live_page(
+        LiveCompileRequest(page=LivePageSnapshot.model_validate(data), mode=Mode.TRUST)
+    )
+    assert DRAFT_WARNING in result.warnings
+    assert any("has not checked it yet" in warning for warning in result.warnings)
 
 
 def test_user_goal_overrides_page_heading_without_changing_source_graph() -> None:

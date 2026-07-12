@@ -5,7 +5,7 @@
   "tasks": [
     {
       "id": "supervised_toy_request",
-      "goal": "Let a pre-reader choose a toy and ask a parent",
+      "goal": "Let a child choose a toy and ask a parent",
       "required_fields": [
         "category",
         "selected_product"
@@ -20,8 +20,8 @@
       "estimated_steps": 5,
       "help_contact": "/family-support",
       "field_explanations": {
-        "sponsored": "The seller paid for this placement.",
-        "request": "Sends a request to the parent; it does not buy the item."
+        "sponsored": "The seller paid to show this result.",
+        "request": "Sends one choice to the parent. It does not buy the item."
       }
     }
   ],
