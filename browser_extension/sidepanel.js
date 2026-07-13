@@ -19,7 +19,26 @@
   };
   const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
   const itemCount = (count, other = false) => `${count} ${other ? "other " : ""}page ${count === 1 ? "item" : "items"}`;
-  const TESTED_PUBLIC_PAGES = new Set(["https://www.bankofcanada.ca/rates/exchange/currency-converter/"]);
+  const TESTED_PUBLIC_PAGE = Object.freeze({
+    url: "https://www.bankofcanada.ca/rates/exchange/currency-converter/",
+    testedOn: "2026-07-13",
+    testedOnDisplay: "July 13, 2026",
+    checkedAt: Date.parse("2026-07-13T07:05:12Z"),
+    expiresAt: Date.parse("2026-07-27T07:05:12Z"),
+    controlCount: 6,
+    scopeCounts: Object.freeze({
+      regions_checked: 1,
+      main_areas_seen: 1,
+      region_candidates_considered: 1,
+      controls_checked: 6,
+      controls_left_out: 4,
+    }),
+    stepTitlesByMode: Object.freeze({
+      clearstep: Object.freeze(["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]),
+      focus: Object.freeze(["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]),
+      trust: Object.freeze(["Review: Switch currencies", "Review: Convert", "Amount", "From", "To", "Select date range"]),
+    }),
+  });
   const SYNTHETIC_DEMO_HOSTS = new Set(["localhost", "127.0.0.1", "northstar.test", "services.example.test", "demo.local"]);
   const normalizedPageUrl = (url) => {
     try {
@@ -66,25 +85,43 @@
       && scope.controls_checked <= 40;
   };
 
-  const trustLabelFor = (sourceUrl, scope, capturedPageUrl = null) => {
+  const matchesTestedPageFingerprint = (result, scope, nowMs = Date.now()) => {
+    const expectedTitles = TESTED_PUBLIC_PAGE.stepTitlesByMode[result?.mode];
+    const currentTime = Number(nowMs);
+    if (!Number.isFinite(currentTime)
+      || currentTime < TESTED_PUBLIC_PAGE.checkedAt
+      || currentTime >= TESTED_PUBLIC_PAGE.expiresAt) return false;
+    if (!expectedTitles
+      || result?.read_only !== true
+      || result?.verification?.passed !== true
+      || scope?.controls_checked !== TESTED_PUBLIC_PAGE.controlCount
+      || Object.entries(TESTED_PUBLIC_PAGE.scopeCounts).some(([key, value]) => scope?.[key] !== value)
+      || !Array.isArray(result?.steps)
+      || result.steps.length !== TESTED_PUBLIC_PAGE.controlCount) return false;
+    return result.steps.every((step, index) => step?.title === expectedTitles[index]);
+  };
+
+  const trustLabelFor = (sourceUrl, scope, capturedPageUrl = null, result = null, nowMs = Date.now()) => {
     if (!isCountOnlyScope(scope)) return "Sample view — draft to check";
     try {
       const parsed = new URL(sourceUrl);
-      if (SYNTHETIC_DEMO_HOSTS.has(parsed.hostname)) return "Synthetic example — draft to check";
+      if (SYNTHETIC_DEMO_HOSTS.has(parsed.hostname)) return "Made-up example — draft to check";
       const normalizedSource = normalizedPageUrl(sourceUrl);
       const normalizedCapture = normalizedPageUrl(capturedPageUrl);
-      if (normalizedSource === normalizedCapture && TESTED_PUBLIC_PAGES.has(normalizedCapture)) {
-        return "Tested public page — draft to check";
+      if (normalizedSource === normalizedCapture
+        && normalizedCapture === TESTED_PUBLIC_PAGE.url
+        && matchesTestedPageFingerprint(result, scope, nowMs)) {
+        return `Tested on ${TESTED_PUBLIC_PAGE.testedOnDisplay} — draft to check`;
       }
     } catch { /* Keep the untested label. */ }
     return "Untested page — draft to check";
   };
 
-  const trustNoteFor = (sourceUrl, scope, capturedPageUrl = null) => {
-    const label = trustLabelFor(sourceUrl, scope, capturedPageUrl);
-    if (label.startsWith("Tested public page")) return "Tested by Human Mode. Not approved by this website.";
+  const trustNoteFor = (sourceUrl, scope, capturedPageUrl = null, result = null, nowMs = Date.now()) => {
+    const label = trustLabelFor(sourceUrl, scope, capturedPageUrl, result, nowMs);
+    if (label.startsWith("Tested on")) return `Human Mode tested this exact page on ${TESTED_PUBLIC_PAGE.testedOnDisplay}. Not approved by this website.`;
     if (label.startsWith("Untested page")) return "Not tested by Human Mode. Check this draft against the website.";
-    return "Synthetic example. It is not a public website test.";
+    return "Made-up example. It is not a public website test.";
   };
 
   const clearResult = async () => {
@@ -137,6 +174,13 @@
           mode: result?.mode,
           stepCount: renderedStepCount,
           renderCount: Number.isInteger(previousCount) ? previousCount + 1 : 1,
+          trustLabel: elements.verified?.textContent?.trim() || "",
+          trustNote: elements.trustNote?.textContent?.trim() || "",
+          regionsChecked: state.scope?.regions_checked,
+          mainAreasSeen: state.scope?.main_areas_seen,
+          regionCandidatesConsidered: state.scope?.region_candidates_considered,
+          controlsChecked: state.scope?.controls_checked,
+          controlsLeftOut: state.scope?.controls_left_out,
         },
       });
     } catch { /* A test receipt must never block a usable result. */ }
@@ -179,7 +223,7 @@
     });
   };
 
-  const renderResult = (result, scope = null, capturedPageUrl = null) => {
+  const renderResult = (result, scope = null, capturedPageUrl = null, nowMs = Date.now()) => {
     state.result = result;
     state.scope = scope;
     elements.empty.hidden = true;
@@ -187,7 +231,7 @@
     text(elements.sourceHost, hostFrom(capturedPageUrl || result.source_url));
     text(elements.resultGoal, result.goal);
     text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
-    text(elements.trustNote, trustNoteFor(result.source_url, scope, capturedPageUrl));
+    text(elements.trustNote, trustNoteFor(result.source_url, scope, capturedPageUrl, result, nowMs));
     if (isCountOnlyScope(scope)) {
       text(elements.scopeSummary, `One part of this page was checked · ${itemCount(scope.controls_checked)} ${scope.controls_checked === 1 ? "was" : "were"} included · ${itemCount(scope.controls_left_out, true)} ${scope.controls_left_out === 1 ? "was" : "were"} left out`);
     } else {
@@ -195,7 +239,7 @@
     }
     const passed = result.verification.checks.filter((check) => check.passed).length;
     const total = result.verification.checks.length;
-    text(elements.verified, result.verification.passed ? trustLabelFor(result.source_url, scope, capturedPageUrl) : "Check needed");
+    text(elements.verified, result.verification.passed ? trustLabelFor(result.source_url, scope, capturedPageUrl, result, nowMs) : "Check needed");
     elements.verified.classList.toggle("failed", !result.verification.passed);
     elements.proof.replaceChildren(
       make("span", "", `${passed}/${total} page checks passed`),
@@ -262,7 +306,7 @@
   const compile = async () => {
     elements.compile.disabled = true;
     await clearResult();
-    setStatus("Reading page labels and layout…");
+    setStatus("Reading visible text and labels in one part of the page…");
     try {
       const { snapshot, scope } = await captureCurrentPage();
       setStatus("Checking each item against the page…");
@@ -321,6 +365,6 @@
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
-  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope, trustLabelFor, trustNoteFor });
+  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope, trustLabelFor, trustNoteFor, matchesTestedPageFingerprint });
   loadBackend().then(preview);
 })();

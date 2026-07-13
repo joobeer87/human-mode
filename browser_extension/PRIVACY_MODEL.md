@@ -45,4 +45,4 @@ HM-046's separate installed public-page journey retains count-and-status evidenc
 
 Human Mode is user-owned. A website may publish a manifest, but cannot access a user's Interaction Passport. Aggregate website improvement is a future consented pathway, not active telemetry in this MVP.
 
-A tested-page label means only that Human Mode's own dated preflight passed. It does not mean the website reviewed, approved, partnered with, or endorsed Human Mode.
+A tested-page label means only that Human Mode's own dated checks passed and the current result still matches the recorded exact step titles and control count. The 2026-07-13 Bank of Canada label expires after 14 days and falls back to **Untested** sooner if that narrow fingerprint changes. It does not mean the website reviewed, approved, partnered with, or endorsed Human Mode.

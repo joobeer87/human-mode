@@ -89,7 +89,7 @@
       "distribution": "Playwright Chromium",
       "version": "148.0.7778.96"
     },
-    "checked_at": "2026-07-13T07:05:12Z",
+    "checked_at": "2026-07-13T08:53:30Z",
     "final_page_matches": true,
     "robots_allows_page": true,
     "status": "pass"
@@ -102,10 +102,24 @@
     "safe_source_viewport_before_operator_prompts": true,
     "values_transmitted": false
   },
-  "recorded_at": "2026-07-13T07:05:07Z",
+  "recorded_at": "2026-07-13T08:53:24Z",
   "retained_evidence": "public_provenance_counts_and_status_only",
   "runtime": "true unpacked MV3 in a fresh Playwright Chromium profile",
-  "schema_version": "human-mode-approved-live-extension-e2e/1.0",
+  "schema_version": "human-mode-approved-live-extension-e2e/1.1",
   "status": "pass",
-  "task": "HM-046"
+  "task": "HM-046",
+  "tested_page_badge": {
+    "expires_at": "2026-07-27T07:05:12Z",
+    "label": "Tested on July 13, 2026 \u2014 draft to check",
+    "note": "Human Mode tested this exact page on July 13, 2026. Not approved by this website.",
+    "observed_on_both_renders": true,
+    "scope_counts": {
+      "controls_checked": 6,
+      "controls_left_out": 4,
+      "main_areas_seen": 1,
+      "region_candidates_considered": 1,
+      "regions_checked": 1
+    },
+    "tested_on": "2026-07-13"
+  }
 }

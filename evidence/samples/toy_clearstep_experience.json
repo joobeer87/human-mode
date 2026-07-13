@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-dd501658ed6a5561",
+  "experience_id": "hmx-53c3d22f8247a826",
   "scenario_id": "toy",
   "scenario_label": "Toy request",
   "mode": "clearstep",
@@ -9,7 +9,7 @@
       "id": "toy.category",
       "step_number": 1,
       "title": "What kind of toy?",
-      "prompt": "Choose space or science. Both choices follow Dad's rules.",
+      "prompt": "Choose space or science. Both choices follow your grown-up's rules.",
       "help_text": null,
       "icon": "🚀",
       "input_type": "choice",
@@ -48,7 +48,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Choose space or science. Both choices follow Dad's rules.",
+      "audio_text": "Choose space or science. Both choices follow your grown-up's rules.",
       "metadata": {
         "field": "category",
         "visual": false
@@ -58,7 +58,7 @@
       "id": "toy.product",
       "step_number": 2,
       "title": "Choose your favourite",
-      "prompt": "These choices follow Dad's rules. The telescope is hidden because it costs too much.",
+      "prompt": "These choices follow your grown-up's rules. The telescope is hidden because it costs too much.",
       "help_text": null,
       "icon": "⭐",
       "input_type": "product_grid",
@@ -146,7 +146,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "These choices follow Dad's rules. The telescope is hidden because it costs too much.",
+      "audio_text": "These choices follow your grown-up's rules. The telescope is hidden because it costs too much.",
       "metadata": {
         "field": "selected_product",
         "max_price": 35,
@@ -194,8 +194,8 @@
     {
       "id": "toy.safety",
       "step_number": 4,
-      "title": "Check Dad's rules",
-      "prompt": "The price follows the limit. Ads are marked. This child view cannot buy the toy.",
+      "title": "Check your grown-up's rules",
+      "prompt": "The price follows the limit. Ads are marked. This view cannot buy the toy.",
       "help_text": null,
       "icon": "🛡️",
       "input_type": "trust_review",
@@ -235,7 +235,7 @@
         "payment information",
         "shipping address"
       ],
-      "audio_text": "The price follows the limit. Ads are marked. This child view cannot buy the toy.",
+      "audio_text": "The price follows the limit. Ads are marked. This view cannot buy the toy.",
       "metadata": {
         "max_price": 35,
         "blocked_action": "action.purchase_item"
@@ -244,10 +244,10 @@
     {
       "id": "toy.request",
       "step_number": 5,
-      "title": "Ask Dad",
-      "prompt": "Send one request for Dad to review. This does not buy the toy.",
+      "title": "Ask your grown-up",
+      "prompt": "Show the choice to your grown-up on this device. Nothing is sent or bought.",
       "help_text": null,
-      "icon": "👨‍👧",
+      "icon": "👋",
       "input_type": "review",
       "choices": [],
       "required": true,
@@ -267,7 +267,7 @@
       "risk": "medium",
       "action_id": "action.send_parent_request",
       "data_disclosed": [],
-      "audio_text": "Send one request for Dad to review. This does not buy the toy.",
+      "audio_text": "Show the choice to your grown-up on this device. Nothing is sent or bought.",
       "metadata": {
         "parent_review": true
       }
@@ -619,7 +619,7 @@
       "allow_single_field_share": true,
       "allow_document_excerpt_share": false,
       "allowed_contacts": [
-        "Dad",
+        "Trusted person",
         "Trusted supporter"
       ]
     }
@@ -627,7 +627,7 @@
   "guardrails": [
     {
       "action_id": "action.submit_application",
-      "label": "Check before sending the transit form",
+      "label": "Review what the real transit task would send. This demo sends nothing.",
       "risk": "high",
       "required_confirmations": [
         "review_complete",
@@ -638,7 +638,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child can prepare one same-device request for a trusted grown-up",
+      "label": "Show one choice to a trusted grown-up on the same device.",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",
@@ -652,7 +652,7 @@
       "label": "This child view cannot buy a toy",
       "risk": "blocked",
       "required_confirmations": [
-        "parent-only checkout outside PicturePath"
+        "A grown-up must use the real shop separately."
       ],
       "blocked_for_modes": [
         "clearstep",
@@ -660,7 +660,7 @@
         "focus",
         "trust"
       ],
-      "reason": "The child can ask for a toy but cannot buy it."
+      "reason": "The child can show a choice to a grown-up but cannot buy it."
     }
   ],
   "verification": {

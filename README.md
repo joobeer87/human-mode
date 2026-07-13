@@ -38,24 +38,24 @@ The extension can highlight source evidence only after the user selects **Show o
 
 ### ClearStep
 
-A synthetic public-service task for adults who benefit from one clear, safe decision at a time:
+A made-up public-service task for adults who benefit from one clear, safe decision at a time:
 
 - age-appropriate plain language and optional speech;
 - one meaningful step at a time;
 - source-linked PDF evidence;
-- one-question supporter sharing with explicit consent;
+- a local one-question help preview that does not contact anyone;
 - optional information staying optional;
-- deterministic review before simulated submission;
-- integrity receipt.
+- a final review that sends nothing;
+- a local demo record.
 
 ### PicturePath
 
-A parent-supervised, pre-reader toy-selection flow:
+A supervised toy-choice concept that still needs testing with children:
 
 - visual and spoken choices;
 - parent-defined category and price policy;
 - seller, sponsorship, delivery, and recurring-charge disclosure;
-- child authority limited to a request;
+- one child choice shown to a grown-up on the same device;
 - no checkout, payment, account, or address capability.
 
 ### Platform modes
@@ -155,11 +155,11 @@ The default suite checks:
 3. Manifest V3 assets and least-privilege permissions.
 4. Seven JSON Schemas and generated examples.
 5. Eight fixture scenario/mode routes plus one live route.
-6. Ninety-six unit, API, public-language, generated-artifact, and publication tests.
+6. One hundred fourteen unit, API, public-language, generated-artifact, and publication tests.
 7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
 8. The full inherited browser journey when the environment permits localhost navigation.
 
-The focused browser harness executes the production extension scripts without installing the extension. A real toolbar-to-side-panel unpacked-extension smoke remains required before production or challenge submission; if a browser policy blocks it, record the exact current policy instead of relying on older evidence.
+The focused browser harness executes the production extension scripts without installing the extension. Separate installed-extension evidence covers the toolbar, exact-site permission, side panel, source highlight, and Trust view on one dated exact public page. This is not proof that arbitrary websites work.
 
 Public releases also use an index-bound scan, a non-writing generated-artifact check, and a two-commit source/attestation workflow. See [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
 
@@ -216,9 +216,9 @@ app_io_manifest.json       application handoff surface
 - Live capture never includes field values, credentials, files, cookies, or storage.
 - Live compilation never creates executable action authority.
 - Consequential actions in fixture demos remain deterministic and explicitly confirmed.
-- PicturePath can request but cannot purchase.
-- Supporter sharing exposes exactly one approved ActionGraph node.
-- Synthetic evidence is labeled synthetic.
+- PicturePath shows one choice to a grown-up on the same device and cannot purchase.
+- The help preview contains one approved task item and does not contact anyone.
+- Public made-up evidence is clearly labelled as made up.
 
 ## License
 

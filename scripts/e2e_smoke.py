@@ -98,6 +98,10 @@ def assert_public_text_sizes(page: Page) -> dict[str, float]:
         ".nav-button",
         ".mode-button small",
         ".step-heading p",
+        ".evidence-copy strong",
+        ".validation-strip button",
+        ".source-button",
+        ".toast",
         ".graph-node strong",
         ".graph-node small",
         ".inspector-section p",
@@ -110,6 +114,13 @@ def assert_public_text_sizes(page: Page) -> dict[str, float]:
         size = float(page.locator(selector).first.evaluate("node => parseFloat(getComputedStyle(node).fontSize)"))
         assert size >= 12, f"public text is too small: {selector} = {size}px"
         sizes[selector] = size
+    frame = page.frame_locator("#siteFrame")
+    for selector in (".hm-demo-banner", ".field-hint", "#submit-section>label", ".fine-print", ".side-link"):
+        if frame.locator(selector).count() == 0:
+            continue
+        size = float(frame.locator(selector).first.evaluate("node => parseFloat(getComputedStyle(node).fontSize)"))
+        assert size >= 12, f"sample website text is too small: {selector} = {size}px"
+        sizes[f"sample:{selector}"] = size
     return sizes
 
 
@@ -171,9 +182,15 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     expect(page.frame_locator("#siteFrame").locator("#category")).to_have_value("Approved functional eligibility assessment")
     page.locator("#nextStepButton").click()
     page.locator("#askSupportButton").click()
+    assert page.locator("#supportContact").input_value() == "Trusted person"
+    assert "does not contact anyone" in page.locator("#supportDialog").inner_text()
+    page.locator("#sendSupportButton").click()
+    expect(page.locator(".toast").last).to_contain_text("Check the box to create this local preview")
+    assert page.locator("#supportDialog").is_visible()
     page.locator("#supportConsent").check()
     page.locator("#sendSupportButton").click()
     page.locator("#supportDialog").wait_for(state="hidden")
+    expect(page.locator(".toast").last).to_contain_text("No message was delivered")
     page.locator("#nextStepButton").click()
     page.locator("#nextStepButton").click()  # phone is intentionally omitted
     assert page.locator(".progress-label").inner_text() == "Step 5 of 5"
@@ -186,7 +203,13 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator("#receiptDialog").wait_for()
     receipt_text = page.locator("#receiptContent").inner_text()
     assert "No real information was sent" in receipt_text
-    assert "Technical record check" in receipt_text
+    assert "Demo record code" in receipt_text
+    assert "information the real task would send" in receipt_text.casefold()
+    copied_record = page.evaluate("window.HumanModeDemo.recordText()")
+    assert "This demo did not contact anyone" in copied_record
+    assert "Information the real task would send" in copied_record
+    for internal_name in ("request_sent", "simulated_submitted", "share_id", "supporter_shares", "action.submit_application"):
+        assert internal_name not in copied_record
     close_receipt(page)
     mark("ClearStep journey complete")
 
@@ -195,6 +218,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator(".graph-lanes").wait_for()
     assert page.locator("#controlBar").is_hidden()
     assert "Renew a reduced-fare transit card" in page.locator("#graphInspector").inner_text()
+    assert "information the real task would send" in page.locator("#graphInspector").inner_text().casefold()
 
     # PicturePath: adult setup, a separate child preview, and same-device grown-up review.
     mark("compile PicturePath")
@@ -206,7 +230,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     setup_text = page.locator("#picturePathSetupDialog").inner_text()
     assert "still needs testing with children" in setup_text
     assert "same-device" in setup_text.lower()
-    assert "cannot send a request or buy anything" in setup_text
+    assert "cannot contact anyone or buy anything" in setup_text
     page.locator("#startPicturePathButton").click()
     page.locator('[data-testid="experience-shell"]').wait_for()
     expect(page.locator("body")).to_have_class(re.compile(r"is-child-session"))
@@ -266,10 +290,20 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator('[data-view="studio"]').click()
     page.locator(".kpi-grid").wait_for()
     assert page.locator("#controlBar").is_hidden()
-    assert "Synthetic example" in page.locator("#studioContent").inner_text()
-    assert "This demo sends nothing" in page.locator("#studioContent").inner_text()
-    assert "Collection and sharing are not implemented" in page.locator("#studioContent").inner_text()
-    assert "Website task guide" in page.locator("#studioView").inner_text()
+    assert "Made-up example" in page.locator("#studioContent").inner_text()
+    studio_text = page.locator("#studioContent").inner_text()
+    assert "No activity was used to make these totals" in studio_text
+    assert "not delivered to a real website or outside service" in studio_text
+    assert "Task guide for Human Mode" in page.locator("#studioView").inner_text()
+    page.locator("#studioView details summary").click()
+    guide_text = page.locator(".task-guide").inner_text()
+    assert "You must provide" in guide_text
+    assert "Toy kind" in guide_text
+    assert "Chosen toy" in guide_text
+    assert "You can skip" in guide_text
+    assert "A grown-up reviews the choice on this device" in guide_text
+    for raw_name in ("$schema", "required_fields", "consequential_actions"):
+        assert raw_name not in guide_text
     shot(page, "05_website_studio.png")
     mark("Studio validated")
 

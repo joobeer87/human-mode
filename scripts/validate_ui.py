@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 
 
 class IdCollector(HTMLParser):
@@ -26,10 +27,35 @@ def validate_html(path: Path) -> None:
         raise AssertionError(f"duplicate ids in {path.name}: {duplicates}")
 
 
+def explicit_font_size(css: str, selector: str) -> float | None:
+    """Return the last explicit pixel font-size on an exact selector."""
+    result: float | None = None
+    without_comments = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    for selector_list, declarations in CSS_RULE.findall(without_comments):
+        if selector not in {item.strip() for item in selector_list.split(",")}:
+            continue
+        for size in re.findall(r"font-size\s*:\s*(\d+(?:\.\d+)?)px", declarations):
+            result = float(size)
+    return result
+
+
+def validate_readable_selectors(path: Path, selectors: tuple[str, ...]) -> None:
+    css = path.read_text(encoding="utf-8")
+    too_small: list[str] = []
+    for selector in selectors:
+        size = explicit_font_size(css, selector)
+        if size is None or size < 12:
+            too_small.append(f"{selector}={size if size is not None else 'missing'}")
+    if too_small:
+        raise AssertionError(f"meaningful text needs an explicit 12px minimum in {path.relative_to(ROOT)}: {too_small}")
+
+
 def validate_public_language() -> None:
     public_files = (
         ROOT / "static" / "index.html",
         ROOT / "static" / "app.js",
+        ROOT / "static" / "transit.html",
+        ROOT / "static" / "toy.html",
         ROOT / "browser_extension" / "manifest.json",
         ROOT / "browser_extension" / "sidepanel.html",
         ROOT / "browser_extension" / "sidepanel.js",
@@ -59,6 +85,28 @@ def validate_public_language() -> None:
         "Sponsored placement",
         "Generated human-mode.json",
         "The web, compiled for you",
+        "Dad's rules",
+        "<option>Dad</option>",
+        "Shared this one question",
+        "Information sent",
+        "Information shared",
+        "Technical record",
+        "technical website file",
+        "Receipt JSON",
+        "Human Mode reads the task on the page",
+        "Human Mode finds the task",
+        "Review before anything is sent",
+        "The website receives only what the task needs.",
+        "Collection and sharing are not implemented.",
+        "Synthetic example",
+        "Synthetic demo",
+        "Synthetic website report",
+        "Fictional baseline",
+        "Fictional group totals",
+        "Percentage points",
+        "Technical settings",
+        "Loading website evidence",
+        "JSON.stringify(data.manifest",
     )
     findings: list[str] = []
     for path in public_files:
@@ -74,21 +122,48 @@ def validate_public_language() -> None:
             "Checked against the demo task",
             "How would you like to use this page?",
             "The goal and requirements do not change.",
-            "This demo shows fictional group totals.",
+            "These numbers are invented for this demo.",
             "Concept preview",
             "PicturePath still needs testing with children.",
             "Same-device supervision",
             "Ask only — this cannot buy.",
+            "Used for this visit",
+            "Trusted person",
+            "does not contact anyone",
+            "what information the real task plans to send",
+            "Demo only · nothing will be sent",
         ),
         ROOT / "static" / "app.js": (
             "The goal and requirements stay the same as the original website.",
-            "Collection and sharing are not implemented.",
+            "This saved demo already contains the steps",
+            "No message was delivered.",
+            "No activity was used to make these totals.",
+            "not delivered to a real website or outside service",
+            "You must provide",
+            "You can skip",
+            "Information the real task would send",
+            "Demo record code",
         ),
-        ROOT / "browser_extension" / "sidepanel.html": ("Make my view", "Draft — check page"),
+        ROOT / "static" / "transit.html": (
+            "No real website received information.",
+        ),
+        ROOT / "static" / "toy.html": (
+            "grown-up's rules",
+            "show one choice for review on this device",
+            "Nothing is sent.",
+        ),
+        ROOT / "browser_extension" / "sidepanel.html": (
+            "Make my view",
+            "Draft — check page",
+            "visible text and labels in one part of the page",
+            "tries to find",
+        ),
         ROOT / "browser_extension" / "sidepanel.js": (
             "0 field values read",
             "0 website actions used",
-            "Tested by Human Mode. Not approved by this website.",
+            'testedOn: "2026-07-13"',
+            "Human Mode tested this exact page on",
+            "Not approved by this website.",
         ),
     }
     for path, phrases in required_copy.items():
@@ -155,6 +230,45 @@ def main() -> None:
             raise AssertionError(f"missing complete narration contract: {speech_contract}")
     if "--public-small:12px" not in css or "--public-body:14px" not in css:
         raise AssertionError("missing readable public type scale")
+    validate_readable_selectors(
+        ROOT / "static" / "styles.css",
+        (
+            ".evidence-copy strong",
+            ".validation-strip button",
+            ".source-button",
+            ".meta-pill",
+            ".loading-card",
+            ".toast",
+            ".code-block",
+            ".compile-step em",
+            ".integrity",
+            ".receipt-section summary",
+            ".panel-index",
+            ".document-thumb",
+        ),
+    )
+    validate_readable_selectors(
+        ROOT / "static" / "demo.css",
+        (
+            ".hm-demo-banner",
+            ".site-brand small",
+            ".field-hint",
+            "#submit-section>label",
+            ".fine-print",
+            ".side-link",
+            ".market-tools",
+            ".market-nav",
+            ".filter-panel label",
+            ".results-meta",
+            ".ad-strip",
+            ".market-product .rating",
+            ".market-product .seller",
+            ".market-product .shipping",
+            ".market-product .sponsored",
+            ".ask-card",
+            ".parent-rules",
+        ),
+    )
     if "body.is-child-session" not in css or ".child-product-grid" not in css:
         raise AssertionError("missing separate PicturePath child-session layout")
     extension_css = (ROOT / "browser_extension" / "sidepanel.css").read_text(encoding="utf-8")

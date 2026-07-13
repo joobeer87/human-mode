@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-055054fcd129f6d6",
+  "experience_id": "hmx-aa4a0a16ecb7ece2",
   "scenario_id": "toy",
   "scenario_label": "Toy request",
   "mode": "trust",
@@ -8,8 +8,8 @@
     {
       "id": "toy.trust.rules",
       "step_number": 1,
-      "title": "Dad's rules",
-      "prompt": "You can ask for a science or space toy that costs CAD 35 or less.",
+      "title": "Your grown-up's rules",
+      "prompt": "You can choose a science or space toy that costs CAD 35 or less.",
       "help_text": null,
       "icon": "🛡️",
       "input_type": "trust_review",
@@ -39,7 +39,7 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "You can ask for a science or space toy that costs CAD 35 or less.",
+      "audio_text": "You can choose a science or space toy that costs CAD 35 or less.",
       "metadata": {
         "max_price": 35
       }
@@ -144,8 +144,8 @@
     {
       "id": "toy.trust.authority",
       "step_number": 3,
-      "title": "What this child view can do",
-      "prompt": "The child can send a request. This view cannot buy the toy or make a payment.",
+      "title": "What this view can do",
+      "prompt": "Show the choice to your grown-up on this device. This view cannot buy the toy or make a payment.",
       "help_text": null,
       "icon": "⛔",
       "input_type": "review",
@@ -186,7 +186,7 @@
         "payment information",
         "shipping address"
       ],
-      "audio_text": "The child can send a request. This view cannot buy the toy or make a payment.",
+      "audio_text": "Show the choice to your grown-up on this device. This view cannot buy the toy or make a payment.",
       "metadata": {
         "blocked_action": "action.purchase_item"
       }
@@ -538,7 +538,7 @@
       "allow_single_field_share": true,
       "allow_document_excerpt_share": false,
       "allowed_contacts": [
-        "Dad",
+        "Trusted person",
         "Trusted supporter"
       ]
     }
@@ -546,7 +546,7 @@
   "guardrails": [
     {
       "action_id": "action.submit_application",
-      "label": "Check before sending the transit form",
+      "label": "Review what the real transit task would send. This demo sends nothing.",
       "risk": "high",
       "required_confirmations": [
         "review_complete",
@@ -557,7 +557,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child can prepare one same-device request for a trusted grown-up",
+      "label": "Show one choice to a trusted grown-up on the same device.",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",
@@ -571,7 +571,7 @@
       "label": "This child view cannot buy a toy",
       "risk": "blocked",
       "required_confirmations": [
-        "parent-only checkout outside PicturePath"
+        "A grown-up must use the real shop separately."
       ],
       "blocked_for_modes": [
         "clearstep",
@@ -579,7 +579,7 @@
         "focus",
         "trust"
       ],
-      "reason": "The child can ask for a toy but cannot buy it."
+      "reason": "The child can show a choice to a grown-up but cannot buy it."
     }
   ],
   "verification": {

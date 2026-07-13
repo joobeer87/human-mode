@@ -39,15 +39,15 @@ Move to eligibility. Show the evidence ribbon and semantic-verification state.
 
 Open **Ask someone** on the document-date step.
 
-Show that only one ActionGraph node and one question are shared, for 30 minutes, after explicit consent.
+Show the 30-minute local preview for one question. Explain that it stays on this device and does not contact anyone.
 
-> Help does not require surrendering the entire application.
+> You can preview help for one question without sending the application or contacting anyone.
 
-## 0:38–0:46 — Deterministic action guard
+## 0:38–0:46 — Final review
 
 Open the final review. Show exact values, omitted optional phone, disclosures, and consequence.
 
-> GPT-5.6 may explain the action. Deterministic code controls whether it can occur.
+> Wording can make the plan clearer. Fixed product rules keep this demo from sending anything.
 
 ## 0:46–0:54 — Another useful view
 
@@ -61,23 +61,23 @@ Show that the transit card number, proof, and start date are required while the 
 
 ## 1:02–1:09 — What happens next
 
-Show who receives the information and that Human Mode still stops before the demo action.
+Show what the real task would send and that this demo sends nothing.
 
 > A clearer view cannot quietly add a requirement or send information.
 
-## 1:09–1:16 — Technical reveal
+## 1:09–1:16 — Task details
 
 Open Task details and select the transit submission step.
 
-Show provenance, dependencies, risk, reversibility, disclosure, and authority.
+Show where the step came from, what must happen first, what the real task would share, and whether it can be undone.
 
 ## 1:16–1:23 — Website flywheel
 
 Open Human Mode Studio.
 
-Show synthetic aggregate friction evidence, source-level remediation, and generated `human-mode.json`.
+Show the made-up website report and the sample task guide. Say clearly that no activity was collected to make the numbers.
 
-> Websites see where the task failed—not a person’s diagnosis or private profile.
+> This demo shows the kind of group report a website team could use. Its numbers are invented and nothing was collected or sent.
 
 ## 1:23–1:30 — Thesis
 
@@ -122,18 +122,19 @@ The dated installed proof for this choreography is `evidence/approved_live_exten
 1. **Public page, 0–5 s:** open `https://www.bankofcanada.ca/rates/exchange/currency-converter/`. Do not type, change a field, or press **Convert**.
 2. **User launch, 5–10 s:** open Human Mode from the browser toolbar. Say: “Human Mode belongs to the person using the browser.”
 3. **Exact permission, 10–17 s:** press **Make my view**. Pause on the browser request and verify it names `www.bankofcanada.ca` and no other website; then allow it.
-4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Tested public page — draft to check**. Keep the note **Tested by Human Mode. Not approved by this website.** visible.
+4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Tested on July 13, 2026 — draft to check**. Keep the note **Human Mode tested this exact page on July 13, 2026. Not approved by this website.** visible.
 5. **Proof, 24–31 s:** show seven page checks, **0 field values read**, and **0 website actions used**.
 6. **Original page, 31–36 s:** on the **To** field card, select **Show on original page** once to show that exact page match, then remove the highlight.
 7. **Same task, another view, 36–42 s:** choose **Trust**, then press **Make my view** again without leaving or changing the source page.
 
 On-screen truth line:
 
-> Human Mode read one labelled part of the page. It read 0 field values and used 0 website actions. This remains a draft to check.
+> Human Mode read visible text and labels in one part of the page. It read 0 field values and used 0 website actions. This remains a draft to check.
 
 ### Recording guardrails
 
 - Re-run the preflight immediately before recording. Its evidence is `evidence/approved_live_demo_preflight.json`; it keeps public URLs, status codes, counts, browser version, and time only. It stores no page HTML, labels, field values, or screenshots.
+- The 2026-07-13 tested label expires at `2026-07-27T07:05:12Z`. Stop if the side panel says **Untested**, including when the date window has ended, an exact step title has changed, or any recorded inside/outside count has changed.
 - Stop if the final origin or exact page changes, the page no longer yields one clear task, an expected public label is missing, a sensitive control appears, the Terms or robots checks do not return a successful status, or robots.txt does not allow the exact converter path.
 - Use only the **To** field card for source highlighting. Do not highlight or press **Convert**.
 - Do not type in the converter, change currency or date controls, or imply that Human Mode produced or verified an exchange rate.
@@ -141,6 +142,6 @@ On-screen truth line:
 
 ### Fallback
 
-Run the local app and open `/demo/live`. Call it a **Synthetic example — draft to check**. Use the same toolbar → exact-origin permission → side panel → page reading → clearer view → source highlight sequence.
+Run the local app and open `/demo/live`. Call it a **Made-up example — draft to check**. Use the same toolbar → exact-origin permission → side panel → page reading → clearer view → source highlight sequence.
 
-The Library of Congress catalog is not an active automated fallback: its catalog landing path did not expose a clear robots policy, while the separate search host disallows automated access. Do not run the preflight there. If the Bank of Canada page drifts or the network is unreliable, use the synthetic fallback. A clear synthetic proof is better than an unsafe or misleading public-page claim.
+The Library of Congress catalog is not an active automated fallback: its catalog landing path did not expose a clear robots policy, while the separate search host disallows automated access. Do not run the preflight there. If the Bank of Canada page drifts or the network is unreliable, use the made-up fallback. A clear made-up proof is better than an unsafe or misleading public-page claim.

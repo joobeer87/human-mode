@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +21,7 @@ def main() -> None:
     require(manifest.get("version") == "0.4.0", "Extension version must match Human Mode v0.4.0")
     require(manifest.get("name") == "Human Mode — Clear Page View", "Extension name must describe the user-facing view")
     require(
-        manifest.get("description") == "Make the current page easier to follow. Human Mode reads page labels, never what you typed, and never uses website buttons.",
+        manifest.get("description") == "Make the current page easier to follow. Human Mode reads visible text and labels in one part, never what you typed, and never uses website buttons.",
         "Extension description must state the privacy and action boundary in plain language",
     )
     require("content_scripts" not in manifest, "Content scripts must be injected only after explicit user action")
@@ -75,22 +77,58 @@ def main() -> None:
     panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
     panel_js = (EXT / "sidepanel.js").read_text(encoding="utf-8")
     panel_css = (EXT / "sidepanel.css").read_text(encoding="utf-8")
-    for phrase in ("Make my view", "Draft — check page", "0 field values read", "0 website actions used"):
-        require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
     for phrase in (
-        "Tested public page — draft to check",
+        "Make my view",
+        "Draft — check page",
+        "0 field values read",
+        "0 website actions used",
+        "visible text and labels in one part of the page",
+        "tries to find",
+    ):
+        require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
+    require("Human Mode finds the information" not in panel_html, "Draft wording must not claim that Human Mode always finds the right information")
+    for phrase in (
+        "Tested on ",
         "Untested page — draft to check",
-        "Synthetic example — draft to check",
+        "Made-up example — draft to check",
         "Sample view — draft to check",
-        "Tested by Human Mode. Not approved by this website.",
+        "Human Mode tested this exact page on",
+        "Not approved by this website.",
+        "Reading visible text and labels in one part of the page",
         "0 field values read",
         "0 website actions used",
     ):
         require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
     require(
-        'new Set(["https://www.bankofcanada.ca/rates/exchange/currency-converter/"])' in panel_js,
+        'url: "https://www.bankofcanada.ca/rates/exchange/currency-converter/"' in panel_js,
         "Only the exact preflighted public page may receive the tested-page label",
     )
+    tested_on = re.search(r'testedOn: "(\d{4}-\d{2}-\d{2})"', panel_js)
+    tested_on_display = re.search(r'testedOnDisplay: "([^"]+)"', panel_js)
+    checked_at = re.search(r'checkedAt: Date\.parse\("([^"]+)"\)', panel_js)
+    expires_at = re.search(r'expiresAt: Date\.parse\("([^"]+)"\)', panel_js)
+    require(bool(tested_on and tested_on_display and checked_at and expires_at), "The tested-page label needs dated start and expiry values")
+    assert tested_on and tested_on_display and checked_at and expires_at
+    checked_time = datetime.fromisoformat(checked_at.group(1).replace("Z", "+00:00"))
+    expires_time = datetime.fromisoformat(expires_at.group(1).replace("Z", "+00:00"))
+    require(tested_on.group(1) == checked_time.date().isoformat(), "The public label date must match the recorded test date")
+    require(tested_on_display.group(1) == "July 13, 2026", "The visible test date must use plain month-first wording")
+    require(timedelta(0) < expires_time - checked_time <= timedelta(days=14), "The tested-page label must expire within 14 days")
+    for phrase in (
+        "matchesTestedPageFingerprint",
+        "controlCount: 6",
+        "stepTitlesByMode",
+        "scopeCounts",
+        "Object.entries(TESTED_PUBLIC_PAGE.scopeCounts)",
+        "controls_left_out: 4",
+        "main_areas_seen: 1",
+        "region_candidates_considered: 1",
+        '["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]',
+        '["Review: Switch currencies", "Review: Convert", "Amount", "From", "To", "Select date range"]',
+        "scope?.controls_checked !== TESTED_PUBLIC_PAGE.controlCount",
+        "result.steps.every",
+    ):
+        require(phrase in panel_js, f"Tested-page fingerprint gate is missing: {phrase}")
     require(
         "renderResult(result, scope, snapshot.url)" in panel_js,
         "The tested-page label must be anchored to the captured browser page, not only the compiler response",
@@ -126,6 +164,15 @@ def main() -> None:
         require(phrase.casefold() not in f"{panel_html}\n{panel_js}".casefold(), f"Side panel exposes internal wording: {phrase}")
     require("response.text()" not in panel_js, "Side panel must not expose raw service responses")
     require("width:1px;height:1px" in panel_css, "Hidden mode controls must not create horizontal overflow")
+    require(
+        ".kind-tag,.required-tag,.optional-tag,.risk-tag{font-size:12px}" in panel_css,
+        "Meaningful step tags must be at least 12px at default zoom",
+    )
+    require(
+        ".source-line,.compiler-rail b,.compiler-rail span,.compiler-rail small,.proof-strip span{font-size:12px}" in panel_css
+        and ".goal-field small{font-size:12px}" in panel_css,
+        "The optional marker and visible stage numbers must be at least 12px at default zoom",
+    )
 
     scope_fixtures = ROOT / "static" / "live_scope"
     required_scope_fixtures = {

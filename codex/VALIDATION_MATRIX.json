@@ -58,7 +58,7 @@
     }
   ],
   "release_gates": {
-    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "96 tests"],
+    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "114 tests"],
     "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "exact reversible source highlight", "stale-result cleanup", "count-only side-panel render"],
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],

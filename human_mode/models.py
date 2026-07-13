@@ -41,7 +41,7 @@ class SupportPermissions(StrictModel):
     allow_single_question_share: bool = True
     allow_single_field_share: bool = True
     allow_document_excerpt_share: bool = False
-    allowed_contacts: list[str] = Field(default_factory=lambda: ["Dad", "Trusted supporter"])
+    allowed_contacts: list[str] = Field(default_factory=lambda: ["Trusted person", "Trusted supporter"])
 
 
 class InteractionPassport(StrictModel):

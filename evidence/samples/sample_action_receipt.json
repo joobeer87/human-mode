@@ -1,22 +1,22 @@
 {
-  "receipt_id": "hmr-0524641de1f6c335",
+  "receipt_id": "hmr-65130ddeb9babcbf",
   "created_at": "2026-07-12T12:00:00+00:00",
   "scenario_id": "toy",
   "mode": "picturepath",
   "action_id": "action.send_parent_request",
-  "outcome": "request_sent",
+  "outcome": "parent_approved",
   "values": {
     "selected_product": "moon_rocket",
     "price": 24.99
   },
   "disclosures": [
     "selected product",
-    "Dad's rules"
+    "grown-up's rules"
   ],
   "supporter_shares": [],
   "source_node_ids": [
     "action.send_parent_request"
   ],
-  "statement": "The demo request is ready for your grown-up. Nothing was sent or bought.",
-  "integrity_sha256": "0524641de1f6c3359e75d34e967b5e8cb3b2601f0d522f03cab695aff7f5109e"
+  "statement": "The grown-up approved the demo choice. No real request, order, or payment happened.",
+  "integrity_sha256": "65130ddeb9babcbf7db2495c66555224dad968d9090a1c7fa03124e3d08ae49e"
 }

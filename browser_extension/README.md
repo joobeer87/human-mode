@@ -21,15 +21,15 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 
 ## Task-area safety gate
 
-Human Mode checks one task area at a time. It leaves out page navigation, banners, footers, links, inert content, hidden content, and zero-size controls. Data-entry controls need a real page label; technical IDs, names, option text, values, and checked state are never used as replacement labels.
+Human Mode reads visible text and labels from one task area at a time. It leaves out page navigation, banners, footers, links, inert content, hidden content, and zero-size controls. Data-entry controls need a real page label; technical IDs, names, option text, values, and checked state are never used as replacement labels.
 
 The read stops before compilation when two task areas tie, an enabled page item has no clear label, or the chosen area has more than 40 controls. The public side panel says that one part of the page was checked, how many page items were included, and how many were left out. Selectors and candidate details remain outside that public summary, and scope evidence is not added to the API payload.
 
 ## Draft and test labels
 
-Every result remains a draft to compare with the source page. The current public-page preflight covers only the exact `https://www.bankofcanada.ca/rates/exchange/currency-converter/` page and gives it **Tested public page — draft to check**, followed by **Tested by Human Mode. Not approved by this website.** Other real pages, including other paths on the same origin, say **Untested page — draft to check**. Known local and synthetic test hosts say **Synthetic example — draft to check**.
+Every result remains a draft to compare with the source page. The exact `https://www.bankofcanada.ca/rates/exchange/currency-converter/` page can show **Tested on July 13, 2026 — draft to check**, followed by **Human Mode tested this exact page on July 13, 2026. Not approved by this website.** The label appears only while the 14-day test window is open and the result still has the six exact step titles and all five scope counts recorded by the test. A changed title, changed inside or outside count, failed check, different path, or expired test falls back to **Untested page — draft to check**. Known local and made-up test hosts say **Made-up example — draft to check**.
 
-The tested label means that the read-only preflight passed on a recorded date. It is not website approval, a partnership, an accessibility result, or a claim that other pages work. Re-run `python scripts/approved_live_demo_preflight.py` before using the public-page demo.
+The tested label means only that Human Mode's read-only checks passed on the shown date and the current page still matches that narrow result fingerprint. It is not website approval, a partnership, an accessibility result, or a claim that other pages work. Re-run `python scripts/approved_live_demo_preflight.py` and the installed journey before recording. Renewing an expired label requires a reviewed code update with new dated evidence and the new deterministic fingerprint.
 
 ## Install locally
 

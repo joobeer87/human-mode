@@ -90,4 +90,4 @@ The guide supports pause, previous, next, and close. Accelerated rehearsal chang
 
 ## Safety
 
-All demo sites, documents, identities, metrics, and outcomes are synthetic. No real purchase, payment, form submission, or external communication occurs. The child flow is request-only. The Interaction Passport contains user-selected preferences rather than diagnoses and is never shared with websites. The demo controller cannot override the deterministic action guard.
+All demo sites, documents, identities, totals, and outcomes are made up. No real purchase, payment, form submission, or outside message occurs. In the child preview, one choice is shown to a grown-up on the same device; nothing is sent or bought. Preferences are choices made by the user, not diagnoses, and the sample website does not receive them. Fixed product rules keep the demo from using real website actions.

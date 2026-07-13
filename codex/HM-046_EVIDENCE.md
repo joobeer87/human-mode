@@ -27,6 +27,7 @@ The installed journey passed in a fresh unpacked MV3 Playwright Chromium 148 pro
 
 - the operator opened Human Mode from the toolbar and granted only the exact `https://www.bankofcanada.ca/*` optional public origin;
 - ClearStep and Trust each captured 6 controls, found all 4 expected labels, compiled 6 read-only steps, and passed all 7 page checks;
+- the dated badge, its no-approval note, and all five recorded scope counts were observed on both rendered views;
 - both compile responses were forwarded and both results produced a DOM-derived visible-render receipt with matching step counts;
 - Trust reused the existing origin permission without another permission gesture or grant event;
 - the **To** field match received a visible extension-owned highlight and the operator removed it;
@@ -36,10 +37,10 @@ The installed journey passed in a fresh unpacked MV3 Playwright Chromium 148 pro
 
 ## Product and demo result
 
-- The exact tested page says **Tested public page — draft to check** and **Tested by Human Mode. Not approved by this website.**
-- That tested label requires the captured browser page and the compiler response to match the exact normalized preflighted page. A compiler response alone cannot grant tested status.
+- The exact tested page says **Tested on July 13, 2026 — draft to check** and **Human Mode tested this exact page on July 13, 2026. Not approved by this website.**
+- That label requires the exact page, the recorded six step titles, and the complete recorded scope counts: one checked region, one main area, one candidate region, six included items, and four items left out. A changed count, changed title, failed check, different page, or expired test falls back to **Untested page — draft to check**.
 - Other real pages, including other paths on the same origin, remain **Untested page — draft to check**.
-- Known demo hosts say **Synthetic example — draft to check**.
+- Known demo hosts say **Made-up example — draft to check**.
 - The side panel visibly says **0 field values read** and **0 website actions used**.
 - The 42-second script uses the converter's **To** field for reversible highlighting and never highlights or presses **Convert**.
 - The same source page is read again after the user changes from ClearStep to Trust.
@@ -51,11 +52,11 @@ The installed journey passed in a fresh unpacked MV3 Playwright Chromium 148 pro
 - `python scripts/approved_live_extension_e2e.py` — pass in the installed exact-page operator journey.
 - `python scripts/approved_live_extension_e2e.py --check-evidence` — pass.
 - `python scripts/validate_extension.py` — pass.
-- `python scripts/live_adapter_smoke.py` — pass, including exact-page tested status, same-origin negative status, synthetic status, tested note, and 360 px reflow.
+- `python scripts/live_adapter_smoke.py` — pass, including dated exact-page status, title and outside-scope drift negatives, same-origin negative status, made-up status, tested note, and 360 px reflow.
 - `python scripts/validate_handoff.py` — pass.
-- `.\.codex\validate_fast.ps1` — pass: 96 tests, 7 schemas, 8 controlled routes, 1 live route, and 24 generated files current.
+- `.\.codex\validate_fast.ps1` — pass: 114 tests, 7 schemas, 8 controlled routes, 1 live route, and 24 generated files current.
 - `python scripts/validate_publication.py` with the complete staged change — pass: 157 indexed blobs safe.
-- Manual review of the generated synthetic side panel at 430 × 980 — pass; no public-page screenshot was retained.
+- Manual review of the generated made-up side panel at 430 × 980 — pass; no public-page screenshot was retained.
 
 ## Remaining limits
 

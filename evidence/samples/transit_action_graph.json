@@ -222,8 +222,8 @@
       "kind": "validation",
       "title": "Review every answer",
       "title_fr": "Vérifier chaque réponse",
-      "description": "Check your answers, where they came from, what you skipped, and what will be sent.",
-      "description_fr": "Vérifier les réponses, leur source, les éléments laissés vides et ce qui sera envoyé.",
+      "description": "Check your answers, where they came from, what you skipped, and what the real task would send.",
+      "description_fr": "Vérifier les réponses, leur source, les éléments laissés vides et ce que la vraie demande enverrait.",
       "required": true,
       "source_refs": [],
       "dependencies": [
@@ -246,8 +246,8 @@
       "kind": "action",
       "title": "Send renewal form",
       "title_fr": "Envoyer le formulaire de renouvellement",
-      "description": "Send the form to MetroLink.",
-      "description_fr": "Envoyer le formulaire à MetroLink.",
+      "description": "In the real task, this sends the form to MetroLink. This demo sends nothing.",
+      "description_fr": "Dans la vraie demande, ceci envoie le formulaire à MetroLink. Cette démo n'envoie rien.",
       "required": true,
       "source_refs": [
         {
@@ -263,8 +263,8 @@
       ],
       "risk": "high",
       "reversible": false,
-      "consequence": "MetroLink receives your answers, letter, and phone number if you added it.",
-      "consequence_fr": "MetroLink reçoit vos réponses, votre lettre et votre numéro de téléphone si vous l'avez ajouté.",
+      "consequence": "In the real task, MetroLink would receive your answers, letter, and phone number if you added it. This demo sends nothing.",
+      "consequence_fr": "Dans la vraie demande, MetroLink recevrait vos réponses, votre lettre et votre numéro de téléphone si vous l'avez ajouté. Cette démo n'envoie rien.",
       "data_disclosed": [
         "transit card number",
         "reason for reduced fare",

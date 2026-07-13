@@ -3,7 +3,7 @@
   "name": "Human Mode — Clear Page View",
   "short_name": "Human Mode",
   "version": "0.4.0",
-  "description": "Make the current page easier to follow. Human Mode reads page labels, never what you typed, and never uses website buttons.",
+  "description": "Make the current page easier to follow. Human Mode reads visible text and labels in one part, never what you typed, and never uses website buttons.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
   "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],

@@ -342,31 +342,89 @@ def main() -> None:
         assert panel.locator("#resultGoal").inner_text() == "Apply for a reduced-fee recreation pass"
         assert panel.locator(".step-card").count() == len(result.steps)
         trust_label = panel.locator("#verifiedPill").text_content()
-        assert trust_label == "Synthetic example — draft to check", f"unexpected live trust label: {trust_label!r}"
-        assert panel.locator("#trustNote").text_content() == "Synthetic example. It is not a public website test."
+        assert trust_label == "Made-up example — draft to check", f"unexpected live trust label: {trust_label!r}"
+        assert panel.locator("#trustNote").text_content() == "Made-up example. It is not a public website test."
         proof = panel.locator("#proofStrip").inner_text()
         assert "0 field values read" in proof
         assert "0 website actions used" in proof
+        for tag_selector in (".goal-field small", ".compiler-rail b", ".kind-tag", ".required-tag", ".optional-tag", ".risk-tag"):
+            assert panel.locator(tag_selector).count() > 0, f"missing meaningful tag: {tag_selector}"
+            tag_size = panel.locator(tag_selector).first.evaluate("element => parseFloat(getComputedStyle(element).fontSize)")
+            assert tag_size >= 12, f"meaningful tag is too small: {tag_selector}={tag_size}px"
         assert panel.locator("#scopeSummary").inner_text() == "One part of this page was checked · 12 page items were included · 0 other page items were left out"
         panel.evaluate("result => window.HumanModePanel.renderResult(result)", result.model_dump(mode="json"))
         assert panel.locator("#scopeSummary").inner_text() == "Sample view · no live page was checked"
         sample_label = panel.locator("#verifiedPill").text_content()
         assert sample_label == "Sample view — draft to check", f"unexpected sample trust label: {sample_label!r}"
+        panel.evaluate(
+            """() => {
+              window.__hmTestedScope = {
+                regions_checked: 1, controls_checked: 6, controls_left_out: 4,
+                main_areas_seen: 1, region_candidates_considered: 1
+              };
+              window.__hmBankClear = {
+                mode: 'clearstep', read_only: true, verification: {passed: true},
+                steps: ['Amount', 'From', 'Switch currencies', 'To', 'Select date range', 'Convert']
+                  .map((title) => ({title}))
+              };
+              window.__hmBankTrust = {
+                mode: 'trust', read_only: true, verification: {passed: true},
+                steps: ['Review: Switch currencies', 'Review: Convert', 'Amount', 'From', 'To', 'Select date range']
+                  .map((title) => ({title}))
+              };
+              window.__hmTestedNow = Date.parse('2026-07-13T12:00:00Z');
+            }"""
+        )
         assert panel.evaluate(
             "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{regions_checked:1,controls_checked:6,controls_left_out:4,main_areas_seen:1,region_candidates_considered:1}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/')"
-        ) == "Tested public page — draft to check"
+            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Tested on July 13, 2026 — draft to check"
         assert panel.evaluate(
             "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter?ignored=yes#ignored', "
-            "{regions_checked:1,controls_checked:6,controls_left_out:4,main_areas_seen:1,region_candidates_considered:1}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/')"
-        ) == "Tested public page — draft to check"
+            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Tested on July 13, 2026 — draft to check"
         assert panel.evaluate(
             "window.HumanModePanel.trustNoteFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{regions_checked:1,controls_checked:6,controls_left_out:4,main_areas_seen:1,region_candidates_considered:1}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/')"
-        ) == "Tested by Human Mode. Not approved by this website."
+            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Human Mode tested this exact page on July 13, 2026. Not approved by this website."
+        assert panel.evaluate(
+            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmBankTrust, window.__hmTestedNow)"
+        ) == "Tested on July 13, 2026 — draft to check"
+        assert panel.evaluate(
+            """() => {
+              const drifted = structuredClone(window.__hmBankClear);
+              drifted.steps[4].title = 'Date';
+              return window.HumanModePanel.trustLabelFor(
+                'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmTestedScope,
+                'https://www.bankofcanada.ca/rates/exchange/currency-converter/', drifted, window.__hmTestedNow
+              );
+            }"""
+        ) == "Untested page — draft to check"
+        assert panel.evaluate(
+            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "{...window.__hmTestedScope, controls_checked:5}, "
+            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Untested page — draft to check"
+        assert panel.evaluate(
+            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "{...window.__hmTestedScope, controls_left_out:5}, "
+            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Untested page — draft to check"
+        assert panel.evaluate(
+            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "{...window.__hmTestedScope, region_candidates_considered:2}, "
+            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
+        ) == "Untested page — draft to check"
+        assert panel.evaluate(
+            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
+            "window.__hmBankClear, Date.parse('2026-07-27T07:05:12Z'))"
+        ) == "Untested page — draft to check"
         assert panel.evaluate(
             "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
             "{regions_checked:1,controls_checked:6,controls_left_out:4,main_areas_seen:1,region_candidates_considered:1})"
@@ -382,12 +440,20 @@ def main() -> None:
         panel.evaluate(
             "payload => { const tested = structuredClone(payload.result); "
             "tested.source_url = 'https://www.bankofcanada.ca/rates/exchange/currency-converter/'; "
+            "tested.mode = 'clearstep'; tested.read_only = true; tested.steps = tested.steps.slice(0, 6); "
+            "['Amount', 'From', 'Switch currencies', 'To', 'Select date range', 'Convert'].forEach((title, index) => { tested.steps[index].title = title; }); "
             "window.HumanModePanel.renderResult(tested, payload.scope, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/'); }",
-            {"result": result.model_dump(mode="json"), "scope": capture["scope"]},
+            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', Date.parse('2026-07-13T12:00:00Z')); }",
+            {"result": result.model_dump(mode="json"), "scope": {
+                "regions_checked": 1,
+                "controls_checked": 6,
+                "controls_left_out": 4,
+                "main_areas_seen": 1,
+                "region_candidates_considered": 1,
+            }},
         )
-        assert panel.locator("#verifiedPill").text_content() == "Tested public page — draft to check"
-        assert panel.locator("#trustNote").text_content() == "Tested by Human Mode. Not approved by this website."
+        assert panel.locator("#verifiedPill").text_content() == "Tested on July 13, 2026 — draft to check"
+        assert panel.locator("#trustNote").text_content() == "Human Mode tested this exact page on July 13, 2026. Not approved by this website."
         panel.set_viewport_size({"width": 360, "height": 980})
         assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         panel.set_viewport_size({"width": 430, "height": 980})

@@ -24,12 +24,12 @@ The model may help structure or phrase an interface. Deterministic code controls
 
 ## PicturePath child protection
 
-- A parent starts and defines the supervised session.
+- A grown-up starts and defines the supervised preview.
 - Product choices are filtered deterministically against category and price rules.
 - Sponsored placement remains visible.
-- The child can send a request only.
+- The child can make one choice for a grown-up to review on the same device.
 - Checkout, payment, address, and account authority are absent.
-- Parent approval in this MVP approves only a synthetic request, not an order.
+- Adult review in this MVP checks only a made-up choice, not an order.
 - The demo should avoid showing a child's face, real account, address, or payment data.
 
 ## Data minimization

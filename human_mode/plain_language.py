@@ -59,6 +59,8 @@ _FALSE_COMPLETION_CLAIMS = (
     r"\b(?:demande|commande|achat|paiement)\s+(?:est\s+)?(?:envoy[ée]e?|soumis(?:e)?|termin[ée]e?|confirm[ée]e?|r[ée]ussi(?:e)?|effectu[ée]e?)\b",
     r"\b(?:nous|human mode)\s+(?:avons|a)\s+(?:d[ée]j[àa]\s+)?(?:cliqu[ée]|rempli|saisi|envoy[ée]|soumis|achet[ée]|pay[ée]|supprim[ée]|sign[ée]|t[ée]l[ée]vers[ée])\b",
     r"\b(?:le|la|votre|ce|cette)\s+(?:formulaire|fichier|choix|bouton)\s+(?:a|est)\s+(?:d[ée]j[àa]\s+)?(?:[ée]t[ée]\s+)?(?:cliqu[ée]e?|rempli(?:e)?|saisi(?:e)?|envoy[ée]e?|soumis(?:e)?|achet[ée]e?|pay[ée]e?|supprim[ée]e?|sign[ée]e?|t[ée]l[ée]vers[ée]e?)\b",
+    r"\bnothing\s+(?:is|will be)\s+sent\s+until\b",
+    r"\brien\s+(?:n['’]est|ne sera)\s+envoy[ée]\s+avant\b",
 )
 
 _WORD_RE = re.compile(r"[^\W_]+(?:['’\-][^\W_]+)*", re.UNICODE)

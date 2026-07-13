@@ -37,7 +37,7 @@
       </button>
       <button class="passport-button" id="passportButton" type="button" aria-label="Open my preferences">
         <span class="passport-avatar" aria-hidden="true">A</span>
-        <span class="desktop-only"><strong>My preferences</strong><small>Private to this browser</small></span>
+        <span class="desktop-only"><strong>My preferences</strong><small>Used for this visit</small></span>
         <span aria-hidden="true">↗</span>
       </button>
     </div>
@@ -112,17 +112,17 @@
       <section class="view" id="graphView" data-view-panel="graph" hidden>
         <header class="section-heading">
           <div><div class="eyebrow">What the page asks you to do</div><h1>See every part of this task.</h1></div>
-          <p>See what you must do, what you can skip, what information may be shared, and what happens when you send it.</p>
+          <p>See what you must do, what you can skip, what information the real task plans to send, and what would happen next.</p>
         </header>
         <div class="graph-layout"><div class="graph-canvas" id="graphCanvas" aria-live="polite"></div><aside class="graph-inspector" id="graphInspector"><div class="inspector-empty">Choose an item to see where it came from, what it needs, and what may happen.</div></aside></div>
       </section>
 
       <section class="view" id="studioView" data-view-panel="studio" hidden>
         <header class="section-heading">
-          <div><div class="eyebrow">Synthetic example for website teams</div><h1>See where a website could be clearer.</h1></div>
-          <p>This demo shows fictional group totals. It does not collect or send anyone's activity, preferences, or disability information.</p>
+          <div><div class="eyebrow">Made-up example for website teams</div><h1>See where a website could be clearer.</h1></div>
+          <p>These numbers are invented for this demo. No activity, preferences, or disability information was collected to make them.</p>
         </header>
-        <div id="studioContent" class="studio-content"><div class="loading-card">Loading website evidence…</div></div>
+        <div id="studioContent" class="studio-content"><div class="loading-card">Loading the made-up example…</div></div>
       </section>
 
       <section class="view" id="aboutView" data-view-panel="about" hidden>
@@ -132,14 +132,14 @@
           <p>Human Mode can show the same website task in different ways. It does not guess why someone wants help, and it cannot use website buttons on its own.</p>
         </div>
         <div class="platform-principles">
-          <article><span>01</span><h2>Controlled by you</h2><p>You choose how the page is shown. The website receives only what the task needs.</p></article>
+          <article><span>01</span><h2>Controlled by you</h2><p>You choose how the page is shown. In this demo, the sample website receives no preferences.</p></article>
           <article><span>02</span><h2>What you came to do stays the same</h2><p>The goal and requirements do not change. Every clearer step points back to the matching part of the website.</p></article>
-          <article><span>03</span><h2>You approve important actions</h2><p>Human Mode stops before anything is paid, sent, bought, deleted, or shared.</p></article>
+          <article><span>03</span><h2>You review important actions</h2><p>This demo shows the final review. It cannot pay, send, buy, delete, or share.</p></article>
         </div>
         <div class="platform-comparison">
           <div><span class="comparison-label">Website display tools</span><strong>Change how a page looks</strong><p>Text size, contrast, spacing, and reading help.</p></div>
           <span class="comparison-sign" aria-hidden="true">≠</span>
-          <div class="is-human"><span class="comparison-label">Human Mode</span><strong>Shows the task differently</strong><p>What to do, what to choose, what may be shared, and what happens next.</p></div>
+          <div class="is-human"><span class="comparison-label">Human Mode</span><strong>Shows the task differently</strong><p>What to do, what to choose, what the real task plans to send, and what would happen next.</p></div>
         </div>
         <section class="mode-roadmap-section">
           <header><div><span class="eyebrow">Choose what helps</span><h2>Page views</h2></div><p>You choose the view. Human Mode never guesses why you chose it.</p></header>
@@ -159,35 +159,35 @@
 
     <footer class="product-footer">
       <p>Websites already change to fit different screens. <strong>Human Mode helps them fit different people.</strong></p>
-      <span>Synthetic demo · nothing is collected, sent, or bought</span>
+      <span>Made-up demo · no real website or person receives anything; nothing is bought</span>
     </footer>
   </main>
 </div>
 
 <dialog id="passportDialog" class="dialog">
   <form method="dialog" id="passportForm">
-    <header class="dialog-header"><div><div class="eyebrow">Your private page preferences</div><h2>How should pages be shown?</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
-    <p class="dialog-intro">These choices stay in Human Mode. The website never sees them.</p>
+    <header class="dialog-header"><div><div class="eyebrow">Preferences for this visit</div><h2>How should pages be shown?</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
+    <p class="dialog-intro">These choices stay in this demo for this visit. The sample website does not receive them.</p>
     <div class="form-grid"><label>Language<select id="passportLanguage"><option value="en-CA">English (Canada)</option><option value="fr-CA">Français (Canada)</option></select></label><label>How much detail<select id="passportDensity"><option value="low">Brief</option><option value="standard">Standard</option></select></label><label>Steps visible<select id="passportSteps"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select></label><label>Before important actions<select id="passportConfirmation"><option value="explicit">Always ask me clearly</option><option value="standard">Use normal checks</option></select></label></div>
     <div class="toggle-list"><label><input id="passportAudio" type="checkbox"> Spoken instructions</label><label><input id="passportSymbols" type="checkbox"> Picture and symbol support</label><label><input id="passportShare" type="checkbox"> Allow help with one question</label><label><input id="passportMotion" type="checkbox"> Reduce motion</label></div>
-    <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="savePassportButton" value="default">Save my preferences</button></footer>
+    <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="savePassportButton" value="default">Use these preferences</button></footer>
   </form>
 </dialog>
 
 <dialog id="supportDialog" class="dialog">
-  <form method="dialog" id="supportForm"><header class="dialog-header"><div><div class="eyebrow">Help from someone you trust</div><h2>Ask about this step only</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div class="scope-box"><span class="scope-icon" aria-hidden="true">↗</span><div><strong id="supportScopeTitle">One question only</strong><p>This person cannot see the rest of the application or control your session.</p></div></div>
-    <label>Contact<select id="supportContact"><option>Dad</option><option>Someone I trust</option></select></label><label>Your question<textarea id="supportNote" rows="3">Which date should I use from this letter?</textarea></label><label class="check-row"><input id="supportConsent" type="checkbox"> I agree to share only this step for 30 minutes.</label>
-    <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="sendSupportButton" value="default">Share this question</button></footer>
+  <form method="dialog" id="supportForm"><header class="dialog-header"><div><div class="eyebrow">Local help preview</div><h2>Preview one question for someone you trust</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div class="scope-box"><span class="scope-icon" aria-hidden="true">↗</span><div><strong id="supportScopeTitle">One question only</strong><p>This preview shows one question. It stays on this device and does not contact anyone.</p></div></div>
+    <label>Person<select id="supportContact"><option>Trusted person</option><option>Another trusted person</option></select></label><label>Your question<textarea id="supportNote" rows="3">Which date should I use from this letter?</textarea></label><label class="check-row"><input id="supportConsent" type="checkbox"> I agree to create a local 30-minute preview of this step.</label>
+    <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="sendSupportButton" value="default">Create local preview</button></footer>
   </form>
 </dialog>
 
 <dialog id="guardDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Nothing leaves without you</div><h2>Review before anything is sent</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="guardSummary" class="guard-summary"></div><div class="guard-warning"><span aria-hidden="true">!</span><p id="guardConsequence">Check what will happen.</p></div><label class="check-row"><input id="guardReviewCheck" type="checkbox"> I reviewed every answer and where it came from.</label><label class="check-row"><input id="guardAcknowledgeCheck" type="checkbox"> I understand what will be sent and what happens next.</label><footer class="dialog-footer"><button class="secondary-button" value="cancel">Go back</button><button class="danger-safe-button" id="confirmActionButton" value="default">Confirm in demo</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Demo only · nothing will be sent</div><h2>Preview the final review</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="guardSummary" class="guard-summary"></div><div class="guard-warning"><span aria-hidden="true">!</span><p id="guardConsequence">Check what the real task says would happen.</p></div><label class="check-row"><input id="guardReviewCheck" type="checkbox"> I reviewed every demo answer and where it came from.</label><label class="check-row"><input id="guardAcknowledgeCheck" type="checkbox"> I understand what the real task would send and what would happen next.</label><footer class="dialog-footer"><button class="secondary-button" value="cancel">Go back</button><button class="danger-safe-button" id="confirmActionButton" value="default">Finish demo</button></footer></form>
 </dialog>
 
 <dialog id="picturePathSetupDialog" class="dialog wide-dialog">
   <form method="dialog" id="picturePathSetupForm"><header class="dialog-header"><div><div class="eyebrow">Adult setup · concept preview</div><h2>Set up a supervised child preview</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
-    <p class="dialog-intro"><strong>PicturePath still needs testing with children.</strong> This demo stays on this device and cannot send a request or buy anything.</p>
+    <p class="dialog-intro"><strong>PicturePath still needs testing with children.</strong> This demo stays on this device and cannot contact anyone or buy anything.</p>
     <div class="form-grid"><label>Who will review the choice?<select id="picturePathReviewer"><option value="Parent or caregiver">Parent or caregiver</option><option value="Another trusted grown-up">Another trusted grown-up</option></select></label><label>Simple rules<select id="picturePathRules"><option value="science_space">Science or space toys · up to CAD 35</option><option value="science">Science toys · up to CAD 35</option></select></label></div>
     <div class="scope-box"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>Same-device supervision</strong><p>The adult starts the preview, the child makes one choice, and the adult reviews it on this device.</p></div></div>
     <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="startPicturePathButton" value="default">Start child preview</button></footer>
@@ -207,7 +207,7 @@
 </dialog>
 
 <dialog id="receiptDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Result</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy technical details</button><button class="primary-button" value="cancel">Done</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Demo result</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy demo record</button><button class="primary-button" value="cancel">Done</button></footer></form>
 </dialog>
 
 <aside class="demo-director" id="demoDirector" hidden aria-live="polite" aria-label="Guided product demo">

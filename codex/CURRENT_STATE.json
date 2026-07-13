@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-13T07:16:27Z",
+  "updated_at": "2026-07-13T08:29:04Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -14,23 +14,23 @@
     "source_highlighting": "pass",
     "mv3_package_static_validation": "pass",
     "plain_public_language_contract": "pass",
-    "public_default_zoom_readability": "pass_12px_minimum_meaningful_secondary_text",
+    "public_default_zoom_readability": "pass_12px_minimum_meaningful_text_in_app_and_extension",
     "route_specific_view_controls": "pass",
-    "synthetic_website_results_label": "pass_no_collection_implemented",
+    "synthetic_website_results_label": "pass_made_up_totals_no_activity_used_and_no_outside_delivery",
     "complete_step_speech": "pass_chunked_browser_harness",
     "narrated_guided_demo": "pass_user_started_with_captions_and_mute",
     "picturepath_readiness": "supervised_concept_not_child_tested",
-    "picturepath_supervised_flow": "pass_adult_setup_child_2_or_3_choices_same_device_adult_review",
+    "picturepath_supervised_flow": "pass_adult_setup_child_2_or_3_choices_same_device_adult_review_no_external_request",
     "picturepath_primary_guided_demo": "excluded",
     "live_candidate_draft_label": "pass",
     "model_wording_plain_language_gate": "pass",
     "index_bound_publication_scan": "pass",
     "byte_stable_generated_artifacts": "pass_24_files",
-    "public_receipt_v2_workflow": "implemented_attestation_commit_pending",
+    "public_receipt_v2_workflow": "pass_two_commit_source_then_attestation_contract",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
     "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
-    "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_and_trust",
-    "live_page_trust_labels": "pass_exact_tested_page_untested_live_page_and_synthetic_example",
+    "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_trust_and_badge_on_both_renders",
+    "live_page_trust_labels": "pass_dated_exact_page_full_scope_fingerprint_expiry_untested_and_made_up_fallback",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
   "local_repository_setup": {
@@ -44,7 +44,7 @@
   "validation": {
     "unit_and_api_tests": {
       "status": "pass",
-      "count": 96
+      "count": 114
     },
     "json_schemas": {
       "status": "pass",
@@ -82,13 +82,16 @@
     "approved_public_extension_e2e": {
       "status": "pass_true_unpacked_mv3_exact_public_page",
       "report": "evidence/approved_live_extension_e2e.json",
+      "schema_version": "human-mode-approved-live-extension-e2e/1.1",
       "browser": "Playwright Chromium 148",
       "required_sequence": ["toolbar", "exact_origin_permission", "clearstep", "to_field_highlight", "highlight_removal", "same_page_trust"],
       "compile_responses_forwarded": 2,
       "visible_render_receipts": 2,
       "field_values_read": 0,
       "website_actions_used": 0,
-      "public_page_screenshots_retained": false
+      "public_page_screenshots_retained": false,
+      "dated_badge_observed_on_both_renders": true,
+      "tested_badge_expires_at": "2026-07-27T07:05:12Z"
     },
     "extension_static_contract": {
       "status": "pass",
@@ -112,7 +115,7 @@
     "publication_index_contract": {
       "status": "pass",
       "script": "scripts/validate_publication.py",
-      "receipt_verification": "new attestation required after the current multi-wave source merge"
+      "receipt_verification": "final clean attestation commit must verify; any source change invalidates it"
     },
     "v0_3_full_browser_journeys": {
       "status": "inherited_pass_evidence",

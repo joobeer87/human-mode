@@ -230,7 +230,7 @@ def run_preflight(browser: Browser, target: PublicDemoTarget) -> dict[str, Any]:
             "status": "pass",
             "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
             "target": target.key,
-            "trust_label": "Tested public page — draft to check",
+            "trust_label": "Tested on July 13, 2026 — draft to check",
             "browser": {
                 "distribution": "Playwright Chromium",
                 "version": browser.version,

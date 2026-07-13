@@ -65,7 +65,7 @@ def main() -> None:
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 96, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 114, "Current-state test count mismatch")
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":

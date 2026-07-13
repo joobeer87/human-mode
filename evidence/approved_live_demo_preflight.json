@@ -2,9 +2,9 @@
   "schema_version": "human-mode-public-demo-preflight/1.0",
   "task": "HM-046",
   "status": "pass",
-  "checked_at": "2026-07-13T07:05:12Z",
+  "checked_at": "2026-07-13T08:53:30Z",
   "target": "bank_of_canada_currency_converter",
-  "trust_label": "Tested public page \u2014 draft to check",
+  "trust_label": "Tested on July 13, 2026 \u2014 draft to check",
   "browser": {
     "distribution": "Playwright Chromium",
     "version": "148.0.7778.96"

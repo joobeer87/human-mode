@@ -12,6 +12,7 @@
 - Optional GPT-5.6 wording pass with deterministic semantic re-verification.
 - Synthetic unknown-page fixture and visual browser evidence.
 - True unpacked-MV3 proof in a fresh Windows Playwright Chromium profile against a mapped synthetic non-local origin.
+- Dated exact-page proof on the Bank of Canada currency converter: toolbar launch, exact-origin permission, ClearStep and Trust renders, complete scope fingerprint, reversible **To** highlighting, 0 field values read, and 0 website actions used.
 - Exact active-origin permission evidence, seven absent privacy canaries, seven passing checks, and thirteen read-only steps with `action_id=null`.
 - Extension-owned source highlighting that is visible on request and removable from the same side-panel control.
 - One clearly labelled main-content task area per live read, with navigation, banners, footers, links, inert content, hidden content, and zero-size controls left out.
@@ -24,8 +25,8 @@
 - Operator-reviewed public UI with a 12 px minimum for meaningful secondary text, tested 125% and 200% reflow, and no horizontal page overflow.
 - View selection limited to Easier view, while the selected view persists when inspecting Task details, For websites, or About.
 - Complete chunked step reading with a Stop control, plus user-started guided-demo narration with captions, mute, pause, previous, next, and silent fallback.
-- Synthetic website-team results labeled as fictional and non-collecting; primary AI and built-in-wording implementation controls removed without changing the protected backend option.
-- Ninety-six tests across the product, public language, privacy, generated artifacts, and publication boundary.
+- Made-up website-team totals clearly say that no activity was collected or sent; primary AI and built-in-wording implementation controls are absent from the public UI without changing the protected backend option.
+- One hundred fourteen tests across the product, public language, privacy, generated artifacts, and publication boundary.
 - Codex operating contract, setup scripts, parallel task board, prompts, state, and definition of done.
 
 ## Security and privacy delta
@@ -40,10 +41,10 @@ HM-053 adds a deterministic pre-snapshot scope gate. Data-entry controls need an
 
 The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
 
-The task-area gate is deterministic protection against page noise, not proof that inferred meaning is correct. A public-page rendered-browser pilot remains part of HM-046, and every live result remains a draft to check against the original page.
+The task-area gate is deterministic protection against page noise, not proof that inferred meaning is correct. HM-046 now proves one dated exact public page only, and every live result remains a draft to check against the original page. Its tested badge expires on July 27, 2026 or sooner if the recorded page structure drifts.
 
 The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
 
 PicturePath is now labeled as a concept preview because it has not been child-tested. Browser narration uses the voice supplied by the operating system and browser; complete captions remain visible when speech is muted or unavailable.
 
-PicturePath now uses a separate supervised flow: adult setup, two or three large child-facing choices with inline **Hear it**, one short **Ask your grown-up** confirmation, and a same-device adult review. The child preview never shows Task details, website analytics, wording controls, or the adult transaction checklist. Nothing is sent or bought, and the concept remains outside the primary guided demo.
+PicturePath now uses a separate supervised flow: adult setup, two or three large child-facing choices with inline **Hear it**, one short **Ask your grown-up** confirmation, and a same-device adult review. The child preview never shows Task details, website analytics, wording controls, or the adult transaction checklist. It does not contact anyone, send anything, or buy anything, and the concept remains outside the primary guided demo.

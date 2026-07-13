@@ -25,8 +25,8 @@ def evaluate_action(request: GuardRequest) -> GuardResponse:
 
 def create_scoped_share(request: SupportShareRequest) -> SupportShareResponse:
     if not request.consent_confirmed:
-        return SupportShareResponse(accepted=False, reasons=["Check the box to share this one question."])
+        return SupportShareResponse(accepted=False, reasons=["Check the box to create this local preview."])
     valid_ids = {node.id for node in get_graph(request.scenario_id).nodes}
     if request.node_ids[0] not in valid_ids:
-        return SupportShareResponse(accepted=False, reasons=["That question could not be found."])
-    return SupportShareResponse(accepted=True, share_id=f"share-{uuid4().hex[:12]}", visible_scope=request.node_ids, expires_in_minutes=30, reasons=["Only this question or field is shared."])
+        return SupportShareResponse(accepted=False, reasons=["That question is not available in this local preview."])
+    return SupportShareResponse(accepted=True, share_id=f"share-{uuid4().hex[:12]}", visible_scope=request.node_ids, expires_in_minutes=30, reasons=["A local preview of this one question is ready on this device."])

@@ -1,5 +1,5 @@
 {
-  "experience_id": "hmx-a0ebc4d600d3cb81",
+  "experience_id": "hmx-b68c0958aaaa7ea8",
   "scenario_id": "transit",
   "scenario_label": "Transit renewal",
   "mode": "clearstep",
@@ -141,7 +141,7 @@
       "id": "transit.phone",
       "step_number": 4,
       "title": "Would you like to add a phone number?",
-      "prompt": "This is optional. Leave it empty if you do not want MetroLink to receive it.",
+      "prompt": "This is optional. In the real task, leave it empty if you do not want MetroLink to receive it.",
       "help_text": null,
       "icon": "☎",
       "input_type": "text",
@@ -165,7 +165,7 @@
       "data_disclosed": [
         "phone number"
       ],
-      "audio_text": "This is optional. Leave it empty if you do not want MetroLink to receive it.",
+      "audio_text": "This is optional. In the real task, leave it empty if you do not want MetroLink to receive it.",
       "metadata": {
         "field": "phone",
         "optional": true
@@ -174,8 +174,8 @@
     {
       "id": "transit.review",
       "step_number": 5,
-      "title": "Review before sending",
-      "prompt": "Check every answer, where it came from, and what MetroLink will receive. Nothing is sent until you confirm.",
+      "title": "Review the plan",
+      "prompt": "Check every answer, where it came from, and what the real task would send. This demo sends nothing.",
       "help_text": null,
       "icon": "✓",
       "input_type": "review",
@@ -194,7 +194,7 @@
           "excerpt": "Submission sends the application to MetroLink."
         }
       ],
-      "consequence": "MetroLink receives your answers, letter, and phone number if you added it.",
+      "consequence": "In the real task, MetroLink would receive your answers, letter, and phone number if you added it. This demo sends nothing.",
       "risk": "high",
       "action_id": "action.submit_application",
       "data_disclosed": [
@@ -204,7 +204,7 @@
         "reduced-fare start date",
         "phone number only if provided"
       ],
-      "audio_text": "Check every answer, where it came from, and what MetroLink will receive. Nothing is sent until you confirm.",
+      "audio_text": "Check every answer, where it came from, and what the real task would send. This demo sends nothing.",
       "metadata": {}
     }
   ],
@@ -432,8 +432,8 @@
         "kind": "validation",
         "title": "Review every answer",
         "title_fr": "Vérifier chaque réponse",
-        "description": "Check your answers, where they came from, what you skipped, and what will be sent.",
-        "description_fr": "Vérifier les réponses, leur source, les éléments laissés vides et ce qui sera envoyé.",
+        "description": "Check your answers, where they came from, what you skipped, and what the real task would send.",
+        "description_fr": "Vérifier les réponses, leur source, les éléments laissés vides et ce que la vraie demande enverrait.",
         "required": true,
         "source_refs": [],
         "dependencies": [
@@ -456,8 +456,8 @@
         "kind": "action",
         "title": "Send renewal form",
         "title_fr": "Envoyer le formulaire de renouvellement",
-        "description": "Send the form to MetroLink.",
-        "description_fr": "Envoyer le formulaire à MetroLink.",
+        "description": "In the real task, this sends the form to MetroLink. This demo sends nothing.",
+        "description_fr": "Dans la vraie demande, ceci envoie le formulaire à MetroLink. Cette démo n'envoie rien.",
         "required": true,
         "source_refs": [
           {
@@ -473,8 +473,8 @@
         ],
         "risk": "high",
         "reversible": false,
-        "consequence": "MetroLink receives your answers, letter, and phone number if you added it.",
-        "consequence_fr": "MetroLink reçoit vos réponses, votre lettre et votre numéro de téléphone si vous l'avez ajouté.",
+        "consequence": "In the real task, MetroLink would receive your answers, letter, and phone number if you added it. This demo sends nothing.",
+        "consequence_fr": "Dans la vraie demande, MetroLink recevrait vos réponses, votre lettre et votre numéro de téléphone si vous l'avez ajouté. Cette démo n'envoie rien.",
         "data_disclosed": [
           "transit card number",
           "reason for reduced fare",
@@ -546,7 +546,7 @@
       "allow_single_field_share": true,
       "allow_document_excerpt_share": false,
       "allowed_contacts": [
-        "Dad",
+        "Trusted person",
         "Trusted supporter"
       ]
     }
@@ -554,7 +554,7 @@
   "guardrails": [
     {
       "action_id": "action.submit_application",
-      "label": "Check before sending the transit form",
+      "label": "Review what the real transit task would send. This demo sends nothing.",
       "risk": "high",
       "required_confirmations": [
         "review_complete",
@@ -565,7 +565,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child can prepare one same-device request for a trusted grown-up",
+      "label": "Show one choice to a trusted grown-up on the same device.",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",
@@ -579,7 +579,7 @@
       "label": "This child view cannot buy a toy",
       "risk": "blocked",
       "required_confirmations": [
-        "parent-only checkout outside PicturePath"
+        "A grown-up must use the real shop separately."
       ],
       "blocked_for_modes": [
         "clearstep",
@@ -587,7 +587,7 @@
         "focus",
         "trust"
       ],
-      "reason": "The child can ask for a toy but cannot buy it."
+      "reason": "The child can show a choice to a grown-up but cannot buy it."
     }
   ],
   "verification": {

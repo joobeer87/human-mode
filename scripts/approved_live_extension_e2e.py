@@ -43,6 +43,17 @@ EXPECTED_GRANTED_ORIGINS = frozenset({"http://127.0.0.1/*", "http://localhost/*"
 RENDER_RECEIPT_KEY = "humanModeRenderReceipt"
 EXPECTED_LABELS = ("Amount", "From", "To", "Convert")
 EXPECTED_CONTROL_COUNT = 6
+EXPECTED_SCOPE_COUNTS = {
+    "regions_checked": 1,
+    "main_areas_seen": 1,
+    "region_candidates_considered": 1,
+    "controls_checked": 6,
+    "controls_left_out": 4,
+}
+TESTED_LABEL = "Tested on July 13, 2026 — draft to check"
+TESTED_NOTE = "Human Mode tested this exact page on July 13, 2026. Not approved by this website."
+TESTED_ON = "2026-07-13"
+TESTED_EXPIRES_AT = "2026-07-27T07:05:12Z"
 MANUAL_TIMEOUT_SECONDS = int(os.getenv("HM_PUBLIC_EXTENSION_E2E_MANUAL_TIMEOUT", "360"))
 SENSITIVE_INPUT_TYPES = {"password", "file", "email", "tel"}
 
@@ -230,11 +241,21 @@ def render_receipt_matches(
 ) -> bool:
     receipt = read_render_receipt(worker)
     return (
-        set(receipt) == {"tabId", "mode", "stepCount", "renderCount"}
+        set(receipt) == {
+            "tabId", "mode", "stepCount", "renderCount", "trustLabel", "trustNote",
+            "regionsChecked", "mainAreasSeen", "regionCandidatesConsidered", "controlsChecked", "controlsLeftOut",
+        }
         and receipt.get("tabId") == tab_id
         and receipt.get("mode") == mode
         and receipt.get("stepCount") == step_count
         and receipt.get("renderCount") == render_count
+        and receipt.get("trustLabel") == TESTED_LABEL
+        and receipt.get("trustNote") == TESTED_NOTE
+        and receipt.get("regionsChecked") == EXPECTED_SCOPE_COUNTS["regions_checked"]
+        and receipt.get("mainAreasSeen") == EXPECTED_SCOPE_COUNTS["main_areas_seen"]
+        and receipt.get("regionCandidatesConsidered") == EXPECTED_SCOPE_COUNTS["region_candidates_considered"]
+        and receipt.get("controlsChecked") == EXPECTED_SCOPE_COUNTS["controls_checked"]
+        and receipt.get("controlsLeftOut") == EXPECTED_SCOPE_COUNTS["controls_left_out"]
     )
 
 
@@ -253,6 +274,13 @@ def validate_preflight_evidence() -> dict[str, Any]:
     require(access.get("page_url") == PUBLIC_PAGE, "preflight_page_changed")
     require(access.get("final_page_matches") is True, "preflight_final_page_changed")
     require(access.get("robots_allows_page") is True, "preflight_robots_denied")
+    require(evidence.get("trust_label") == TESTED_LABEL, "preflight_trust_label_changed")
+    preflight_scope = evidence.get("task_scope", {})
+    require(
+        isinstance(preflight_scope, dict)
+        and all(preflight_scope.get(key) == value for key, value in EXPECTED_SCOPE_COUNTS.items()),
+        "preflight_scope_changed",
+    )
     require(evidence.get("privacy", {}).get("field_values_read") == 0, "preflight_value_read")
     require(evidence.get("authority", {}).get("website_actions_used") == 0, "preflight_action_used")
     browser = evidence.get("browser")
@@ -273,11 +301,11 @@ def check_existing_evidence() -> None:
         "authority", "browser", "browser_error_counts", "claim_boundary", "compiles",
         "delivery_and_render", "errors", "extension", "highlight", "interaction", "page_url",
         "permission", "preflight", "privacy", "recorded_at", "retained_evidence", "runtime",
-        "schema_version", "status", "task",
+        "schema_version", "status", "task", "tested_page_badge",
     }
     require(set(report) == expected_top_keys, "unexpected_evidence_shape")
     require(not (all_keys(report) & FORBIDDEN_CAPTURE_KEYS), "forbidden_evidence_key")
-    require(report.get("schema_version") == "human-mode-approved-live-extension-e2e/1.0", "wrong_evidence_schema")
+    require(report.get("schema_version") == "human-mode-approved-live-extension-e2e/1.1", "wrong_evidence_schema")
     require(report.get("task") == "HM-046", "wrong_evidence_task")
     require(report.get("status") == "pass", "public_extension_not_pass")
     require(report.get("page_url") == PUBLIC_PAGE, "wrong_evidence_page")
@@ -308,6 +336,19 @@ def check_existing_evidence() -> None:
     require(isinstance(preflight.get("checked_at"), str) and preflight["checked_at"].endswith("Z"), "preflight_time_missing")
     require(preflight.get("final_page_matches") is True, "preflight_page_changed")
     require(preflight.get("robots_allows_page") is True, "preflight_robots_denied")
+
+    tested_badge = report.get("tested_page_badge")
+    require(
+        isinstance(tested_badge, dict)
+        and set(tested_badge) == {"expires_at", "label", "note", "observed_on_both_renders", "scope_counts", "tested_on"},
+        "tested_badge_evidence_wrong",
+    )
+    require(tested_badge.get("label") == TESTED_LABEL, "tested_badge_label_wrong")
+    require(tested_badge.get("note") == TESTED_NOTE, "tested_badge_note_wrong")
+    require(tested_badge.get("tested_on") == TESTED_ON, "tested_badge_date_wrong")
+    require(tested_badge.get("expires_at") == TESTED_EXPIRES_AT, "tested_badge_expiry_wrong")
+    require(tested_badge.get("scope_counts") == EXPECTED_SCOPE_COUNTS, "tested_badge_scope_wrong")
+    require(tested_badge.get("observed_on_both_renders") is True, "tested_badge_not_observed_twice")
 
     permission = report.get("permission")
     permission_keys = {
@@ -417,7 +458,7 @@ def check_existing_evidence() -> None:
 
 def main() -> None:
     report: dict[str, Any] = {
-        "schema_version": "human-mode-approved-live-extension-e2e/1.0",
+        "schema_version": "human-mode-approved-live-extension-e2e/1.1",
         "task": "HM-046",
         "status": "fail_closed",
         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
@@ -704,6 +745,14 @@ def main() -> None:
                     "clearstep_step_count_matched": True,
                     "trust_step_count_matched": True,
                     "final_render_count": 2,
+                },
+                "tested_page_badge": {
+                    "label": TESTED_LABEL,
+                    "note": TESTED_NOTE,
+                    "tested_on": TESTED_ON,
+                    "expires_at": TESTED_EXPIRES_AT,
+                    "scope_counts": EXPECTED_SCOPE_COUNTS,
+                    "observed_on_both_renders": True,
                 },
                 "highlight": {
                     "to_field_match": True,

@@ -135,9 +135,9 @@ def render_artifacts() -> dict[Path, bytes]:
         scenario_id="toy",
         mode=Mode.PICTUREPATH,
         action_id="action.send_parent_request",
-        outcome="request_sent",
+        outcome="parent_approved",
         values={"selected_product": "moon_rocket", "price": 24.99},
-        disclosures=["selected product", "Dad's rules"],
+        disclosures=["selected product", "grown-up's rules"],
         source_node_ids=["action.send_parent_request"],
     )
     receipt = create_receipt(receipt_request, created_at=SAMPLE_GENERATED_AT)

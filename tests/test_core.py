@@ -30,6 +30,13 @@ def test_every_scenario_mode_compiles_and_verifies(scenario: str, mode: Mode) ->
     assert result.steps
     assert all(step.source_node_ids for step in result.steps)
     assert result.compiler in {"fixture", "gpt-5.6", "gpt-5.6-fallback"}
+    guard_copy = " ".join(
+        [guard.label for guard in result.guardrails]
+        + [guard.reason or "" for guard in result.guardrails]
+        + [item for guard in result.guardrails for item in guard.required_confirmations]
+    ).casefold()
+    for misleading in ("sending the transit form", "same-device request", "parent-only checkout", "child can ask for"):
+        assert misleading not in guard_copy
 
 
 def test_picturepath_has_request_but_never_purchase_action() -> None:
@@ -59,6 +66,54 @@ def test_picturepath_uses_short_direct_language(language: str, first_prompt: str
     assert all(len(step.prompt.split()) <= 16 for step in result.steps)
     assert len(result.steps) == 3
     assert all("Dad" not in step.prompt and "papa" not in step.prompt.lower() for step in result.steps)
+
+
+@pytest.mark.parametrize("mode", list(Mode))
+@pytest.mark.parametrize("language", ["en-CA", "fr-CA"])
+def test_every_toy_mode_keeps_the_grown_up_review_on_this_device(mode: Mode, language: str) -> None:
+    result = compile_experience(
+        CompileRequest(
+            scenario_id="toy",
+            mode=mode,
+            passport=InteractionPassport(language=language),
+        )
+    )
+    action_step = next(step for step in result.steps if step.action_id == "action.send_parent_request")
+    combined_copy = " ".join(f"{step.title} {step.prompt}" for step in result.steps).casefold()
+    assert "dad" not in combined_copy
+    assert "papa" not in combined_copy
+    assert "on this device" in action_step.prompt or "sur cet appareil" in action_step.prompt
+    assert "send a request" not in action_step.prompt.casefold()
+    assert "envoyez une demande" not in action_step.prompt.casefold()
+    assert "this can ask" not in combined_copy
+
+
+@pytest.mark.parametrize("mode", list(Mode))
+@pytest.mark.parametrize("language", ["en-CA", "fr-CA"])
+def test_every_transit_mode_says_the_demo_sends_nothing(mode: Mode, language: str) -> None:
+    result = compile_experience(
+        CompileRequest(
+            scenario_id="transit",
+            mode=mode,
+            passport=InteractionPassport(language=language),
+        )
+    )
+    visible_copy = " ".join(
+        text
+        for step in result.steps
+        for text in (step.title, step.prompt, step.help_text, step.consequence)
+        if text
+    ).casefold()
+    if language == "en-CA":
+        assert "this demo sends nothing" in visible_copy
+        assert "metrolink receives" not in visible_copy
+        assert "nothing is sent until" not in visible_copy
+        assert "before you send" not in visible_copy
+    else:
+        assert "cette démo n'envoie rien" in visible_copy
+        assert "metrolink reçoit" not in visible_copy
+        assert "rien n'est envoyé avant" not in visible_copy
+        assert "avant d'envoyer" not in visible_copy
 
 
 def test_guard_denies_consequential_action_until_both_confirmations() -> None:
@@ -264,7 +319,7 @@ def test_live_wording_accepts_plain_french() -> None:
 
 @pytest.mark.parametrize(
     "safe_message",
-    ["Nothing is sent until you confirm.", "Rien n'est envoyé avant votre confirmation."],
+    ["This demo sends nothing.", "Cette démo n'envoie rien."],
 )
 def test_live_wording_allows_clear_no_action_messages(safe_message: str) -> None:
     result = compile_experience(CompileRequest(scenario_id="transit", mode=Mode.CLEARSTEP))
@@ -291,6 +346,8 @@ def test_live_wording_allows_clear_no_action_messages(safe_message: str) -> None
         ("help_text", "Le compilateur vérifie la sémantique."),
         ("prompt", "Human Mode submitted your form."),
         ("help_text", "La demande est envoyée."),
+        ("help_text", "Nothing is sent until you confirm."),
+        ("help_text", "Rien n'est envoyé avant votre confirmation."),
         ("prompt", "The transaction authority remains in the deterministic runtime."),
         ("help_text", "Checkout uses a supervised-session disclosure."),
     ],

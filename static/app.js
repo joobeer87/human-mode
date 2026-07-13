@@ -34,7 +34,7 @@ const state = {
     reduced_motion: false,
     support_permissions: {
       default: "none", allow_single_question_share: true, allow_single_field_share: true,
-      allow_document_excerpt_share: false, allowed_contacts: ["Parent or caregiver", "Trusted supporter"],
+      allow_document_excerpt_share: false, allowed_contacts: ["Trusted person", "Another trusted person"],
     },
   },
 };
@@ -182,7 +182,7 @@ function renderEmptyState() {
       <h2>Try a supervised child view.</h2>
       <p>This idea still needs testing with children. An adult sets the rules first and reviews the choice on this device.</p>
       <div class="scope-box"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>No real request or purchase</strong><p>The preview does not collect a child's name, send anything, or buy anything.</p></div></div>
-      <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Adult setup</button><span class="empty-note">Keep this concept outside the primary product tour.</span></div>
+      <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Adult setup</button><span class="empty-note">A grown-up can end the preview at any time.</span></div>
     </div>`;
     $("#emptyActivateButton")?.addEventListener("click", openPicturePathSetup);
     return;
@@ -191,13 +191,13 @@ function renderEmptyState() {
   $("#adaptiveContent").innerHTML = `<div class="empty-state">
     <div class="empty-kicker">${escapeHtml(label)} is ready</div>
     <h2>See this task in clearer steps.</h2>
-    <p>Human Mode will find the steps in ${escapeHtml(journey)}, keep the original task unchanged, and show one clearer path.</p>
+    <p>This saved demo already contains the steps for ${escapeHtml(journey)}. Human Mode keeps the sample task unchanged and shows one clearer path.</p>
     <div class="empty-modes" aria-label="What Human Mode will do">
-      <div class="empty-mode"><span>01</span><strong>Find what you need</strong><small>Human Mode reads the task on the page.</small></div>
+      <div class="empty-mode"><span>01</span><strong>Use the saved task</strong><small>This demo does not read a live website.</small></div>
       <div class="empty-mode"><span>02</span><strong>Show clear steps</strong><small>Using the view you chose.</small></div>
-      <div class="empty-mode"><span>03</span><strong>Ask before anything is sent</strong><small>You stay in control.</small></div>
+      <div class="empty-mode"><span>03</span><strong>Review what is planned</strong><small>Nothing is sent from this demo.</small></div>
     </div>
-    <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Show clearer view</button><span class="empty-note"><span aria-hidden="true">✓</span> No medical guesses. Nothing sent without you.</span></div>
+    <div class="empty-actions"><button class="primary-button" type="button" id="emptyActivateButton">Show clearer view</button><span class="empty-note"><span aria-hidden="true">✓</span> No medical guesses. No real sending or buying.</span></div>
   </div>`;
   $("#emptyActivateButton")?.addEventListener("click", compileExperience);
 }
@@ -226,11 +226,11 @@ function renderCompileStage() {
     <div class="compile-stage-inner">
       <div class="compile-orbit" aria-hidden="true"><span class="compile-particle"></span><span class="compile-particle p2"></span><span class="compile-core">H</span></div>
       <div class="eyebrow">Preparing ${escapeHtml(label)}</div>
-      <h2>Checking this page.</h2>
-      <p>Human Mode keeps each step connected to the original page and cannot use its buttons.</p>
+      <h2>Preparing the saved demo.</h2>
+      <p>Human Mode uses saved task steps, matches them with the sample page, and cannot use its buttons.</p>
       <div class="compile-steps" aria-label="How Human Mode prepares this view">
-        <div class="compile-step"><span>1</span><strong>Find the task and required choices</strong><em>reading</em></div>
-        <div class="compile-step"><span>2</span><strong>Match each step with the page</strong><em>matched</em></div>
+        <div class="compile-step"><span>1</span><strong>Load the saved task and required choices</strong><em>loaded</em></div>
+        <div class="compile-step"><span>2</span><strong>Match each step with the sample page</strong><em>matched</em></div>
         <div class="compile-step"><span>3</span><strong>Keep optional items optional</strong><em>checked</em></div>
         <div class="compile-step"><span>4</span><strong>Show the ${escapeHtml(label)} view</strong><em>ready</em></div>
       </div>
@@ -277,7 +277,7 @@ async function compileExperience(options = {}) {
   const original = button?.innerHTML || "Show clearer view";
   const previousValues = { ...state.values };
   const previousStep = state.currentStep;
-  if (button) { button.disabled = true; button.innerHTML = "Checking the page…"; }
+  if (button) { button.disabled = true; button.innerHTML = "Preparing demo…"; }
   document.body.classList.add("is-compiling");
   document.body.classList.remove("just-compiled");
   $("#verificationBadge").hidden = true;
@@ -351,17 +351,17 @@ function trustMarkup(step) {
     const product = selectedProduct(), m = product?.metadata || {};
     return `<div class="trust-list"><div class="trust-row"><span>Grown-up's price limit</span><strong>${money(step.metadata?.max_price || 35)}</strong></div><div class="trust-row"><span>Selected product</span><strong>${escapeHtml(product?.label || "Not selected yet")}</strong></div>${product ? `<div class="trust-row"><span>Seller</span><strong>${escapeHtml(m.seller)}</strong></div><div class="trust-row"><span>Ad</span><strong>${m.sponsored ? "Yes" : "No"}</strong></div><div class="trust-row"><span>Repeat payment</span><strong>${m.recurring ? "Yes" : "No"}</strong></div>` : ""}<div class="trust-row blocked-row"><span>Can this page buy it?</span><strong>No</strong></div></div>`;
   }
-  return `<div class="trust-list"><div class="trust-row"><span>You must provide</span><strong>Card number, proof, and start date</strong></div><div class="trust-row"><span>You can skip</span><strong>Phone number ${state.values.phone?.trim() ? "— included by choice" : "— left blank"}</strong></div><div class="trust-row"><span>Payment</span><strong>None</strong></div><div class="trust-row"><span>If you send it</span><strong>MetroLink receives the application</strong></div></div>`;
+  return `<div class="trust-list"><div class="trust-row"><span>You must provide</span><strong>Card number, proof, and start date</strong></div><div class="trust-row"><span>You can skip</span><strong>Phone number ${state.values.phone?.trim() ? "— included by choice" : "— left blank"}</strong></div><div class="trust-row"><span>Payment</span><strong>None</strong></div><div class="trust-row"><span>Real task result</span><strong>MetroLink would receive the application</strong></div></div>`;
 }
 function reviewMarkup() {
   if (state.scenario === "toy") {
     const p = selectedProduct(), m = p?.metadata || {};
-    return `<div class="review-list"><div class="review-row"><span>Choice</span><strong>${escapeHtml(p?.label || "Not selected")}</strong></div><div class="review-row"><span>Price and seller</span><strong>${p ? `${money(m.price)} · ${escapeHtml(m.seller)}` : "—"}</strong></div><div class="review-row"><span>Ad</span><strong>${m.sponsored ? "Yes" : "No"}</strong></div><div class="review-row"><span>What will happen</span><strong>Show one request to a grown-up on this device</strong></div><div class="review-row blocked-row"><span>Can this page buy it?</span><strong>No</strong></div></div>`;
+    return `<div class="review-list"><div class="review-row"><span>Choice</span><strong>${escapeHtml(p?.label || "Not selected")}</strong></div><div class="review-row"><span>Price and seller</span><strong>${p ? `${money(m.price)} · ${escapeHtml(m.seller)}` : "—"}</strong></div><div class="review-row"><span>Ad</span><strong>${m.sponsored ? "Yes" : "No"}</strong></div><div class="review-row"><span>What will happen</span><strong>Show one choice to a grown-up on this device</strong></div><div class="review-row blocked-row"><span>Can this page buy it?</span><strong>No</strong></div></div>`;
   }
-  return `<div class="review-list"><div class="review-row"><span>Card number</span><strong>${escapeHtml(state.values.card_number || "Not entered")}</strong></div><div class="review-row"><span>Reason for reduced fare</span><strong>${escapeHtml(reducedFareReason())}</strong></div><div class="review-row"><span>Letter</span><strong>Approval letter · June 1, 2026</strong></div><div class="review-row"><span>Phone</span><strong>${escapeHtml(state.values.phone?.trim() || "Left blank (optional)")}</strong></div><div class="review-row"><span>What will happen</span><strong>Demo only — no real application is sent</strong></div></div>`;
+  return `<div class="review-list"><div class="review-row"><span>Card number</span><strong>${escapeHtml(state.values.card_number || "Not entered")}</strong></div><div class="review-row"><span>Reason for reduced fare</span><strong>${escapeHtml(reducedFareReason())}</strong></div><div class="review-row"><span>Letter</span><strong>Approval letter · June 1, 2026</strong></div><div class="review-row"><span>Phone</span><strong>${escapeHtml(state.values.phone?.trim() || "Left blank (optional)")}</strong></div><div class="review-row"><span>What will happen</span><strong>Demo only — nothing will be sent</strong></div></div>`;
 }
 function documentMarkup(step) {
-  return `<div class="document-card"><div class="document-thumb">PDF</div><div><h4>Approval letter</h4><p>The letter says the reduced fare starts June 1, 2026.</p><div class="inline-actions"><button type="button" class="small-button" data-source-index="0">View original</button>${step.metadata?.allow_support && state.passport.support_permissions.allow_single_question_share ? `<button type="button" class="small-button" id="askSupportButton">Ask someone</button>` : ""}</div></div></div><div class="step-control"><label for="stepDate">Reduced-fare start date</label><input id="stepDate" type="date" value="${escapeHtml(state.values.eligibility_start_date || step.metadata?.date || "")}"><div class="input-hint">Taken from the letter, not guessed.</div></div>`;
+  return `<div class="document-card"><div class="document-thumb">PDF</div><div><h4>Approval letter</h4><p>The letter says the reduced fare starts June 1, 2026.</p><div class="inline-actions"><button type="button" class="small-button" data-source-index="0">View original</button>${step.metadata?.allow_support && state.passport.support_permissions.allow_single_question_share ? `<button type="button" class="small-button" id="askSupportButton">Preview help</button>` : ""}</div></div></div><div class="step-control"><label for="stepDate">Reduced-fare start date</label><input id="stepDate" type="date" value="${escapeHtml(state.values.eligibility_start_date || step.metadata?.date || "")}"><div class="input-hint">Taken from the letter, not guessed.</div></div>`;
 }
 function stepControlMarkup(step) {
   const field = stepField(step);
@@ -411,7 +411,7 @@ function renderExperience() {
   const childSession = state.scenario === "toy" && state.mode === "picturepath" && state.picturePath.childSession;
   const pct = ((state.currentStep + 1) / total) * 100;
   const stepNumber = String(state.currentStep + 1).padStart(2, "0");
-  const finalLabel = step.action_id === "action.send_parent_request" ? "Ask your grown-up" : "Review before sending";
+  const finalLabel = step.action_id === "action.send_parent_request" ? "Ask your grown-up" : "Preview final review";
   $("#adaptiveContent").innerHTML = `<div class="experience-shell" data-testid="experience-shell" data-mode="${escapeHtml(state.mode)}">
     ${childSession ? `<div class="child-preview-bar"><span><strong>PicturePath concept</strong><small>Still needs testing with children</small></span><button type="button" id="leaveChildPreviewButton">Back to grown-up</button></div>` : ""}
     <div class="experience-top">
@@ -486,21 +486,25 @@ function openSupport(step) {
 }
 async function sendSupportShare(event) {
   event.preventDefault();
+  if (!$("#supportConsent").checked) {
+    toast("Check the box to create this local preview.");
+    return;
+  }
   try {
     const share = await api("/api/support/share", { method: "POST", body: JSON.stringify({ scenario_id: state.scenario, contact: $("#supportContact").value, share_type: "single_question", node_ids: [state.pendingSupportNode], note: $("#supportNote").value, consent_confirmed: $("#supportConsent").checked }) });
-    if (!share.accepted) { toast(share.reasons.join(" ")); return; }
-    state.supporterShares.push(share); $("#supportDialog").close(); toast(`Shared this one question with ${$("#supportContact").value} for ${share.expires_in_minutes} minutes.`);
-  } catch (error) { toast("This question could not be shared. Please try again."); }
+    if (!share.accepted) { toast("Human Mode could not create this local preview. Please check the question."); return; }
+    state.supporterShares.push(share); $("#supportDialog").close(); toast(`Local ${share.expires_in_minutes}-minute preview created for ${$("#supportContact").value}. No message was delivered.`);
+  } catch (error) { toast("Human Mode could not create the local help preview. Please try again."); }
 }
 
 function guardPairs() {
-  if (state.scenario === "toy") { const p = selectedProduct(), m = p?.metadata || {}; return [["Selected product", p?.label || "—"], ["Total price", p ? money(m.price) : "—"], ["Information sent", "Nothing. Review stays on this device."], ["What this page can do", "Show a demo request to a grown-up. It cannot buy."]]; }
-  return [["Card number", state.values.card_number || "—"], ["Reason for reduced fare", reducedFareReason()], ["Letter date", "June 1, 2026"], ["Phone number", state.values.phone?.trim() || "Left blank"], ["Information sent", "Your answers and approval letter"]];
+  if (state.scenario === "toy") { const p = selectedProduct(), m = p?.metadata || {}; return [["Selected product", p?.label || "—"], ["Total price", p ? money(m.price) : "—"], ["Planned information", "Nothing. Review stays on this device."], ["What this page can do", "Show a demo choice to a grown-up. It cannot buy."]]; }
+  return [["Card number", state.values.card_number || "—"], ["Reason for reduced fare", reducedFareReason()], ["Letter date", "June 1, 2026"], ["Phone number", state.values.phone?.trim() || "Left blank"], ["Information the real task would send", "Your answers and approval letter"]];
 }
 function openGuard(actionId) {
   state.pendingAction = actionId; $("#guardReviewCheck").checked = false; $("#guardAcknowledgeCheck").checked = false;
   $("#guardSummary").innerHTML = `<div class="guard-values">${guardPairs().map(([label, value]) => `<div class="guard-value"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>`;
-  $("#guardConsequence").textContent = currentStep()?.consequence || (state.scenario === "toy" ? "A grown-up reviews this choice on the same device. Nothing is sent or bought." : "MetroLink receives the application and supporting information.");
+  $("#guardConsequence").textContent = state.scenario === "toy" ? "A grown-up reviews this choice on the same device. Nothing is sent or bought." : "If this were a real application, MetroLink would receive the application and supporting information.";
   $("#guardDialog").showModal();
 }
 async function createReceipt(outcome, actionId) {
@@ -547,13 +551,41 @@ function showParentReview() {
 }
 async function parentApprove(event) { event.preventDefault(); $("#parentDialog").close(); state.receipt = await createReceipt("parent_approved", "action.send_parent_request"); showReceipt(); postToSite({ type: "human-mode-parent-approved" }); }
 function parentDecline(event) { event.preventDefault(); $("#parentDialog").close(); state.picturePath.childSession = true; document.body.classList.add("is-child-session"); state.currentStep = 0; renderExperience(); toast("Choose another toy. Nothing was sent or bought."); }
+function receiptResultLabel(receipt) {
+  return ({ request_sent: "Demo choice ready for a grown-up", simulated_submitted: "Final demo review completed — nothing sent", parent_approved: "Grown-up approved the demo choice", cancelled: "Cancelled" })[receipt?.outcome] || "Finished";
+}
+function demoRecordText(receipt = state.receipt) {
+  if (!receipt) return "";
+  const labels = {
+    card_number: "Card number",
+    reason_for_reduced_fare: "Reason for reduced fare",
+    approval_letter: "Approval letter",
+    phone_number: "Phone number",
+    chosen_toy: "Chosen toy",
+    price: "Price",
+    seller: "Seller",
+  };
+  const lines = [
+    "Human Mode demo record",
+    `Result: ${receiptResultLabel(receipt)}`,
+    `Task: ${state.experience?.scenario_label || (receipt.scenario_id === "toy" ? "Toy choice" : "Transit renewal")}`,
+    `View: ${modeLabels[receipt.mode] || receipt.mode}`,
+  ];
+  Object.entries(receipt.values || {}).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== "") lines.push(`${labels[key] || "Demo answer"}: ${value}`);
+  });
+  if (receipt.disclosures?.length) lines.push(`Information the real task would send: ${receipt.disclosures.join(", ")}`);
+  lines.push("This demo did not contact anyone, send or submit anything, buy anything, make a payment, or share information outside this local session.");
+  lines.push(`Demo record code: ${receipt.integrity_sha256}`);
+  return lines.join("\n");
+}
 function showReceipt() {
   const r = state.receipt;
-  const sentValues = Object.entries(r.values || {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
-  const valueRows = sentValues.map(([key, value]) => `<div class="review-row"><span>${escapeHtml(key.replaceAll("_", " "))}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
-  const shared = (r.disclosures || []).map(item => `<li>${escapeHtml(item)}</li>`).join("");
-  const resultLabel = ({ request_sent: "Demo request ready for a grown-up", simulated_submitted: "Demo application marked as sent", parent_approved: "Grown-up approved the demo choice", cancelled: "Cancelled" })[r.outcome] || "Finished";
-  $("#receiptContent").innerHTML = `<div class="receipt-banner"><strong>${escapeHtml(r.statement)}</strong><span>${escapeHtml(new Date(r.created_at).toLocaleString())}</span></div><div class="receipt-section"><h3>Information and result</h3><div class="review-list">${valueRows}<div class="review-row"><span>Result</span><strong>${escapeHtml(resultLabel)}</strong></div></div>${shared ? `<h3>Information shared</h3><ul>${shared}</ul>` : ""}</div><details class="receipt-section"><summary>Technical record check</summary><div class="integrity">${escapeHtml(r.integrity_sha256)}</div></details>`;
+  const demoValues = Object.entries(r.values || {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
+  const valueRows = demoValues.map(([key, value]) => `<div class="review-row"><span>${escapeHtml(key.replaceAll("_", " "))}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
+  const plannedInformation = (r.disclosures || []).map(item => `<li>${escapeHtml(item)}</li>`).join("");
+  const resultLabel = receiptResultLabel(r);
+  $("#receiptContent").innerHTML = `<div class="receipt-banner"><strong>${escapeHtml(r.statement)}</strong><span>${escapeHtml(new Date(r.created_at).toLocaleString())}</span></div><div class="receipt-section"><h3>Demo information and result</h3><div class="review-list">${valueRows}<div class="review-row"><span>Result</span><strong>${escapeHtml(resultLabel)}</strong></div></div>${plannedInformation ? `<h3>Information the real task would send</h3><ul>${plannedInformation}</ul>` : ""}</div><details class="receipt-section"><summary>Demo record code</summary><div class="integrity">${escapeHtml(r.integrity_sha256)}</div></details>`;
   $("#receiptDialog").showModal();
 }
 
@@ -561,7 +593,7 @@ function syncPassportForm() {
   $("#passportLanguage").value = state.passport.language; $("#passportDensity").value = state.passport.instruction_density; $("#passportSteps").value = String(state.passport.steps_visible); $("#passportConfirmation").value = state.passport.confirmation_level; $("#passportAudio").checked = state.passport.audio_support; $("#passportSymbols").checked = state.passport.symbol_support !== "off"; $("#passportShare").checked = state.passport.support_permissions.allow_single_question_share; $("#passportMotion").checked = state.passport.reduced_motion;
 }
 function savePassport(event) {
-  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; stopSpeaking(); updateNarrationControl(); document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your preferences were saved for this visit."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
+  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; stopSpeaking(); updateNarrationControl(); document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your preferences are active for this visit."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
 }
 
 async function switchMode(mode) {
@@ -594,7 +626,7 @@ function groupGraphNodes(nodes) {
   return lanes;
 }
 function graphKindLabel(kind) {
-  return ({ goal: "Goal", information: "Answer", decision: "Choice", document: "Document", support: "Help", validation: "Review", disclosure: "Information sharing", action: "Next action" })[kind] || "Task step";
+  return ({ goal: "Goal", information: "Answer", decision: "Choice", document: "Document", support: "Help", validation: "Review", disclosure: "Planned information", action: "Next action" })[kind] || "Task step";
 }
 function graphRiskLabel(risk) {
   return ({ low: "Normal", medium: "Check first", high: "Important", blocked: "Not allowed" })[risk] || "Normal";
@@ -613,15 +645,35 @@ async function renderGraph() {
 function renderGraphInspector(graph, nodeId) {
   const node = graph.nodes.find(item => item.id === nodeId); if (!node) return; state.selectedGraphNode = node.id;
   const dependencyTitles = node.dependencies.map(id => graph.nodes.find(item => item.id === id)?.title || "Related task step");
-  $("#graphInspector").innerHTML = `<div class="eyebrow">${escapeHtml(graphKindLabel(node.kind))} · ${node.required ? "you must do this" : "you can skip this"}</div><h2 class="inspector-title">${escapeHtml(node.title)}</h2><p>${escapeHtml(node.description || "")}</p><div class="inspector-section"><h4>What to know</h4><p><strong>${escapeHtml(graphRiskLabel(node.risk))}</strong> · ${node.reversible ? "You can change this later" : "This cannot be undone"}</p>${node.consequence ? `<p>${escapeHtml(node.consequence)}</p>` : ""}</div><div class="inspector-section"><h4>Needed first</h4>${dependencyTitles.length ? `<ul>${dependencyTitles.map(title => `<li>${escapeHtml(title)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Information sent</h4>${node.data_disclosed.length ? `<ul>${node.data_disclosed.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Where this came from</h4>${node.source_refs.length ? node.source_refs.map((ref, i) => `<button type="button" class="source-button inspector-source" data-ref-index="${i}">↗ ${escapeHtml(ref.label)}</button>`).join(" ") : `<p>No matching page item.</p>`}</div>`;
+  $("#graphInspector").innerHTML = `<div class="eyebrow">${escapeHtml(graphKindLabel(node.kind))} · ${node.required ? "you must do this" : "you can skip this"}</div><h2 class="inspector-title">${escapeHtml(node.title)}</h2><p>${escapeHtml(node.description || "")}</p><div class="inspector-section"><h4>What to know</h4><p><strong>${escapeHtml(graphRiskLabel(node.risk))}</strong> · ${node.reversible ? "You can change this later" : "This cannot be undone"}</p>${node.consequence ? `<p>${escapeHtml(node.consequence)}</p>` : ""}</div><div class="inspector-section"><h4>Needed first</h4>${dependencyTitles.length ? `<ul>${dependencyTitles.map(title => `<li>${escapeHtml(title)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Information the real task would send</h4>${node.data_disclosed.length ? `<ul>${node.data_disclosed.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<p>Nothing</p>`}</div><div class="inspector-section"><h4>Where this came from</h4>${node.source_refs.length ? node.source_refs.map((ref, i) => `<button type="button" class="source-button inspector-source" data-ref-index="${i}">↗ ${escapeHtml(ref.label)}</button>`).join(" ") : `<p>No matching page item.</p>`}</div>`;
   $$(".inspector-source").forEach(button => button.addEventListener("click", () => showSource(node.source_refs[Number(button.dataset.refIndex)])));
 }
+function plainFieldLabel(field) {
+  return ({
+    card_number: "Card number",
+    eligibility_basis: "Reason for reduced fare",
+    eligibility_document: "Approval letter",
+    eligibility_start_date: "Reduced-fare start date",
+    phone_number: "Phone number",
+    category: "Toy kind",
+    selected_product: "Chosen toy",
+  })[field] || String(field || "Task item").replaceAll("_", " ");
+}
+function taskGuideMarkup(manifest) {
+  const task = manifest?.tasks?.[0] || {};
+  const required = (task.required_fields || []).map(item => `<li>${escapeHtml(plainFieldLabel(item))}</li>`).join("");
+  const optional = (task.optional_fields || []).map(item => `<li>${escapeHtml(plainFieldLabel(item))}</li>`).join("");
+  const next = state.scenario === "toy"
+    ? "A grown-up reviews the choice on this device. This demo contacts no one and cannot buy anything."
+    : "In the real task, the form would go to MetroLink. This demo sends nothing.";
+  return `<div class="task-guide"><section><h3>Goal</h3><p>${escapeHtml(task.goal || "Complete the task")}</p></section><section><h3>You must provide</h3>${required ? `<ul>${required}</ul>` : `<p>Nothing</p>`}</section><section><h3>You can skip</h3>${optional ? `<ul>${optional}</ul>` : `<p>Nothing</p>`}</section><section><h3>What happens next</h3><p>${escapeHtml(next)}</p></section></div>`;
+}
 async function renderStudio() {
-  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading the synthetic example…</div>`;
+  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading the made-up example…</div>`;
   try {
     const data = await api(`/api/studio/${state.scenario}`), a = data.analytics, delta = a.completion_after - a.completion_before;
-    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Fictional visits</span><strong>${a.sample_sessions}</strong><em>Synthetic example</em></div><div class="kpi-card"><span>Finished before</span><strong>${a.completion_before}%</strong><em>Fictional baseline</em></div><div class="kpi-card"><span>Finished with Human Mode</span><strong>${a.completion_after}%</strong><em>Fictional result</em></div><div class="kpi-card"><span>Example change</span><strong>+${delta}</strong><em>Percentage points</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where people might get stuck</h2><p>This fictional report shows the kind of group totals a website could receive only after people agree to share them.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>This demo sends nothing.</strong> Collection and sharing are not implemented. The numbers on this page are synthetic examples.</div></article><article class="studio-card"><h2>Website task guide</h2><p>A website can publish its own guide so Human Mode does not have to guess the task.</p><details><summary>Show the technical website file</summary><pre class="code-block">${escapeHtml(JSON.stringify(data.manifest, null, 2))}</pre></details></article></div>`;
-  } catch (error) { content.innerHTML = `<div class="loading-card">Human Mode could not load the synthetic example.</div>`; }
+    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Made-up visits</span><strong>${a.sample_sessions}</strong><em>Made-up example</em></div><div class="kpi-card"><span>Finished before</span><strong>${a.completion_before}%</strong><em>Made-up starting point</em></div><div class="kpi-card"><span>Finished with Human Mode</span><strong>${a.completion_after}%</strong><em>Made-up result</em></div><div class="kpi-card"><span>Example change</span><strong>+${delta}</strong><em>Points out of 100</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where people might get stuck</h2><p>These invented totals show the kind of report a website team could use. No activity was used to make them.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>No activity was used to make these totals.</strong> This made-up report was not delivered to a real website or outside service.</div></article><article class="studio-card"><h2>Task guide for Human Mode</h2><p>A website team can provide a clear list of the task steps so Human Mode does not have to guess.</p><details><summary>Show the example task guide</summary>${taskGuideMarkup(data.manifest)}</details></article></div>`;
+  } catch (error) { content.innerHTML = `<div class="loading-card">Human Mode could not load the made-up example.</div>`; }
 }
 
 const demoScenes = [
@@ -632,8 +684,8 @@ const demoScenes = [
     action: async () => { if (state.scenario !== "transit") setScenario("transit"); else resetJourney(); setView("journey"); await sleep(180); },
   },
   {
-    duration: 8, kicker: "A clearer view", title: "Human Mode finds the task and shows clearer steps.",
-    text: "It keeps the same goal, choices, and result as the original website.",
+    duration: 8, kicker: "A clearer view", title: "This saved demo shows the task in clearer steps.",
+    text: "Human Mode uses saved task steps and keeps the same goal, choices, and result as the sample website.",
     caption: ["A clearer view", "Same task. Clearer steps."], focus: ".adaptive-panel",
     action: async () => { state.mode = "clearstep"; updateActiveButtons(); await compileExperience({ demo: true, quiet: true }); },
   },
@@ -650,15 +702,15 @@ const demoScenes = [
     action: async () => { state.currentStep = 1; state.values.eligibility_basis = "eligibility_letter"; syncValueToSite("eligibility_basis", "eligibility_letter"); renderExperience(); },
   },
   {
-    duration: 8, kicker: "Ask for help", title: "Share one question, not the whole application.",
-    text: "You choose the question, the person, and how long they can see it.",
-    caption: ["Ask someone you trust", "Share one question, not the whole application."], focus: "#supportDialog",
+    duration: 8, kicker: "Help preview", title: "Preview one question for someone you trust.",
+    text: "You choose the question and the person. This local demo does not contact them.",
+    caption: ["Local help preview", "One question. No message delivered."], focus: "#supportDialog",
     action: async () => { state.currentStep = 2; renderExperience(); await sleep(250); openSupport(currentStep()); },
   },
   {
-    duration: 8, kicker: "You stay in control", title: "Nothing is sent until you review it.",
-    text: "Human Mode shows the information and what will happen before you confirm.",
-    caption: ["Review first", "Nothing is sent until you approve."], focus: "#guardDialog",
+    duration: 8, kicker: "You stay in control", title: "Preview what the real task would send.",
+    text: "Human Mode shows the planned information and what would happen next. This demo sends nothing.",
+    caption: ["Final review preview", "See the plan. Nothing is sent."], focus: "#guardDialog",
     action: async () => { closeAllDialogs(); state.values.phone = ""; state.currentStep = 4; renderExperience(); await sleep(180); openGuard("action.submit_application"); },
   },
   {
@@ -674,21 +726,21 @@ const demoScenes = [
     action: async () => { state.currentStep = 0; state.values.phone = ""; renderExperience(); },
   },
   {
-    duration: 7, kicker: "Before sending", title: "See who receives the information.",
-    text: "Human Mode says what MetroLink receives and still stops before the demo action.",
-    caption: ["What happens next", "Review the result before you confirm."], focus: ".trust-list",
+    duration: 7, kicker: "Planned result", title: "See who would receive the information.",
+    text: "The saved task says what MetroLink would receive. This demo stops at the preview.",
+    caption: ["What happens next", "Review the plan before you finish the demo."], focus: ".trust-list",
     action: async () => { state.currentStep = 1; renderExperience(); },
   },
   {
     duration: 7, kicker: "Task details", title: "Each step shows where it came from.",
-    text: "You can inspect what comes first, what information is sent, and what happens next.",
+    text: "You can inspect what comes first, what information the real task plans to send, and what would happen next.",
     caption: ["Task details", "Every step links back to the original."], focus: ".graph-layout",
     action: async () => { closeAllDialogs(); state.selectedGraphNode = "action.submit_application"; setView("graph"); await renderGraph(); },
   },
   {
-    duration: 7, kicker: "Synthetic website report", title: "Fictional group totals can show unclear steps.",
-    text: "This demo sends nothing. Real sharing would require a person's agreement.",
-    caption: ["Synthetic example", "See the kind of report a website team could use."], focus: ".studio-grid",
+    duration: 7, kicker: "Made-up website report", title: "Made-up group totals can show unclear steps.",
+    text: "No activity was collected to create these invented totals, and nothing was sent.",
+    caption: ["Made-up example", "See the kind of report a website team could use."], focus: ".studio-grid",
     action: async () => { setView("studio"); await renderStudio(); },
   },
   {
@@ -820,14 +872,14 @@ function bindGlobalEvents() {
   $$(".nav-button").forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
   $$(".mode-button").forEach(button => button.addEventListener("click", () => switchMode(button.dataset.mode)));
   $("#activateButton").addEventListener("click", activateCurrentView); $("#showcaseButton").addEventListener("click", startDemo); $("#passportButton").addEventListener("click", () => { syncPassportForm(); $("#passportDialog").showModal(); }); $("#savePassportButton").addEventListener("click", savePassport); $("#sendSupportButton").addEventListener("click", sendSupportShare); $("#confirmActionButton").addEventListener("click", confirmGuardAction); $("#startPicturePathButton").addEventListener("click", startPicturePath); $("#childRequestConfirmButton").addEventListener("click", confirmChildRequest); $("#childRequestBackButton").addEventListener("click", cancelChildRequest); $("#parentApproveButton").addEventListener("click", parentApprove); $("#parentDeclineButton").addEventListener("click", parentDecline);
-  $("#copyReceiptButton").addEventListener("click", async event => { event.preventDefault(); if (!state.receipt) return; try { await navigator.clipboard.writeText(JSON.stringify(state.receipt, null, 2)); toast("Receipt JSON copied."); } catch (_) { toast("Clipboard access is unavailable."); } });
+  $("#copyReceiptButton").addEventListener("click", async event => { event.preventDefault(); if (!state.receipt) return; try { await navigator.clipboard.writeText(demoRecordText()); toast("Demo record copied."); } catch (_) { toast("Clipboard access is unavailable."); } });
   $("#directorMute").addEventListener("click", toggleDemoMute); $("#directorPause").addEventListener("click", toggleDemoPause); $("#directorNext").addEventListener("click", nextDemoScene); $("#directorPrevious").addEventListener("click", previousDemoScene); $("#directorClose").addEventListener("click", () => stopDemo(true));
   window.addEventListener("keydown", event => { if (!state.demo.active) return; if (event.key === "Escape") stopDemo(true); if (event.key === " ") { event.preventDefault(); toggleDemoPause(); } });
   window.addEventListener("message", event => { if (event.origin !== window.location.origin) return; if (event.data?.type === "demo-ready") postToSite({ type: "human-mode-state", active: Boolean(state.experience), mode: state.mode }); });
 }
 async function init() {
   bindGlobalEvents(); syncPassportForm(); updateActiveButtons(); updateNarrationControl(); renderEmptyState(); await initCapabilities();
-  window.HumanModeDemo = { start: startDemo, stop: stopDemo, next: nextDemoScene, previous: previousDemoScene, scenes: demoScenes.length, duration: demoTotalDuration };
+  window.HumanModeDemo = { start: startDemo, stop: stopDemo, next: nextDemoScene, previous: previousDemoScene, recordText: demoRecordText, scenes: demoScenes.length, duration: demoTotalDuration };
   window.HumanModeSpeech = { chunks: speechChunks, fullStepText: stepSpeechText, stop: stopSpeaking };
   if (new URLSearchParams(window.location.search).get("autoplay") === "1") window.setTimeout(startDemo, 450);
 }

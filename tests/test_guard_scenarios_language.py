@@ -86,9 +86,9 @@ def test_share_messages_are_plain_and_keep_one_item_scope() -> None:
         share_request("info.benefit_start_date", consent_confirmed=True)
     )
 
-    assert no_consent.reasons == ["Check the box to share this one question."]
-    assert missing.reasons == ["That question could not be found."]
-    assert shared.reasons == ["Only this question or field is shared."]
+    assert no_consent.reasons == ["Check the box to create this local preview."]
+    assert missing.reasons == ["That question is not available in this local preview."]
+    assert shared.reasons == ["A local preview of this one question is ready on this device."]
     assert shared.visible_scope == ["info.benefit_start_date"]
 
 
