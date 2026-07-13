@@ -6,19 +6,19 @@
       "id": "INV-PRIV-001",
       "statement": "Live capture contains no field values.",
       "enforced_by": ["LiveElement extra=forbid", "content.js omits value property", "privacy.values_transmitted=false"],
-      "tests": ["test_live_element_rejects_raw_value_property", "test_live_snapshot_rejects_values_transmitted_true", "scripts/live_adapter_smoke.py"]
+      "tests": ["test_live_element_rejects_raw_value_property", "test_live_snapshot_rejects_values_transmitted_true", "scripts/live_adapter_smoke.py", "scripts/extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-PRIV-002",
       "statement": "Query parameters, fragments, and credentials do not leave the page.",
       "enforced_by": ["sanitize_public_url", "content.js sanitizeUrl"],
-      "tests": ["test_live_snapshot_strips_query_and_fragment", "scripts/live_adapter_smoke.py"]
+      "tests": ["test_live_snapshot_strips_query_and_fragment", "scripts/live_adapter_smoke.py", "scripts/extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-AUTH-001",
       "statement": "Live compilation has zero external action authority.",
       "enforced_by": ["action_id=null", "metadata.read_only=true", "extension forbidden-operation check"],
-      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_live_compile_api", "scripts/validate_extension.py"]
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_live_compile_api", "scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-SEM-001",
@@ -36,7 +36,7 @@
       "id": "INV-EXT-001",
       "statement": "The extension uses least-privilege, explicit-action access.",
       "enforced_by": ["MV3 manifest", "no content_scripts", "optional_host_permissions"],
-      "tests": ["scripts/validate_extension.py"]
+      "tests": ["scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-CHILD-001",
@@ -50,7 +50,7 @@
     "browser_harness": ["zero-value capture", "source highlight", "side-panel render"],
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
-    "true_extension": ["HM-041 pending"],
+    "true_extension": ["HM-041 pass", "evidence/extension_e2e.json", "mapped synthetic non-local origin", "operator browser-chrome gestures with automated assertions"],
     "live_model": ["HM-044 authorization blocked"]
   }
 }

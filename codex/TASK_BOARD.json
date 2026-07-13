@@ -2,20 +2,21 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-13T03:03:49Z",
+  "updated_at": "2026-07-13T04:12:29Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
       "id": "HM-041",
       "title": "Run a true unpacked-extension end-to-end smoke",
       "priority": "P0",
-      "status": "ready",
+      "status": "completed",
       "lane": "extension-runtime",
       "parallelizable": true,
       "dependencies": [],
       "allowed_paths": [
         "browser_extension/**",
         "scripts/extension_e2e.py",
+        "scripts/validate_handoff.py",
         "evidence/**",
         "codex/**",
         "docs/RELEASE_NOTES_v0_4.md"

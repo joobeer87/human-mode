@@ -19,6 +19,8 @@ Never captured:
 
 Password controls are represented only as `sensitive-omitted`; hidden controls are counted and omitted.
 
+The toolbar action briefly stores only the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. It does not store the page path, query, fragment, field content, or website session storage. The record is used only to connect the user-opened side panel to the active page before permission is granted.
+
 ## Authority boundary
 
 The v0.4 live adapter has zero website action authority. Every compiled step has:
@@ -27,7 +29,9 @@ The v0.4 live adapter has zero website action authority. Every compiled step has
 {"read_only": true, "action_id": null}
 ```
 
-The extension contains no command that clicks, fills, submits, purchases, deletes, navigates, or sends external communication. Source highlighting is the only page mutation, and it changes presentation only after a user presses **Show on original page**.
+The extension contains no command that clicks, fills, submits, purchases, deletes, navigates, or sends external communication. Source highlighting is the only page mutation. Its style and class are extension-owned, visual only, added after the user presses **Show on original page**, and removed by the same side-panel control.
+
+HM-041's installed-extension evidence uses privacy-safe crops only. The source crop contains the highlighted action element, and the second crop contains only the installed side panel below browser chrome. Raw page values are not retained in screenshot evidence.
 
 ## Website relationship
 

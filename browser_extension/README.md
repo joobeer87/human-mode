@@ -9,6 +9,7 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 3. It injects `content.js` into the active tab and captures visible structure, labels, required state, and choice labels.
 4. It sends the redacted snapshot to the local Human Mode API.
 5. It renders a source-linked, read-only path and can highlight the exact original element on request.
+6. The same control removes the extension-owned visual highlight; the source task is never used for the user.
 
 ## What it never does
 
@@ -25,6 +26,7 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose this `browser_extension/` directory.
 5. Open an `http` or `https` page and select the Human Mode toolbar action.
+6. Press **Make my view**. The browser requests access only to that page's origin; access is absent until the user allows it.
 
 The backend defaults to `http://127.0.0.1:8000`. Change it under **Local runtime settings** in the side panel.
 
@@ -33,6 +35,9 @@ The backend defaults to `http://127.0.0.1:8000`. Change it under **Local runtime
 ```bash
 python scripts/validate_extension.py
 python scripts/live_adapter_smoke.py
+python scripts/extension_e2e.py --check-evidence
 ```
 
 The smoke harness executes the production capture, compile, proof, source-highlight, and side-panel rendering logic without granting real action authority.
+
+`python scripts/extension_e2e.py` launches a fresh headed Playwright Chromium profile, loads this directory as the real unpacked MV3 extension, and maps the synthetic `northstar.test` origin to the local runtime. An operator performs the browser-chrome toolbar, permission, highlight, and removal gestures while the runner verifies the request and result. It is a focused synthetic proof, not an arbitrary-website reliability claim. The retained local screenshots are privacy-safe crops: the highlighted action element and the installed side-panel content only.

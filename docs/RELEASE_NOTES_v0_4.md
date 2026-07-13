@@ -11,6 +11,9 @@
 - Exact source highlighting on user request.
 - Optional GPT-5.6 wording pass with deterministic semantic re-verification.
 - Synthetic unknown-page fixture and visual browser evidence.
+- True unpacked-MV3 proof in a fresh Windows Playwright Chromium profile against a mapped synthetic non-local origin.
+- Exact active-origin permission evidence, seven absent privacy canaries, seven passing checks, and thirteen read-only steps with `action_id=null`.
+- Extension-owned source highlighting that is visible on request and removable from the same side-panel control.
 - Two additional JSON Schemas.
 - Plain-language regression checks for the adult UI and a separate short PicturePath vocabulary.
 - A deterministic guard that rejects technical, overlong, or false-action model wording.
@@ -30,7 +33,7 @@ Field values are never inspected or serialized. Hidden controls are omitted. Pas
 
 ## Honest limitations
 
-Production scripts pass in the focused browser harness, but the real toolbar-to-side-panel unpacked-extension journey has not run yet. A fresh registry check did not reproduce the older managed-policy evidence, so HM-041 must test the current browser before claiming a policy block.
+The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
 
 The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
 

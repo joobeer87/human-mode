@@ -1,6 +1,6 @@
 # Known Limitations
 
-1. **No true unpacked-extension smoke yet.** The production scripts pass in the browser harness, but HM-041's installed-extension runner is still missing and the real toolbar-to-side-panel journey has not run. A fresh registry check did not reproduce the older managed-policy evidence, so policy must not be cited as the current blocker until it is tested again.
+1. **True-extension proof remains scoped.** HM-041 passed with the unpacked MV3 package in a fresh Windows Playwright Chromium profile against a mapped synthetic non-local origin. Toolbar, permission, highlight, and removal were operator gestures while the runner asserted the sanitized origin, payload privacy, read-only result, visible highlight, and cleanup. This is not a fully unattended browser-chrome test or evidence of arbitrary public-site reliability. See `evidence/extension_e2e.json`.
 2. **DOM-first capture.** The adapter uses accessible labels available through DOM APIs. It does not yet fuse a browser accessibility-tree snapshot or rendered screenshot.
 3. **Element-level decisions.** Radio groups are currently represented as individual controls rather than one semantic group.
 4. **Capture IDs are not yet stable across sessions.** Graph identity is stable per source URL and goal, but source-node IDs can depend on current element IDs/order.

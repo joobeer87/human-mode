@@ -1,7 +1,7 @@
 (() => {
   class UserMessage extends Error {}
   const $ = (selector) => document.querySelector(selector);
-  const state = { result: null, tabId: null, backend: "http://127.0.0.1:8000" };
+  const state = { result: null, tabId: null, backend: "http://127.0.0.1:8000", highlightedSourceButton: null };
   const elements = {
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
     goal: $("#goalInput"), backend: $("#backendInput"), saveBackend: $("#saveBackendButton"),
@@ -55,8 +55,22 @@
       source.type = "button";
       source.addEventListener("click", async () => {
         try {
+          if (state.highlightedSourceButton === source) {
+            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" });
+            if (cleared?.ok) {
+              text(source, "Show on original page ↗");
+              state.highlightedSourceButton = null;
+              setStatus("The highlight was removed from the original page.");
+              return;
+            }
+          }
           const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: step.metadata?.source_selector });
-          setStatus(response?.ok ? "The matching item is highlighted on the original page." : response?.reason || "The matching item could not be highlighted.");
+          if (response?.ok) {
+            if (state.highlightedSourceButton) text(state.highlightedSourceButton, "Show on original page ↗");
+            text(source, "Remove highlight");
+            state.highlightedSourceButton = source;
+            setStatus("The matching item is highlighted on the original page.");
+          } else setStatus(response?.reason || "The matching item could not be highlighted.");
         } catch { setStatus("The matching item could not be highlighted.", "error"); }
       });
       card.append(source);
@@ -90,10 +104,24 @@
 
   const activeTab = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id || !tab.url) throw new UserMessage("Open a normal website first.");
-    const parsed = new URL(tab.url);
-    if (!["http:", "https:"].includes(parsed.protocol)) throw new UserMessage("Open a normal website first.");
-    return { ...tab, originPattern: `${parsed.origin}/*` };
+    if (!tab?.id) throw new UserMessage("Open a normal website first.");
+    let pageLocation;
+    if (tab.url) {
+      const parsed = new URL(tab.url);
+      pageLocation = { protocol: parsed.protocol, origin: parsed.origin };
+    } else {
+      const stored = await chrome.storage.session.get("humanModeActivePage");
+      const remembered = stored.humanModeActivePage;
+      if (remembered?.tabId === tab.id && remembered.origin) {
+        const parsed = new URL(remembered.origin);
+        pageLocation = { protocol: parsed.protocol, origin: parsed.origin };
+      }
+    }
+    if (!pageLocation) throw new UserMessage("Open Human Mode from the toolbar on this page, then try again.");
+    if (!["http:", "https:"].includes(pageLocation?.protocol) || !pageLocation?.origin) {
+      throw new UserMessage("Open a normal website first.");
+    }
+    return { ...tab, originPattern: `${pageLocation.origin}/*` };
   };
 
   const captureCurrentPage = async () => {

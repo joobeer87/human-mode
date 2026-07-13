@@ -1,0 +1,66 @@
+{
+  "browser": {
+    "distribution": "Playwright Chromium",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+  },
+  "compile": {
+    "all_action_id_null": true,
+    "all_metadata_read_only": true,
+    "page_checks_passed": 7,
+    "page_checks_total": 7,
+    "step_count": 13
+  },
+  "errors": [],
+  "extension": {
+    "id": "fogoeghkikojkgfnlbdnabekmmomcckj",
+    "manifest_version": 3,
+    "panel_open_strategy": "chrome.action user gesture calls chrome.sidePanel.open for the active tab",
+    "version": "0.4.0"
+  },
+  "highlight": {
+    "extension_owned_style": true,
+    "source_selector": "#sendApplication",
+    "user_removed": true,
+    "visible_outline": true,
+    "window_capture": "pass"
+  },
+  "interaction": "browser-chrome toolbar and permission gestures performed by the operator while the runner observed extension state",
+  "journey": {
+    "compile_request_from_extension_observed": true,
+    "real_sidepanel_used": true,
+    "result_step_count": 13,
+    "toolbar_action_recorded_sanitized_origin": true
+  },
+  "permission": {
+    "after_user_action": true,
+    "before_user_action": false,
+    "granted_nonlocal_origins": [
+      "http://northstar.test:8041/*"
+    ],
+    "only_active_origin_added": true
+  },
+  "privacy": {
+    "all_canaries_absent": true,
+    "canaries_checked": 7,
+    "compile_request_observed": true,
+    "forbidden_capture_keys_absent": true,
+    "hidden_controls_omitted": 1,
+    "password_controls_sensitive_omitted": 1,
+    "query_and_fragment_absent": true,
+    "values_transmitted": false
+  },
+  "recorded_at": "2026-07-13T04:02:50.884123Z",
+  "runtime": "true unpacked MV3 in a fresh Playwright Chromium persistent profile",
+  "schema_version": "human-mode-extension-e2e/1.0",
+  "screenshot_privacy": {
+    "privacy_safe_crop": true,
+    "raw_page_values_not_retained": true
+  },
+  "screenshots": [
+    "evidence/screenshots/11_extension_source_highlight.png",
+    "evidence/screenshots/12_extension_installed_sidepanel.png"
+  ],
+  "source": "http://northstar.test:8041/demo/live",
+  "status": "pass",
+  "task": "HM-041"
+}

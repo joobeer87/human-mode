@@ -1,11 +1,15 @@
-const openPanelForTab = async (tab) => {
+const rememberActiveOrigin = (tab) => {
   if (!tab?.id) return;
-  await chrome.sidePanel.setOptions({ tabId: tab.id, path: "sidepanel.html", enabled: true });
-  await chrome.sidePanel.open({ tabId: tab.id });
+  try {
+    const parsed = new URL(tab.url || "");
+    if (["http:", "https:"].includes(parsed.protocol)) {
+      chrome.storage.session.set({ humanModeActivePage: { tabId: tab.id, origin: parsed.origin } });
+    }
+  } catch { /* Keep only a sanitized http(s) origin when the browser provides one. */ }
 };
 
-chrome.runtime.onInstalled.addListener(async () => {
-  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+chrome.action.onClicked.addListener((tab) => {
+  if (!tab?.id) return;
+  rememberActiveOrigin(tab);
+  chrome.sidePanel.open({ tabId: tab.id }).catch((error) => console.error("Human Mode could not open its side panel.", error));
 });
-
-chrome.action.onClicked.addListener(openPanelForTab);

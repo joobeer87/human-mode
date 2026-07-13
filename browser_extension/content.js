@@ -177,12 +177,33 @@
     };
   };
 
+  const HIGHLIGHT_CLASS = "human-mode-live-highlight";
+  const HIGHLIGHT_STYLE_ID = "human-mode-live-highlight-style";
+  const HIGHLIGHT_CSS = `
+    .${HIGHLIGHT_CLASS} {
+      outline: 5px solid #ffbd2e !important;
+      outline-offset: 5px !important;
+      box-shadow: 0 0 0 10px rgba(255, 189, 46, .23) !important;
+      border-radius: 10px !important;
+    }
+  `;
+
+  const clearHighlight = () => {
+    document.querySelectorAll(`.${HIGHLIGHT_CLASS}`).forEach((node) => node.classList.remove(HIGHLIGHT_CLASS));
+    document.getElementById(HIGHLIGHT_STYLE_ID)?.remove();
+    return { ok: true };
+  };
+
   const highlight = (selector) => {
-    document.querySelectorAll(".human-mode-live-highlight").forEach((node) => node.classList.remove("human-mode-live-highlight"));
+    clearHighlight();
     let target;
     try { target = document.querySelector(selector); } catch { return { ok: false, reason: "Invalid source selector" }; }
     if (!target) return { ok: false, reason: "Source element is no longer present" };
-    target.classList.add("human-mode-live-highlight");
+    const style = document.createElement("style");
+    style.id = HIGHLIGHT_STYLE_ID;
+    style.textContent = HIGHLIGHT_CSS;
+    document.documentElement.append(style);
+    target.classList.add(HIGHLIGHT_CLASS);
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     return { ok: true, selector };
   };
@@ -197,9 +218,13 @@
       sendResponse(highlight(message.selector));
       return false;
     }
+    if (message?.type === "HM_CLEAR_HIGHLIGHT") {
+      sendResponse(clearHighlight());
+      return false;
+    }
     return false;
   });
 
   // Inspectable, side-effect-free functions for deterministic browser-harness validation.
-  window.__HumanModeLiveTest = Object.freeze({ capturePage, sanitizeUrl, highlight });
+  window.__HumanModeLiveTest = Object.freeze({ capturePage, sanitizeUrl, highlight, clearHighlight });
 })();

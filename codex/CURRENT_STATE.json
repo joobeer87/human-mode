@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-13T03:46:00Z",
+  "updated_at": "2026-07-13T04:12:29Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -24,8 +24,8 @@
     "model_wording_plain_language_gate": "pass",
     "index_bound_publication_scan": "pass",
     "byte_stable_generated_artifacts": "pass_24_files",
-    "public_receipt_v2_workflow": "implemented_new_attestation_required_after_hm051_merge",
-    "true_unpacked_mv3_runtime": "not_run",
+    "public_receipt_v2_workflow": "implemented_attestation_commit_pending",
+    "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
   "local_repository_setup": {
@@ -34,7 +34,7 @@
     "public_repository_scan": "pass_134_indexed_blobs_after_source_commit",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
-    "true_unpacked_mv3_runtime": "not_run"
+    "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
   },
   "validation": {
     "unit_and_api_tests": {
@@ -60,6 +60,12 @@
     "extension_static_contract": {
       "status": "pass",
       "script": "scripts/validate_extension.py"
+    },
+    "true_unpacked_mv3_runtime": {
+      "status": "pass_true_unpacked_mv3",
+      "report": "evidence/extension_e2e.json",
+      "browser": "Playwright Chromium 148",
+      "interaction": "Operator performed toolbar, permission, highlight, and removal gestures; the runner asserted capture, privacy, authority, and visible state."
     },
     "public_language_contract": {
       "status": "pass",
@@ -93,6 +99,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-041",
+  "recommended_next_task": "HM-053",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

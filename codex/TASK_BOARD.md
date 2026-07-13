@@ -2,7 +2,7 @@
 
 | ID | Priority | Status | Lane | Outcome |
 |---|---:|---|---|---|
-| HM-041 | P0 | Ready | Extension runtime | True unpacked MV3 end-to-end proof |
+| HM-041 | P0 | Completed | Extension runtime | True unpacked MV3 end-to-end proof |
 | HM-042 | P0 | Ready | Privacy verification | Adversarial zero-value and ambiguity fixtures |
 | HM-043 | P0 | Ready | Graph fidelity | Stable IDs and grouped controls |
 | HM-044 | P0 | Authorization blocked | Model integration | Live GPT-5.6 wording proof with semantic diff |
@@ -13,14 +13,14 @@
 | HM-049 | P0 | Completed | Public experience | Plain public language, draft trust labels, and generated-wording guard |
 | HM-050 | P0 | Completed | Publication safety | Index-bound scan, stable artifacts, and v2 build attestation |
 | HM-051 | P0 | Completed | Public experience | Readable text, route-specific controls, truthful copy, and complete narration |
-| HM-052 | P1 | Ready | PicturePath concept | Separate supervised child concept without readiness claims |
+| HM-052 | P1 | Completed | PicturePath concept | Separate supervised child concept without readiness claims |
 | HM-053 | P0 | Ready | Live capture scope | One clearly labelled page region with fail-closed ambiguity handling |
 
 The machine-readable source of truth is `TASK_BOARD.json`.
 
 ## Operator-approved parallel wave
 
-- Worktree A: HM-041
+- Worktree A: HM-041 completed
 - Worktree B: HM-051
 - After HM-041: HM-053
 - After HM-053: HM-046

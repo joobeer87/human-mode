@@ -66,11 +66,21 @@ def main() -> None:
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
     require(state["validation"]["unit_and_api_tests"]["count"] == 96, "Current-state test count mismatch")
-    require(state["working_product"]["true_unpacked_mv3_runtime"] == "not_run", "Do not overclaim unpacked runtime")
+    extension_task = next(task for task in tasks if task["id"] == "HM-041")
+    extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
+    if extension_task["status"] == "completed":
+        require(extension_runtime.startswith("pass_"), "Completed HM-041 must name a passing unpacked runtime")
+        extension_evidence = load("evidence/extension_e2e.json")
+        require(extension_evidence.get("task") == "HM-041", "True-extension evidence task mismatch")
+        require(extension_evidence.get("status") == "pass", "Completed HM-041 requires passing true-extension evidence")
+        require(extension_evidence.get("errors") == [], "Completed HM-041 evidence must have no browser errors")
+    else:
+        require(extension_runtime == "not_run", "Do not overclaim unpacked runtime before HM-041 completes")
 
     handoff = load("codex/HANDOFF_MANIFEST.json")
     require(handoff["start_file"] == "AGENTS.md", "Codex must start from AGENTS.md")
-    require(handoff["next_task"] == "HM-041", "Handoff next task mismatch")
+    ready_ids = {task["id"] for task in tasks if task["status"] == "ready"}
+    require(handoff["next_task"] in ready_ids, "Handoff next task must name an existing ready task")
     for path in handoff["required_reading"] + handoff["machine_contracts"]:
         require((ROOT / path).exists(), f"Handoff references missing path: {path}")
 
