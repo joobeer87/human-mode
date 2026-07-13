@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-12T02:24:56Z",
+  "updated_at": "2026-07-13T02:39:31Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -195,12 +195,13 @@
       ],
       "goal": "Create a truthful 30\u201345 second live-page sequence that complements the existing 90-second controlled demo.",
       "acceptance": [
-        "Show a normal synthetic page before adaptation.",
+        "Show one stable public page with no login, payment, account, personal data, or consequential action, while keeping the synthetic page as a deterministic fallback.",
         "Show explicit user launch and active-origin permission.",
         "Show Map, Link, Lock, Render and exact source highlighting.",
         "Show one mode change using the same source task.",
         "Show zero values and zero actions as visible product proof.",
-        "Do not imply real submission, compliance, or arbitrary-web reliability."
+        "Label the public-page result as a draft from a tested page, not an owner-approved integration.",
+        "Do not imply real submission, compliance, partner approval, or arbitrary-web reliability."
       ],
       "tests": [
         "python scripts/live_adapter_smoke.py",
@@ -363,6 +364,85 @@
         "git diff --check"
       ],
       "rollback": "Revert HM-050 validator, generator, receipt, test, and validation-entrypoint changes together; restore the prior v1 receipt only as historical evidence, not as release-grade proof."
+    },
+    {
+      "id": "HM-051",
+      "title": "Apply operator review corrections to the public experience",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "public-experience",
+      "parallelizable": true,
+      "dependencies": [],
+      "allowed_paths": [
+        "static/**",
+        "browser_extension/**",
+        "human_mode/api.py",
+        "human_mode/compiler.py",
+        "human_mode/scenarios.py",
+        "tests/**",
+        "scripts/e2e_smoke.py",
+        "scripts/validate_ui.py",
+        "scripts/validate_extension.py",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Preserve the current visual direction while making public text readable at default zoom, removing demo-only controls from the main path, correcting overclaims, and providing complete reliable narration.",
+      "acceptance": [
+        "Meaningful public body and control text is readable at 100% zoom, with 125% and 200% reflow checks and no clipped essential content.",
+        "Choose a view appears only in Easier view while the selected mode persists across product sections.",
+        "Use AI wording and Built-in wording are removed from the primary public UI without removing the protected backend capability.",
+        "Public copy says the same goal and requirements remain unchanged and clearly labels website results as synthetic examples with no implemented collection.",
+        "Read speaks the full current instruction in reliable chunks and can stop cleanly.",
+        "Watch the product includes user-started narration, captions, mute, pause, previous, and next controls with a silent fallback.",
+        "Regression tests cover route-specific controls, readable sizing, zoom/reflow, truthful data wording, and speech sequencing."
+      ],
+      "tests": [
+        "python scripts/validate_ui.py",
+        "python scripts/validate_extension.py",
+        "python scripts/e2e_smoke.py",
+        "pytest -q",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Revert HM-051 UI, copy, narration, and test changes together; protected wording and semantic contracts remain unchanged."
+    },
+    {
+      "id": "HM-052",
+      "title": "Redesign PicturePath as a supervised concept",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "picturepath-concept",
+      "parallelizable": true,
+      "dependencies": [
+        "HM-051 recommended"
+      ],
+      "allowed_paths": [
+        "static/**",
+        "human_mode/compiler.py",
+        "human_mode/scenarios.py",
+        "human_mode/receipts.py",
+        "human_mode/guard.py",
+        "tests/**",
+        "scripts/e2e_smoke.py",
+        "scripts/validate_ui.py",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Create a credible supervised PicturePath concept without claiming child readiness or using the adult transaction review flow.",
+      "acceptance": [
+        "PicturePath is labeled as a concept that still needs testing with children and is absent from the primary judge sequence.",
+        "An adult sets the trusted grown-up and simple rules before the child-facing choices appear.",
+        "The child sees two or three large choices with an inline Hear it control and a persistent Ask only — this cannot buy rule.",
+        "The child uses one short request confirmation and never sees the adult transaction checklist, analytics, AI controls, task graph, payment, address, or account access.",
+        "Adult review is a separate same-device simulated surface and no real request or purchase occurs.",
+        "Tests preserve blocked purchase authority, short age-appropriate copy, complete choice narration, and the explicit no-child-readiness claim."
+      ],
+      "tests": [
+        "pytest -q tests/test_core.py tests/test_guard_scenarios_language.py",
+        "python scripts/validate_ui.py",
+        "python scripts/e2e_smoke.py",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Revert HM-052 PicturePath-only scenario, UI, copy, and tests; retain the prior supervised request fixture as historical evidence."
     }
   ]
 }

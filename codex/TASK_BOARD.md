@@ -12,14 +12,16 @@
 | HM-048 | P0 | Completed | Repository readiness | Windows bootstrap and public/private publication boundary |
 | HM-049 | P0 | Completed | Public experience | Plain public language, draft trust labels, and generated-wording guard |
 | HM-050 | P0 | Completed | Publication safety | Index-bound scan, stable artifacts, and v2 build attestation |
+| HM-051 | P0 | Ready | Public experience | Readable text, route-specific controls, truthful copy, and complete narration |
+| HM-052 | P1 | Ready | PicturePath concept | Separate supervised child concept without readiness claims |
 
 The machine-readable source of truth is `TASK_BOARD.json`.
 
-## Recommended parallel wave
+## Operator-approved parallel wave
 
 - Worktree A: HM-041
-- Worktree B: HM-042
-- Worktree C: HM-043
-- Worktree D: HM-047
+- Worktree B: HM-051
+- After HM-041: HM-046
+- After HM-051: HM-052
 
 HM-050 must be used for every public release: source commit, full validation, receipt-only commit, then `--verify-receipt`. Do not start HM-044 without explicit API authorization. Merge privacy and graph changes only after both worktrees rebase and pass the full suite.
