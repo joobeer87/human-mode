@@ -22,8 +22,9 @@ const state = {
   pendingAction: null,
   capabilities: null,
   pendingSupportNode: null,
+  speech: { token: 0, queue: [], utterance: null, button: null },
   demo: {
-    active: false, paused: false, index: 0, timer: null,
+    active: false, paused: false, muted: false, index: 0, timer: null,
     speed: Math.max(0.05, Number(new URLSearchParams(window.location.search).get("demoSpeed") || 1)),
   },
   passport: {
@@ -58,9 +59,84 @@ function sleep(ms) { return new Promise(resolve => window.setTimeout(resolve, ms
 function toast(message) { const item = document.createElement("div"); item.className = "toast"; item.textContent = message; $("#toastRegion").append(item); setTimeout(() => item.remove(), 3600); }
 function postToSite(message) { $("#siteFrame")?.contentWindow?.postMessage(message, window.location.origin); }
 function syncValueToSite(field, value) { postToSite({ type: "human-mode-field", field, value }); }
-function speak(text) {
-  if (!state.passport.audio_support || !window.speechSynthesis) { toast("Audio support is disabled or unavailable."); return; }
-  window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = state.passport.language; utterance.rate = .9; window.speechSynthesis.speak(utterance);
+function speechAvailable() {
+  return Boolean(state.passport.audio_support && window.speechSynthesis && window.SpeechSynthesisUtterance);
+}
+function speechChunks(text, maxLength = 160) {
+  const normalized = String(text || "").replace(/\s+/g, " ").trim();
+  if (!normalized) return [];
+  const sentences = normalized.match(/[^.!?]+(?:[.!?]+|$)/g) || [normalized];
+  const chunks = [];
+  sentences.map(item => item.trim()).filter(Boolean).forEach(sentence => {
+    if (sentence.length <= maxLength) { chunks.push(sentence); return; }
+    let chunk = "";
+    sentence.split(" ").forEach(word => {
+      if (!chunk || `${chunk} ${word}`.length <= maxLength) chunk = chunk ? `${chunk} ${word}` : word;
+      else { chunks.push(chunk); chunk = word; }
+    });
+    if (chunk) chunks.push(chunk);
+  });
+  return chunks;
+}
+function updateSpeechButton(button, active) {
+  if (!button) return;
+  if (!button.dataset.idleLabel) button.dataset.idleLabel = button.textContent.trim() || "Read";
+  button.textContent = active ? "Stop" : button.dataset.idleLabel;
+  button.setAttribute("aria-label", active ? "Stop reading" : "Read this step aloud");
+  button.setAttribute("aria-pressed", String(active));
+}
+function finishSpeech(token) {
+  if (token !== state.speech.token) return;
+  updateSpeechButton(state.speech.button, false);
+  state.speech.queue = [];
+  state.speech.utterance = null;
+  state.speech.button = null;
+}
+function stopSpeaking() {
+  const button = state.speech.button;
+  state.speech.token += 1;
+  state.speech.queue = [];
+  state.speech.utterance = null;
+  state.speech.button = null;
+  window.speechSynthesis?.cancel?.();
+  updateSpeechButton(button, false);
+}
+function speak(text, options = {}) {
+  stopSpeaking();
+  if (!speechAvailable()) {
+    if (!options.silentUnavailable) toast("Spoken instructions are unavailable. You can still read the captions.");
+    return false;
+  }
+  const queue = speechChunks(text);
+  if (!queue.length) return false;
+  const token = state.speech.token;
+  state.speech.queue = queue;
+  state.speech.button = options.button || null;
+  updateSpeechButton(state.speech.button, true);
+  const next = () => {
+    if (token !== state.speech.token) return;
+    const chunk = state.speech.queue.shift();
+    if (!chunk) { finishSpeech(token); options.onEnd?.(); return; }
+    const utterance = new SpeechSynthesisUtterance(chunk);
+    utterance.lang = state.passport.language;
+    utterance.rate = .9;
+    utterance.onend = next;
+    utterance.onerror = () => {
+      if (token !== state.speech.token) return;
+      finishSpeech(token);
+      if (!options.silentUnavailable) toast("Spoken instructions stopped. The full text remains on screen.");
+    };
+    state.speech.utterance = utterance;
+    window.speechSynthesis.speak(utterance);
+  };
+  next();
+  return true;
+}
+function stepSpeechText(step) {
+  const parts = [step?.title, step?.prompt, step?.help_text, step?.consequence]
+    .map(item => String(item || "").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  return [...new Set(parts)].map(item => /[.!?]$/.test(item) ? item : `${item}.`).join(" ");
 }
 function pulseEvidencePanels() {
   const source = $(".site-panel"), adapted = $(".adaptive-panel");
@@ -92,6 +168,7 @@ function updateActiveButtons() {
 }
 function setView(view) {
   state.view = view; updateActiveButtons(); window.scrollTo({ top: 0, behavior: "auto" });
+  $("#controlBar").hidden = view !== "journey";
   $$('[data-view-panel]').forEach(panel => { const active = panel.dataset.viewPanel === view; panel.hidden = !active; panel.classList.toggle("is-active", active); });
   if (view === "graph") renderGraph();
   if (view === "studio") renderStudio();
@@ -161,7 +238,7 @@ async function compileExperience(options = {}) {
   postToSite({ type: "human-mode-scan", active: true, mode: state.mode });
   renderCompileStage();
   try {
-    const request = api("/api/compile", { method: "POST", body: JSON.stringify({ scenario_id: state.scenario, mode: state.mode, passport: state.passport, prefer_live_ai: $("#liveAiToggle").checked }) });
+    const request = api("/api/compile", { method: "POST", body: JSON.stringify({ scenario_id: state.scenario, mode: state.mode, passport: state.passport, prefer_live_ai: false }) });
     const minimum = state.passport.reduced_motion ? 60 : (options.demo ? 420 : 720);
     const [experience] = await Promise.all([request, sleep(minimum)]);
     state.experience = experience;
@@ -268,28 +345,23 @@ function highlightCurrentStep(step) {
 
 function renderExperience() {
   if (!state.experience) return renderEmptyState();
+  stopSpeaking();
   const step = currentStep();
   const total = state.experience.steps.length;
   const pct = ((state.currentStep + 1) / total) * 100;
   const stepNumber = String(state.currentStep + 1).padStart(2, "0");
-  const compilerLabel = state.experience.compiler === "fixture"
-    ? "Built-in wording"
-    : state.experience.compiler.includes("gpt") && !state.experience.compiler.includes("fallback")
-      ? "Live wording help"
-      : "Built-in wording";
   const finalLabel = step.action_id === "action.send_parent_request" ? "Ask Dad" : "Review before sending";
   $("#adaptiveContent").innerHTML = `<div class="experience-shell" data-testid="experience-shell" data-mode="${escapeHtml(state.mode)}">
     <div class="experience-top">
       <div class="experience-meta">
-        <div class="experience-title"><div class="eyebrow">${escapeHtml(modeLabels[state.mode])} · ${escapeHtml(state.experience.scenario_label)}</div><h2>${escapeHtml(state.experience.goal)}</h2><p>This view keeps the same task as the original website.</p></div>
-        <span class="compiler-chip">${escapeHtml(compilerLabel)}</span>
+        <div class="experience-title"><div class="eyebrow">${escapeHtml(modeLabels[state.mode])} · ${escapeHtml(state.experience.scenario_label)}</div><h2>${escapeHtml(state.experience.goal)}</h2><p>The goal and requirements stay the same as the original website.</p></div>
       </div>
       <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">Step ${state.currentStep + 1} of ${total}</span></div>
     </div>
     <div class="step-area">
       <article class="step-card">
         <div class="step-number" aria-hidden="true">${stepNumber}</div>
-        <div class="step-heading"><div class="step-icon" aria-hidden="true">${escapeHtml(step.icon)}</div><div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.prompt)}</p></div>${step.audio_text ? `<button type="button" class="speak-button" id="speakStepButton" aria-label="Read this step aloud">Read aloud</button>` : ""}</div>
+        <div class="step-heading"><div class="step-icon" aria-hidden="true">${escapeHtml(step.icon)}</div><div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.prompt)}</p></div>${step.audio_text ? `<button type="button" class="speak-button" id="speakStepButton" aria-label="Read this step aloud" aria-pressed="false">Read</button>` : ""}</div>
         ${step.help_text ? `<div class="help-box">${escapeHtml(step.help_text)}</div>` : ""}
         <div class="step-control">${stepControlMarkup(step)}</div>
         ${sourceStrip(step)}
@@ -304,8 +376,11 @@ function renderExperience() {
   highlightCurrentStep(step);
 }
 function bindStepEvents(step) {
-  $("#speakStepButton")?.addEventListener("click", () => speak(step.audio_text || step.prompt));
-  $("#speakProductButton")?.addEventListener("click", () => { const p = selectedProduct(); if (p) speak(`${p.label}. ${p.metadata.description}. ${money(p.metadata.price)}.`); });
+  $("#speakStepButton")?.addEventListener("click", event => {
+    if (state.speech.button === event.currentTarget) stopSpeaking();
+    else speak(stepSpeechText(step), { button: event.currentTarget });
+  });
+  $("#speakProductButton")?.addEventListener("click", event => { const p = selectedProduct(); if (p) speak(`${p.label}. ${p.metadata.description}. ${money(p.metadata.price)}.`, { button: event.currentTarget }); });
   $$(".choice-card").forEach(button => button.addEventListener("click", () => { state.values[stepField(step)] = button.dataset.choiceId; syncValueToSite(stepField(step), button.dataset.choiceId); renderExperience(); }));
   $$(".product-card").forEach(button => button.addEventListener("click", () => { state.values.selected_product = button.dataset.productId; renderExperience(); postToSite({ type: "human-mode-product", product_id: button.dataset.productId }); }));
   $("#stepInput")?.addEventListener("input", event => { state.values[stepField(step)] = event.target.value; syncValueToSite(stepField(step), event.target.value); });
@@ -395,7 +470,7 @@ function syncPassportForm() {
   $("#passportLanguage").value = state.passport.language; $("#passportDensity").value = state.passport.instruction_density; $("#passportSteps").value = String(state.passport.steps_visible); $("#passportConfirmation").value = state.passport.confirmation_level; $("#passportAudio").checked = state.passport.audio_support; $("#passportSymbols").checked = state.passport.symbol_support !== "off"; $("#passportShare").checked = state.passport.support_permissions.allow_single_question_share; $("#passportMotion").checked = state.passport.reduced_motion;
 }
 function savePassport(event) {
-  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your preferences were saved for this visit."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
+  event.preventDefault(); state.passport.language = $("#passportLanguage").value; state.passport.instruction_density = $("#passportDensity").value; state.passport.steps_visible = Number($("#passportSteps").value); state.passport.confirmation_level = $("#passportConfirmation").value; state.passport.audio_support = $("#passportAudio").checked; state.passport.symbol_support = $("#passportSymbols").checked ? "optional" : "off"; state.passport.support_permissions.allow_single_question_share = $("#passportShare").checked; state.passport.reduced_motion = $("#passportMotion").checked; stopSpeaking(); updateNarrationControl(); document.body.classList.toggle("reduce-motion", state.passport.reduced_motion); $("#passportDialog").close(); toast("Your preferences were saved for this visit."); if (state.experience) compileExperience({ preserveValues: true, preservePosition: true, quiet: true });
 }
 
 async function switchMode(mode) {
@@ -446,11 +521,11 @@ function renderGraphInspector(graph, nodeId) {
   $$(".inspector-source").forEach(button => button.addEventListener("click", () => showSource(node.source_refs[Number(button.dataset.refIndex)])));
 }
 async function renderStudio() {
-  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading website results…</div>`;
+  const content = $("#studioContent"); if (!content) return; content.innerHTML = `<div class="loading-card">Loading the synthetic example…</div>`;
   try {
     const data = await api(`/api/studio/${state.scenario}`), a = data.analytics, delta = a.completion_after - a.completion_before;
-    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Example visits</span><strong>${a.sample_sessions}</strong><em>Example data</em></div><div class="kpi-card"><span>Finished before</span><strong>${a.completion_before}%</strong><em>Original task</em></div><div class="kpi-card"><span>Finished with Human Mode</span><strong>${a.completion_after}%</strong><em>Example goal</em></div><div class="kpi-card"><span>Change</span><strong>+${delta}</strong><em>Points</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where people got stuck</h2><p>This example shows the kind of group totals a website could receive.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>What the website receives:</strong> Group totals only. It never receives a person's settings or medical information.</div></article><article class="studio-card"><h2>Website task guide</h2><p>A website can publish its own guide so Human Mode does not have to guess the task.</p><details><summary>Show the technical website file</summary><pre class="code-block">${escapeHtml(JSON.stringify(data.manifest, null, 2))}</pre></details></article></div>`;
-  } catch (error) { content.innerHTML = `<div class="loading-card">Human Mode could not load the website results.</div>`; }
+    content.innerHTML = `<div class="kpi-grid"><div class="kpi-card"><span>Fictional visits</span><strong>${a.sample_sessions}</strong><em>Synthetic example</em></div><div class="kpi-card"><span>Finished before</span><strong>${a.completion_before}%</strong><em>Fictional baseline</em></div><div class="kpi-card"><span>Finished with Human Mode</span><strong>${a.completion_after}%</strong><em>Fictional result</em></div><div class="kpi-card"><span>Example change</span><strong>+${delta}</strong><em>Percentage points</em></div></div><div class="studio-grid"><article class="studio-card"><h2>Where people might get stuck</h2><p>This fictional report shows the kind of group totals a website could receive only after people agree to share them.</p><div class="friction-list">${a.friction_points.map(item => `<div class="friction-item"><div class="friction-head"><strong>${escapeHtml(item.label)}</strong><span>${item.affected_pct}%</span></div><div class="friction-bar"><span style="width:${item.affected_pct}%"></span></div><p>${escapeHtml(item.recommendation)}</p></div>`).join("")}</div><div class="privacy-note"><strong>This demo sends nothing.</strong> Collection and sharing are not implemented. The numbers on this page are synthetic examples.</div></article><article class="studio-card"><h2>Website task guide</h2><p>A website can publish its own guide so Human Mode does not have to guess the task.</p><details><summary>Show the technical website file</summary><pre class="code-block">${escapeHtml(JSON.stringify(data.manifest, null, 2))}</pre></details></article></div>`;
+  } catch (error) { content.innerHTML = `<div class="loading-card">Human Mode could not load the synthetic example.</div>`; }
 }
 
 const demoScenes = [
@@ -491,9 +566,9 @@ const demoScenes = [
     action: async () => { closeAllDialogs(); state.values.phone = ""; state.currentStep = 4; renderExperience(); await sleep(180); openGuard("action.submit_application"); },
   },
   {
-    duration: 8, kicker: "PicturePath", title: "The same task can use pictures and spoken words.",
-    text: "PicturePath shows a short, supervised way to choose a toy and ask a parent.",
-    caption: ["PicturePath", "Pictures and spoken words can make the task easier."], focus: ".adaptive-panel",
+    duration: 8, kicker: "PicturePath concept", title: "This concept explores pictures and spoken words.",
+    text: "It is a supervised preview, not a child-tested product experience.",
+    caption: ["Concept preview", "A supervised idea that still needs co-design."], focus: ".adaptive-panel",
     action: async () => { closeAllDialogs(); setScenario("toy"); setView("journey"); await sleep(260); await compileExperience({ demo: true, quiet: true }); },
   },
   {
@@ -515,9 +590,9 @@ const demoScenes = [
     action: async () => { closeAllDialogs(); state.selectedGraphNode = "action.purchase_item"; setView("graph"); await renderGraph(); },
   },
   {
-    duration: 7, kicker: "Better websites", title: "Websites see hard parts, not diagnoses.",
-    text: "Group totals can show where people got stuck without sharing anyone's settings or medical information.",
-    caption: ["Website results", "Help the website make the task clearer."], focus: ".studio-grid",
+    duration: 7, kicker: "Synthetic website report", title: "Fictional group totals can show unclear steps.",
+    text: "This demo sends nothing. Real sharing would require a person's agreement.",
+    caption: ["Synthetic example", "See the kind of report a website team could use."], focus: ".studio-grid",
     action: async () => { setView("studio"); await renderStudio(); },
   },
   {
@@ -553,6 +628,26 @@ function updateDirector(scene, index) {
   $("#directorProgress").style.width = `${Math.min(100, ((elapsed + scene.duration * .12) / demoTotalDuration) * 100)}%`;
   setStageCaption(scene.caption[0], scene.caption[1]);
 }
+function updateNarrationControl() {
+  const button = $("#directorMute");
+  if (!button) return;
+  const available = speechAvailable();
+  button.disabled = !available;
+  button.textContent = available && !state.demo.muted ? "🔊" : "🔇";
+  button.setAttribute("aria-pressed", String(state.demo.muted));
+  button.setAttribute("aria-label", available ? (state.demo.muted ? "Turn on narration" : "Mute narration") : "Narration unavailable; captions remain visible");
+}
+function speakDemoScene(scene) {
+  if (!state.demo.active || state.demo.paused || state.demo.muted) return;
+  speak(`${scene.title} ${scene.text}`, { silentUnavailable: true });
+}
+function toggleDemoMute() {
+  if (!speechAvailable()) return;
+  state.demo.muted = !state.demo.muted;
+  stopSpeaking();
+  updateNarrationControl();
+  if (!state.demo.muted && state.demo.active && !state.demo.paused) speakDemoScene(demoScenes[state.demo.index]);
+}
 function scheduleDemoAdvance() {
   window.clearTimeout(state.demo.timer);
   if (!state.demo.active || state.demo.paused) return;
@@ -565,6 +660,7 @@ function scheduleDemoAdvance() {
 async function runDemoScene(index) {
   if (!state.demo.active) return;
   window.clearTimeout(state.demo.timer);
+  stopSpeaking();
   state.demo.index = Math.max(0, Math.min(index, demoScenes.length - 1));
   closeAllDialogs();
   clearDemoFocus();
@@ -574,6 +670,7 @@ async function runDemoScene(index) {
     await scene.action();
     await sleep(state.passport.reduced_motion ? 10 : 120);
     focusDemoTarget(scene.focus);
+    speakDemoScene(scene);
   } catch (error) {
     toast(`Demo scene failed: ${error.message}`);
     stopDemo(true);
@@ -591,10 +688,12 @@ function startDemo() {
   $("#stageCaption").hidden = false;
   $("#directorPause").textContent = "Ⅱ";
   $("#directorPause").setAttribute("aria-label", "Pause demo");
+  updateNarrationControl();
   runDemoScene(0);
 }
 function stopDemo(keepScene = true) {
   window.clearTimeout(state.demo.timer);
+  stopSpeaking();
   state.demo.active = false;
   state.demo.paused = false;
   closeAllDialogs();
@@ -609,8 +708,8 @@ function toggleDemoPause() {
   state.demo.paused = !state.demo.paused;
   $("#directorPause").textContent = state.demo.paused ? "▶" : "Ⅱ";
   $("#directorPause").setAttribute("aria-label", state.demo.paused ? "Resume demo" : "Pause demo");
-  if (state.demo.paused) window.clearTimeout(state.demo.timer);
-  else scheduleDemoAdvance();
+  if (state.demo.paused) { window.clearTimeout(state.demo.timer); stopSpeaking(); }
+  else { speakDemoScene(demoScenes[state.demo.index]); scheduleDemoAdvance(); }
 }
 function nextDemoScene() { if (state.demo.active) runDemoScene(Math.min(demoScenes.length - 1, state.demo.index + 1)); }
 function previousDemoScene() { if (state.demo.active) runDemoScene(Math.max(0, state.demo.index - 1)); }
@@ -618,8 +717,6 @@ function previousDemoScene() { if (state.demo.active) runDemoScene(Math.max(0, s
 async function initCapabilities() {
   try {
     await api("/api/health"); $("#serverStatus").textContent = "Human Mode ready"; $("#serverDot").classList.add("is-ok"); state.capabilities = await api("/api/capabilities");
-    if (state.capabilities.live_ai_available) { $("#aiStatus").textContent = "AI wording available"; $("#aiDot").classList.add("is-ok"); $("#liveAiToggle").disabled = false; }
-    else { $("#aiStatus").textContent = "Demo uses saved wording"; $("#liveAiToggle").disabled = true; $("#liveAiToggle").checked = false; }
   } catch (error) { $("#serverStatus").textContent = "Human Mode unavailable"; toast("Human Mode could not connect. Please try again."); }
 }
 function bindGlobalEvents() {
@@ -628,13 +725,14 @@ function bindGlobalEvents() {
   $$(".mode-button").forEach(button => button.addEventListener("click", () => switchMode(button.dataset.mode)));
   $("#activateButton").addEventListener("click", compileExperience); $("#showcaseButton").addEventListener("click", startDemo); $("#passportButton").addEventListener("click", () => { syncPassportForm(); $("#passportDialog").showModal(); }); $("#savePassportButton").addEventListener("click", savePassport); $("#sendSupportButton").addEventListener("click", sendSupportShare); $("#confirmActionButton").addEventListener("click", confirmGuardAction); $("#parentApproveButton").addEventListener("click", parentApprove); $("#parentDeclineButton").addEventListener("click", parentDecline);
   $("#copyReceiptButton").addEventListener("click", async event => { event.preventDefault(); if (!state.receipt) return; try { await navigator.clipboard.writeText(JSON.stringify(state.receipt, null, 2)); toast("Receipt JSON copied."); } catch (_) { toast("Clipboard access is unavailable."); } });
-  $("#directorPause").addEventListener("click", toggleDemoPause); $("#directorNext").addEventListener("click", nextDemoScene); $("#directorPrevious").addEventListener("click", previousDemoScene); $("#directorClose").addEventListener("click", () => stopDemo(true));
+  $("#directorMute").addEventListener("click", toggleDemoMute); $("#directorPause").addEventListener("click", toggleDemoPause); $("#directorNext").addEventListener("click", nextDemoScene); $("#directorPrevious").addEventListener("click", previousDemoScene); $("#directorClose").addEventListener("click", () => stopDemo(true));
   window.addEventListener("keydown", event => { if (!state.demo.active) return; if (event.key === "Escape") stopDemo(true); if (event.key === " ") { event.preventDefault(); toggleDemoPause(); } });
   window.addEventListener("message", event => { if (event.origin !== window.location.origin) return; if (event.data?.type === "demo-ready") postToSite({ type: "human-mode-state", active: Boolean(state.experience), mode: state.mode }); });
 }
 async function init() {
-  bindGlobalEvents(); syncPassportForm(); updateActiveButtons(); renderEmptyState(); await initCapabilities();
+  bindGlobalEvents(); syncPassportForm(); updateActiveButtons(); updateNarrationControl(); renderEmptyState(); await initCapabilities();
   window.HumanModeDemo = { start: startDemo, stop: stopDemo, next: nextDemoScene, previous: previousDemoScene, scenes: demoScenes.length, duration: demoTotalDuration };
+  window.HumanModeSpeech = { chunks: speechChunks, fullStepText: stepSpeechText, stop: stopSpeaking };
   if (new URLSearchParams(window.location.search).get("autoplay") === "1") window.setTimeout(startDemo, 450);
 }
 init();

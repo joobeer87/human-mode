@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-12T05:12:41Z",
+  "updated_at": "2026-07-13T03:03:49Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -12,11 +12,17 @@
     "source_highlighting": "pass",
     "mv3_package_static_validation": "pass",
     "plain_public_language_contract": "pass",
+    "public_default_zoom_readability": "pass_12px_minimum_meaningful_secondary_text",
+    "route_specific_view_controls": "pass",
+    "synthetic_website_results_label": "pass_no_collection_implemented",
+    "complete_step_speech": "pass_chunked_browser_harness",
+    "narrated_guided_demo": "pass_user_started_with_captions_and_mute",
+    "picturepath_readiness": "concept_preview_not_child_tested",
     "live_candidate_draft_label": "pass",
     "model_wording_plain_language_gate": "pass",
     "index_bound_publication_scan": "pass",
     "byte_stable_generated_artifacts": "pass_24_files",
-    "public_receipt_v2_workflow": "implemented_attestation_commit_pending",
+    "public_receipt_v2_workflow": "implemented_new_attestation_required_after_hm051_merge",
     "true_unpacked_mv3_runtime": "not_run",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
@@ -65,16 +71,16 @@
     "publication_index_contract": {
       "status": "pass",
       "script": "scripts/validate_publication.py",
-      "receipt_verification": "pending receipt-only attestation commit"
+      "receipt_verification": "new attestation required after HM-051 merge"
     },
     "v0_3_full_browser_journeys": {
       "status": "inherited_pass_evidence",
       "report": "evidence/inherited_v0_3/e2e_result.json"
     },
     "v0_4_full_localhost_browser_journeys": {
-      "status": "pass_windows_chromium_local_only",
+      "status": "pass_windows_chromium_local_100_125_200_reflow",
       "evidence": "evidence/e2e_result.json",
-      "evidence_visibility": "ignored local artifact; public commit-bound attestation is pending publication hardening"
+      "evidence_visibility": "ignored local artifact; includes full step speech, narrated demo controls, route visibility, mobile, and 125/200 percent reflow"
     }
   },
   "hard_boundaries": {

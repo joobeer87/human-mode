@@ -15,6 +15,10 @@
 - Plain-language regression checks for the adult UI and a separate short PicturePath vocabulary.
 - A deterministic guard that rejects technical, overlong, or false-action model wording.
 - Index-bound publication scanning, byte-stable generated artifacts, and a version-2 source/attestation receipt workflow.
+- Operator-reviewed public UI with a 12 px minimum for meaningful secondary text, tested 125% and 200% reflow, and no horizontal page overflow.
+- View selection limited to Easier view, while the selected view persists when inspecting Task details, For websites, or About.
+- Complete chunked step reading with a Stop control, plus user-started guided-demo narration with captions, mute, pause, previous, next, and silent fallback.
+- Synthetic website-team results labeled as fictional and non-collecting; primary AI and built-in-wording implementation controls removed without changing the protected backend option.
 - Ninety-six tests across the product, public language, privacy, generated artifacts, and publication boundary.
 - Codex operating contract, setup scripts, parallel task board, prompts, state, and definition of done.
 
@@ -29,3 +33,5 @@ Field values are never inspected or serialized. Hidden controls are omitted. Pas
 Production scripts pass in the focused browser harness, but the real toolbar-to-side-panel unpacked-extension journey has not run yet. A fresh registry check did not reproduce the older managed-policy evidence, so HM-041 must test the current browser before claiming a policy block.
 
 The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
+
+PicturePath is now labeled as a concept preview because it has not been child-tested. Browser narration uses the voice supplied by the operating system and browser; complete captions remain visible when speech is muted or unavailable.

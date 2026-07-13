@@ -232,6 +232,7 @@ def test_live_wording_adapter_cannot_change_semantics() -> None:
     }
     adapted = apply_live_wording([step.model_copy(deep=True) for step in result.steps], plan, Mode.PICTUREPATH)[0]
     assert adapted.title == "Pick a picture"
+    assert adapted.audio_text == "Pick a picture. Choose one kind of toy."
     assert adapted.source_node_ids == original.source_node_ids
     assert adapted.action_id == original.action_id
     assert adapted.risk == original.risk

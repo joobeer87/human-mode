@@ -57,24 +57,23 @@
             <span class="scenario-symbol" aria-hidden="true">01</span><span><strong>Transit renewal</strong><small>ClearStep</small></span>
           </button>
           <button class="scenario-button" type="button" data-scenario="toy">
-            <span class="scenario-symbol" aria-hidden="true">02</span><span><strong>Toy request</strong><small>PicturePath</small></span>
+            <span class="scenario-symbol" aria-hidden="true">02</span><span><strong>Toy request</strong><small>Concept preview</small></span>
           </button>
         </div>
       </header>
 
-      <section class="control-bar" aria-label="Human Mode controls">
+      <section class="control-bar" id="controlBar" aria-label="Human Mode controls">
         <div class="control-title">
           <span class="eyebrow">Choose a view</span>
           <strong>How would you like to use this page?</strong>
         </div>
         <div class="mode-group" role="group" aria-label="Page view">
           <button class="mode-button is-active" type="button" data-mode="clearstep"><span class="mode-glyph">1</span><span><strong>ClearStep</strong><small>One decision at a time</small></span></button>
-          <button class="mode-button" type="button" data-mode="picturepath"><span class="mode-glyph">◫</span><span><strong>PicturePath</strong><small>Pictures and spoken cues</small></span></button>
+          <button class="mode-button" type="button" data-mode="picturepath"><span class="mode-glyph">◫</span><span><strong>PicturePath</strong><small>Concept preview · pictures and spoken cues</small></span></button>
           <button class="mode-button" type="button" data-mode="focus"><span class="mode-glyph">◎</span><span><strong>Focus</strong><small>Less noise, more context</small></span></button>
           <button class="mode-button" type="button" data-mode="trust"><span class="mode-glyph">◇</span><span><strong>Trust</strong><small>Costs, sharing, what happens next</small></span></button>
         </div>
         <div class="control-actions">
-          <label class="ai-toggle" title="Uses AI only to make instructions easier to read"><input id="liveAiToggle" type="checkbox"><span>Use AI wording</span></label>
           <button class="primary-button activate-button" id="activateButton" type="button"><span aria-hidden="true">↗</span> Show clearer view</button>
         </div>
       </section>
@@ -120,8 +119,8 @@
 
       <section class="view" id="studioView" data-view-panel="studio" hidden>
         <header class="section-heading">
-          <div><div class="eyebrow">Help websites improve</div><h1>Show the website where people get stuck.</h1></div>
-          <p>The website only receives group totals when people agree to share them. It never receives a person's preferences or disability information.</p>
+          <div><div class="eyebrow">Synthetic example for website teams</div><h1>See where a website could be clearer.</h1></div>
+          <p>This demo shows fictional group totals. It does not collect or send anyone's activity, preferences, or disability information.</p>
         </header>
         <div id="studioContent" class="studio-content"><div class="loading-card">Loading website evidence…</div></div>
       </section>
@@ -134,7 +133,7 @@
         </div>
         <div class="platform-principles">
           <article><span>01</span><h2>Controlled by you</h2><p>You choose how the page is shown. The website receives only what the task needs.</p></article>
-          <article><span>02</span><h2>The same task</h2><p>Every item stays connected to the matching part of the original page.</p></article>
+          <article><span>02</span><h2>What you came to do stays the same</h2><p>The goal and requirements do not change. Every clearer step points back to the matching part of the website.</p></article>
           <article><span>03</span><h2>You approve important actions</h2><p>Human Mode stops before anything is paid, sent, bought, deleted, or shared.</p></article>
         </div>
         <div class="platform-comparison">
@@ -146,7 +145,7 @@
           <header><div><span class="eyebrow">Choose what helps</span><h2>Page views</h2></div><p>You choose the view. Human Mode never guesses why you chose it.</p></header>
           <div class="mode-roadmap">
             <div><span>1</span><strong>ClearStep</strong><small>One clear decision at a time</small></div>
-            <div><span>◫</span><strong>PicturePath</strong><small>Pictures and spoken help</small></div>
+            <div><span>◫</span><strong>PicturePath</strong><small>Concept preview · pictures and spoken help</small></div>
             <div><span>◎</span><strong>Focus</strong><small>Show the most important parts first</small></div>
             <div><span>◇</span><strong>Trust</strong><small>Show costs, sharing, and what happens next</small></div>
             <div class="roadmap-future"><span>A</span><strong>Access</strong><small>Make controls easier to use</small></div>
@@ -159,9 +158,8 @@
     </section>
 
     <footer class="product-footer">
-      <div><span class="status-dot status-dot-ai" id="aiDot"></span><span id="aiStatus">Checking wording help</span></div>
       <p>Websites already change to fit different screens. <strong>Human Mode helps them fit different people.</strong></p>
-      <span>Separate from the website · this demo does not send or buy anything</span>
+      <span>Synthetic demo · nothing is collected, sent, or bought</span>
     </footer>
   </main>
 </div>
@@ -201,6 +199,7 @@
     <span class="director-scene" id="directorScene">01 / 12</span>
     <div class="director-copy"><small id="directorKicker">The problem</small><strong id="directorTitle">The web expects everyone to adapt.</strong><p id="directorText">Human Mode reverses that relationship.</p></div>
     <div class="director-controls">
+      <button type="button" class="director-control" id="directorMute" aria-label="Mute narration" aria-pressed="false">🔊</button>
       <button type="button" class="director-control" id="directorPrevious" aria-label="Previous scene">←</button>
       <button type="button" class="director-control director-pause" id="directorPause" aria-label="Pause demo">Ⅱ</button>
       <button type="button" class="director-control" id="directorNext" aria-label="Next scene">→</button>

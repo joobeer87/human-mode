@@ -158,6 +158,8 @@ def apply_live_wording(steps: list[CompiledStep], plan: dict, mode: Mode) -> lis
             data.prompt = match["prompt"]
             if "help_text" in match:
                 data.help_text = match["help_text"]
+            if data.audio_text is not None:
+                data.audio_text = f"{data.title}. {data.prompt}"
         adapted.append(data)
     return adapted
 

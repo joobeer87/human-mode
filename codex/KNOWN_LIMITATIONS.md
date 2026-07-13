@@ -12,3 +12,5 @@
 10. **Synthetic evidence.** Services, identities, products, metrics, and outcomes are fictional.
 11. **Release evidence requires a two-commit workflow.** Generated files are reproducible and the publication scan reads exact Git index blobs, but a release is not attested until a clean source commit is followed by a receipt-only commit and `--verify-receipt` passes. Any later source change requires a new source commit, full validation, and receipt.
 12. **Build Week rules are not posted yet.** As of July 12, the official rules page has not published the final eligibility, track, or submission conditions. Refresh it on July 13 before making competition claims.
+13. **PicturePath is a concept preview, not a child-tested experience.** It remains supervised and cannot purchase, but its interaction model still needs co-design and age-appropriate usability review under HM-052 before any child-readiness claim.
+14. **Narration voice quality depends on the browser and operating system.** The guided demo and Read control retain complete visible captions and a silent fallback, but browser-provided voices can differ across machines.

@@ -264,3 +264,28 @@ body.is-demo-playing .stage-caption{display:block}
 body.reduce-motion .showcase-icon::after,body.reduce-motion .evidence-pulse::after,body.reduce-motion .compile-orbit::before,body.reduce-motion .compile-orbit::after,body.reduce-motion .compile-particle,body.reduce-motion.is-compiled .compile-bridge::after{animation:none!important}
 .evidence-ribbon::after{animation:none;transform:scaleX(1)}
 .evidence-ribbon.is-updating::after{animation:evidence-sweep .72s cubic-bezier(.2,.75,.2,1) both}
+
+/* HM-051: readable public type at default zoom without changing the visual system. */
+:root{--public-small:12px;--public-body:14px}
+.eyebrow,.brand-copy small,.runtime-pill,.empty-kicker,.mode-transition small,.evidence-copy small,.evidence-state,.stage-caption span{font-size:var(--public-small)}
+.nav-button{font-size:14px}.passport-button strong,.showcase-button strong{font-size:13px}.passport-button small,.showcase-button small{font-size:var(--public-small)}
+.url-field{font-size:13px}.scenario-symbol,.scenario-button strong,.scenario-button small{font-size:var(--public-small)}
+.mode-button strong{font-size:13px}.mode-button small{font-size:var(--public-small);line-height:1.3}
+.primary-button,.secondary-button,.danger-safe-button{font-size:14px}.panel-chip,.verification-badge{font-size:var(--public-small)}
+.empty-mode strong{font-size:13px}.empty-mode small,.empty-note{font-size:var(--public-small)}
+.experience-title p,.step-heading p{font-size:var(--public-body)}.progress-label{font-size:var(--public-small)}
+.speak-button{width:auto;min-width:58px;padding:0 11px;font-size:13px;font-weight:800}.speak-button::before{content:none}
+.help-box{font-size:13px}.step-control>label,.input-hint,.choice-card small,.product-card>strong,.selected-product-summary p,.document-card p{font-size:var(--public-small)}
+.choice-card strong{font-size:14px}.product-card>strong{min-height:auto}.meta-pill{font-size:11px}.small-button{font-size:12px}
+.validation-strip,.source-button,.trust-row,.review-row{font-size:var(--public-small)}
+.graph-lane h3,.graph-node small,.inspector-section h4,.kpi-card span,.kpi-card em,.comparison-label,.receipt-section h3{font-size:var(--public-small)}
+.graph-node strong,.inspector-empty,.graph-inspector>p,.inspector-section p,.inspector-section li{font-size:13px}
+.studio-card>p,.friction-item p,.privacy-note,.platform-principles p,.platform-comparison p,.mode-roadmap-section header p,.mode-roadmap small{font-size:13px}
+.friction-head strong,.friction-head span,.mode-roadmap strong{font-size:14px}.code-block{font-size:11px}
+.dialog-intro,.dialog label,.scope-box p,.guard-warning p,.guard-value,.parent-product p,.receipt-banner span,.receipt-section pre,.integrity{font-size:var(--public-small)}
+.product-footer{grid-template-columns:minmax(0,1fr) auto;font-size:var(--public-small)}.product-footer p{text-align:left}
+.director-scene,.director-copy small,.director-copy p{font-size:var(--public-small)}.director-copy strong{font-size:18px}
+.compile-stage-inner>p,.compile-step{font-size:13px}.compile-step span:first-child,.compile-step em{font-size:11px}
+
+@media(max-width:1120px){.product-footer p{display:block}}
+@media(max-width:820px){.director-copy strong{font-size:16px}.director-copy p{display:block}}

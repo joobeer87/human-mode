@@ -70,8 +70,17 @@ def validate_public_language() -> None:
         raise AssertionError(f"public copy contains internal language: {findings}")
 
     required_copy = {
-        ROOT / "static" / "index.html": ("Checked against the demo task", "How would you like to use this page?"),
-        ROOT / "static" / "app.js": ("Built-in wording", "Websites see hard parts, not diagnoses."),
+        ROOT / "static" / "index.html": (
+            "Checked against the demo task",
+            "How would you like to use this page?",
+            "The goal and requirements do not change.",
+            "This demo shows fictional group totals.",
+            "Concept preview",
+        ),
+        ROOT / "static" / "app.js": (
+            "The goal and requirements stay the same as the original website.",
+            "Collection and sharing are not implemented.",
+        ),
         ROOT / "browser_extension" / "sidepanel.html": ("Make my view", "Draft — check page"),
         ROOT / "browser_extension" / "sidepanel.js": ("Nothing you typed was read", "No website buttons used"),
     }
@@ -91,13 +100,17 @@ def main() -> None:
         "siteFrame", "adaptiveContent", "activateButton", "passportButton",
         "graphCanvas", "graphInspector", "studioContent", "verificationBadge",
         "showcaseButton", "demoDirector", "directorProgress", "stageCaption",
-        "evidenceRibbon", "evidenceLabel", "modeTransition",
+        "evidenceRibbon", "evidenceLabel", "modeTransition", "controlBar", "directorMute",
     }
     missing = [item for item in sorted(required) if f'id="{item}"' not in index]
     if missing:
         raise AssertionError(f"missing UI contract ids: {missing}")
     if 'class="sidebar"' in index:
         raise AssertionError("v0.3 must not regress to a permanent admin sidebar")
+    primary_ui = index + (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    exposed_wording_controls = [phrase for phrase in ("Use AI wording", "Built-in wording") if phrase in primary_ui]
+    if exposed_wording_controls:
+        raise AssertionError(f"primary UI exposes wording implementation details: {exposed_wording_controls}")
     validate_public_language()
 
     css = (ROOT / "static" / "styles.css").read_text(encoding="utf-8")
@@ -119,6 +132,14 @@ def main() -> None:
         raise AssertionError("missing Demo Director scene contract")
     if "demoScenes.reduce" not in app_js:
         raise AssertionError("demo duration must be derived from scene data")
+    for speech_contract in ("speechChunks", "stepSpeechText", "toggleDemoMute", "stopSpeaking"):
+        if speech_contract not in app_js:
+            raise AssertionError(f"missing complete narration contract: {speech_contract}")
+    if "--public-small:12px" not in css or "--public-body:14px" not in css:
+        raise AssertionError("missing readable public type scale")
+    extension_css = (ROOT / "browser_extension" / "sidepanel.css").read_text(encoding="utf-8")
+    if "HM-051: the installed side panel must be readable" not in extension_css:
+        raise AssertionError("missing installed side-panel readability contract")
 
     for html_name in ("index.html", "transit.html", "toy.html"):
         text = (ROOT / "static" / html_name).read_text(encoding="utf-8")

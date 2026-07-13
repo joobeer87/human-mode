@@ -67,13 +67,63 @@ def close_receipt(page: Page) -> None:
     page.locator("#receiptDialog").wait_for(state="hidden")
 
 
+def install_speech_stub(page: Page) -> None:
+    page.add_init_script(
+        """
+        (() => {
+          let timer = null;
+          globalThis.__humanModeSpeechTest = { spoken: [], cancelCount: 0 };
+          class TestUtterance {
+            constructor(text) { this.text = text; this.lang = ""; this.rate = 1; this.onend = null; this.onerror = null; }
+          }
+          Object.defineProperty(globalThis, "SpeechSynthesisUtterance", { configurable: true, value: TestUtterance });
+          Object.defineProperty(globalThis, "speechSynthesis", { configurable: true, value: {
+            cancel() {
+              globalThis.__humanModeSpeechTest.cancelCount += 1;
+              if (timer !== null) clearTimeout(timer);
+              timer = null;
+            },
+            speak(utterance) {
+              globalThis.__humanModeSpeechTest.spoken.push(utterance.text);
+              timer = setTimeout(() => { timer = null; utterance.onend?.(); }, 35);
+            },
+          }});
+        })();
+        """
+    )
+
+
+def assert_public_text_sizes(page: Page) -> dict[str, float]:
+    selectors = (
+        ".nav-button",
+        ".mode-button small",
+        ".step-heading p",
+        ".graph-node strong",
+        ".graph-node small",
+        ".inspector-section p",
+        ".studio-card>p",
+    )
+    sizes: dict[str, float] = {}
+    for selector in selectors:
+        if page.locator(selector).count() == 0:
+            continue
+        size = float(page.locator(selector).first.evaluate("node => parseFloat(getComputedStyle(node).fontSize)"))
+        assert size >= 12, f"public text is too small: {selector} = {size}px"
+        sizes[selector] = size
+    return sizes
+
+
 def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.on("pageerror", lambda exc: errors.append(f"pageerror: {exc}"))
     page.on("console", lambda msg: errors.append(f"console-error: {msg.text}") if msg.type == "error" else None)
     page.set_default_timeout(15_000)
+    install_speech_stub(page)
     page.goto(base_url, wait_until="networkidle")
     page.get_by_text("Human Mode ready", exact=True).wait_for()
     assert "Websites already change to fit different screens" in page.locator("body").inner_text()
+    assert "Use AI wording" not in page.locator("body").inner_text()
+    assert "Built-in wording" not in page.locator("body").inner_text()
+    assert page.locator("#controlBar").is_visible()
     shot(page, "01_original_transit.png")
 
     # ClearStep: full transit flow, scoped sharing, deterministic guard, and receipt.
@@ -87,6 +137,21 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     assert page.locator("#evidenceRibbon").is_visible()
     assert "Transit card illustration" in page.locator("#evidenceLabel").inner_text()
     expect(page.frame_locator("#siteFrame").locator("#card-number-help")).to_have_class(re.compile(r"hm-highlight"))
+    speech_start = page.evaluate("__humanModeSpeechTest.spoken.length")
+    page.locator("#speakStepButton").click()
+    expect(page.locator("#speakStepButton")).to_have_text("Stop")
+    page.wait_for_function("start => __humanModeSpeechTest.spoken.length >= start + 4", arg=speech_start)
+    page.wait_for_function("() => document.querySelector('#speakStepButton')?.textContent === 'Read'")
+    spoken_step = " ".join(page.evaluate("start => __humanModeSpeechTest.spoken.slice(start)", speech_start))
+    assert "Find your card number." in spoken_step
+    assert "Look at the front of your transit card." in spoken_step
+    assert "Example: 4820017742." in spoken_step
+    cancel_before = page.evaluate("__humanModeSpeechTest.cancelCount")
+    page.locator("#speakStepButton").click()
+    expect(page.locator("#speakStepButton")).to_have_text("Stop")
+    page.locator("#speakStepButton").click()
+    expect(page.locator("#speakStepButton")).to_have_text("Read")
+    assert page.evaluate("__humanModeSpeechTest.cancelCount") > cancel_before
     shot(page, "02_clearstep_active.png")
     # The cinematic entry is proven above; the remainder runs in reduced-motion mode for deterministic CI.
     page.evaluate("document.body.classList.add('reduce-motion')")
@@ -128,12 +193,14 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     # The graph must remain aligned with the current scenario.
     page.locator('[data-view="graph"]').click()
     page.locator(".graph-lanes").wait_for()
+    assert page.locator("#controlBar").is_hidden()
     assert "Renew a reduced-fare transit card" in page.locator("#graphInspector").inner_text()
 
     # PicturePath: child can choose and request; purchase remains unavailable.
     mark("compile PicturePath")
     page.locator('[data-scenario="toy"]').click()
     page.locator('[data-view="journey"]').click()
+    assert page.locator("#controlBar").is_visible()
     page.locator("#activateButton").click()
     page.locator('[data-testid="experience-shell"]').wait_for()
     assert page.locator(".progress-label").inner_text() == "Step 1 of 5"
@@ -171,24 +238,41 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
 
     page.locator('[data-view="studio"]').click()
     page.locator(".kpi-grid").wait_for()
-    assert "Example data" in page.locator("#studioContent").inner_text()
+    assert page.locator("#controlBar").is_hidden()
+    assert "Synthetic example" in page.locator("#studioContent").inner_text()
+    assert "This demo sends nothing" in page.locator("#studioContent").inner_text()
+    assert "Collection and sharing are not implemented" in page.locator("#studioContent").inner_text()
     assert "Website task guide" in page.locator("#studioView").inner_text()
     shot(page, "05_website_studio.png")
     mark("Studio validated")
 
     page.locator('[data-view="graph"]').click()
     page.locator(".graph-lanes").wait_for()
+    assert page.locator("#controlBar").is_hidden()
     graph_text = page.locator("#graphInspector").inner_text()
     assert "Find a space toy and ask Dad" in graph_text
     assert "Transit card" not in graph_text
     shot(page, "06_action_graph.png")
     mark("Action Map validated")
 
+    page.locator('[data-view="about"]').click()
+    assert page.locator("#controlBar").is_hidden()
+    assert "What you came to do stays the same" in page.locator("#aboutView").inner_text()
+
     # The built-in Demo Director exposes a deterministic 90-second showcase.
+    narration_start = page.evaluate("__humanModeSpeechTest.spoken.length")
     page.locator("#showcaseButton").click()
     page.locator("#demoDirector").wait_for()
     assert page.locator("#directorScene").inner_text() == "01 / 12"
     assert page.evaluate("window.HumanModeDemo.duration") == 90
+    page.wait_for_function("start => __humanModeSpeechTest.spoken.length > start", arg=narration_start)
+    narration = " ".join(page.evaluate("start => __humanModeSpeechTest.spoken.slice(start)", narration_start))
+    assert "Many websites are hard to follow." in narration
+    expect(page.locator("#directorMute")).to_have_attribute("aria-pressed", "false")
+    page.locator("#directorMute").click()
+    expect(page.locator("#directorMute")).to_have_attribute("aria-pressed", "true")
+    page.locator("#directorMute").click()
+    expect(page.locator("#directorMute")).to_have_attribute("aria-pressed", "false")
     page.locator("#directorPause").click()
     shot(page, "07_demo_director.png")
     page.locator("#directorClose").click()
@@ -208,6 +292,9 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
         "progressive_source_evidence": "pass",
         "mode_recompile": "pass",
         "demo_director_90s": "pass",
+        "full_step_speech": "pass",
+        "narrated_demo_controls": "pass",
+        "route_specific_view_controls": "pass",
     }
 
 
@@ -229,6 +316,41 @@ def run_mobile(context: Any, base_url: str, errors: list[str]) -> dict[str, Any]
     page.screenshot(path=str(SCREENSHOTS / "08_mobile_clearstep.png"), full_page=False)
     page.close()
     return {"mobile_overflow_px": overflow, "adaptive_first": True }
+
+
+def run_zoom_reflow(context: Any, base_url: str, label: str, errors: list[str]) -> dict[str, Any]:
+    page = context.new_page()
+    page.set_default_timeout(15_000)
+    page.on("pageerror", lambda exc: errors.append(f"{label}-pageerror: {exc}"))
+    page.goto(base_url, wait_until="networkidle")
+    expect(page.locator("#serverStatus")).to_have_text("Human Mode ready")
+    page.evaluate("document.body.classList.add('reduce-motion')")
+    page.locator("#activateButton").click()
+    page.locator('[data-testid="experience-shell"]').wait_for()
+    sizes = assert_public_text_sizes(page)
+    journey_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    assert journey_overflow <= 1, f"{label} journey horizontal overflow: {journey_overflow}px"
+    activate_box = page.locator("#activateButton").bounding_box()
+    viewport_width = page.viewport_size["width"]
+    assert activate_box and activate_box["x"] >= -1 and activate_box["x"] + activate_box["width"] <= viewport_width + 1
+    page.locator('[data-view="graph"]').click()
+    page.locator(".graph-lanes").wait_for()
+    sizes.update(assert_public_text_sizes(page))
+    assert page.locator("#controlBar").is_hidden()
+    graph_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    assert graph_overflow <= 1, f"{label} task-details horizontal overflow: {graph_overflow}px"
+    page.locator('[data-view="studio"]').click()
+    page.locator(".studio-grid").wait_for()
+    sizes.update(assert_public_text_sizes(page))
+    page.locator('[data-view="graph"]').click()
+    page.locator(".graph-lanes").wait_for()
+    shot(page, f"09_{label}_reflow.png" if label == "zoom_125" else f"10_{label}_reflow.png")
+    page.close()
+    return {
+        "journey_overflow_px": journey_overflow,
+        "task_details_overflow_px": graph_overflow,
+        "minimum_public_text_px": min(sizes.values()),
+    }
 
 
 def main() -> None:
@@ -262,6 +384,12 @@ def main() -> None:
             mobile = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True)
             checks["mobile"] = run_mobile(mobile, base_url, errors)
             mobile.close()
+            zoom_125 = browser.new_context(viewport={"width": 1152, "height": 800}, device_scale_factor=1)
+            checks["zoom_125_reflow"] = run_zoom_reflow(zoom_125, base_url, "zoom_125", errors)
+            zoom_125.close()
+            zoom_200 = browser.new_context(viewport={"width": 720, "height": 900}, device_scale_factor=1)
+            checks["zoom_200_reflow"] = run_zoom_reflow(zoom_200, base_url, "zoom_200", errors)
+            zoom_200.close()
             browser.close()
         if errors:
             raise AssertionError("Browser errors: " + " | ".join(errors))
