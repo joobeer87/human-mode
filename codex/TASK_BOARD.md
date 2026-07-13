@@ -14,6 +14,7 @@
 | HM-050 | P0 | Completed | Publication safety | Index-bound scan, stable artifacts, and v2 build attestation |
 | HM-051 | P0 | Ready | Public experience | Readable text, route-specific controls, truthful copy, and complete narration |
 | HM-052 | P1 | Ready | PicturePath concept | Separate supervised child concept without readiness claims |
+| HM-053 | P0 | Ready | Live capture scope | One clearly labelled page region with fail-closed ambiguity handling |
 
 The machine-readable source of truth is `TASK_BOARD.json`.
 
@@ -21,7 +22,8 @@ The machine-readable source of truth is `TASK_BOARD.json`.
 
 - Worktree A: HM-041
 - Worktree B: HM-051
-- After HM-041: HM-046
+- After HM-041: HM-053
+- After HM-053: HM-046
 - After HM-051: HM-052
 
 HM-050 must be used for every public release: source commit, full validation, receipt-only commit, then `--verify-receipt`. Do not start HM-044 without explicit API authorization. Merge privacy and graph changes only after both worktrees rebase and pass the full suite.

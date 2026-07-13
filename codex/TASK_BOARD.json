@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-13T02:39:31Z",
+  "updated_at": "2026-07-13T03:03:47Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -183,7 +183,8 @@
       "lane": "product-demo",
       "parallelizable": true,
       "dependencies": [
-        "HM-041 recommended"
+        "HM-041 recommended",
+        "HM-053"
       ],
       "allowed_paths": [
         "browser_extension/**",
@@ -443,6 +444,43 @@
         ".\\.codex\\validate_fast.ps1"
       ],
       "rollback": "Revert HM-052 PicturePath-only scenario, UI, copy, and tests; retain the prior supervised request fixture as historical evidence."
+    },
+    {
+      "id": "HM-053",
+      "title": "Select one clearly labelled live-page task region",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "live-capture-scope",
+      "parallelizable": true,
+      "dependencies": [
+        "HM-041"
+      ],
+      "allowed_paths": [
+        "browser_extension/**",
+        "static/**",
+        "scripts/live_adapter_smoke.py",
+        "scripts/validate_extension.py",
+        "scripts/approved_live_demo_preflight.py",
+        "docs/**",
+        "evidence/**",
+        "codex/**"
+      ],
+      "goal": "Compile one deterministic, clearly labelled task region on a live page while reporting excluded content and failing closed on ambiguous, unnamed, hidden, or oversized regions.",
+      "acceptance": [
+        "Only visible controls inside main content are considered; navigation, banners, footers, inert content, and zero-size controls are excluded.",
+        "Input, select, and textarea controls require an explicit accessible name and never use option text, technical identifiers, values, or checked state as a fallback label.",
+        "Exactly one form or smallest supported main-content group is selected using deterministic counts; ties, unnamed enabled controls, and regions over 40 controls stop before compilation.",
+        "The side panel says that one page region was checked, reports what was left out, and keeps technical selectors outside the public summary.",
+        "The API receives the existing strict snapshot only; scope evidence stays extension-side so no schema or generated-artifact migration is introduced.",
+        "Regression fixtures cover nav-heavy pages, header search, tied forms, unlabeled controls, oversized regions, privacy canaries, read-only compilation, and exact source highlighting."
+      ],
+      "tests": [
+        "python scripts/validate_extension.py",
+        "python scripts/live_adapter_smoke.py",
+        "pytest -q",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Revert HM-053 task-region selection and scope UI together, returning to the prior page-wide candidate capture without claiming public-page demo readiness."
     }
   ]
 }
