@@ -3,13 +3,13 @@
   "product": "Human Mode",
   "version": "0.4.0",
   "source_revision": {
-    "commit": "cd227517253d8082f062ef018f893065d55718e0",
-    "tree": "038557347e8471a29939124abdae9c1486e16304",
+    "commit": "f767d3da7d22443636865ce4c49034b553876323",
+    "tree": "db9026ad3c762e3c3055a0214411dc225bf21715",
     "repository_state": "clean"
   },
   "validation_run": {
-    "started_at": "2026-07-13T07:31:27Z",
-    "completed_at": "2026-07-13T07:34:25Z",
+    "started_at": "2026-07-13T09:06:09.1811075Z",
+    "completed_at": "2026-07-13T09:09:01.3479006Z",
     "command": ".\\.codex\\validate_full.ps1",
     "status": "pass"
   },
