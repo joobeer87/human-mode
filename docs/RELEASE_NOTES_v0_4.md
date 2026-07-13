@@ -14,6 +14,9 @@
 - True unpacked-MV3 proof in a fresh Windows Playwright Chromium profile against a mapped synthetic non-local origin.
 - Exact active-origin permission evidence, seven absent privacy canaries, seven passing checks, and thirteen read-only steps with `action_id=null`.
 - Extension-owned source highlighting that is visible on request and removable from the same side-panel control.
+- One clearly labelled main-content task area per live read, with navigation, banners, footers, links, inert content, hidden content, and zero-size controls left out.
+- Fail-closed handling for tied task areas, enabled controls without clear labels, and selected areas over 40 controls.
+- A plain count-only side-panel summary saying one part of the page was checked, with page items included and left out, without changing the API snapshot schema.
 - Two additional JSON Schemas.
 - Plain-language regression checks for the adult UI and a separate short PicturePath vocabulary.
 - A deterministic guard that rejects technical, overlong, or false-action model wording.
@@ -31,9 +34,13 @@ The extension does not request history, tabs, cookies, webRequest, downloads, cl
 
 Field values are never inspected or serialized. Hidden controls are omitted. Password controls are represented only as `sensitive-omitted`. Query strings and fragments are removed before compilation.
 
+HM-053 adds a deterministic pre-snapshot scope gate. Data-entry controls need an explicit label and cannot fall back to option text, technical identifiers, values, checked state, or hidden descendant text. Browser fixtures cover a navigation-heavy page with header search and canaries, tied forms, an unlabelled control, an oversized region, the smallest supported group, a labelled `role=form` region, native form ownership, duplicate IDs, deep exact source links, aria-label-only goals, schema bounds, hostile highlight ownership, stale-result cleanup, and malformed scope rejection.
+
 ## Honest limitations
 
 The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
+
+The task-area gate is deterministic protection against page noise, not proof that inferred meaning is correct. A public-page rendered-browser pilot remains part of HM-046, and every live result remains a draft to check against the original page.
 
 The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
 

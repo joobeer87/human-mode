@@ -2,12 +2,14 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-13T04:12:29Z",
+  "updated_at": "2026-07-13T05:07:34Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
     "live_page_snapshot": "pass",
     "live_candidate_action_graph": "pass",
+    "live_task_area_selection": "pass_one_labelled_main_task_fail_closed",
+    "live_scope_summary": "pass_extension_side_counts_only_plain_language",
     "read_only_sidepanel": "pass",
     "source_highlighting": "pass",
     "mv3_package_static_validation": "pass",
@@ -31,7 +33,7 @@
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_134_indexed_blobs_after_source_commit",
+    "public_repository_scan": "pass_152_indexed_blobs_hm053_staged_content",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
@@ -55,7 +57,15 @@
     },
     "live_browser_harness": {
       "status": "pass",
-      "report": "evidence/live_adapter_smoke.json"
+      "report": "evidence/live_adapter_smoke.json",
+      "task_scope_cases": 15,
+      "source_screenshot": "privacy_safe_button_crop_only"
+    },
+    "live_task_area_gate": {
+      "status": "pass",
+      "max_selected_controls": 40,
+      "api_schema_changed": false,
+      "fail_closed": ["tied_task_areas", "unnamed_enabled_page_item", "oversized_task_area", "unresolved_source_link"]
     },
     "extension_static_contract": {
       "status": "pass",
@@ -79,7 +89,7 @@
     "publication_index_contract": {
       "status": "pass",
       "script": "scripts/validate_publication.py",
-      "receipt_verification": "new attestation required after HM-051 merge"
+      "receipt_verification": "new attestation required after the current multi-wave source merge"
     },
     "v0_3_full_browser_journeys": {
       "status": "inherited_pass_evidence",
@@ -99,6 +109,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-053",
+  "recommended_next_task": "HM-046",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

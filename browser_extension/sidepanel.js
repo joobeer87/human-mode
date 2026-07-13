@@ -1,11 +1,11 @@
 (() => {
   class UserMessage extends Error {}
   const $ = (selector) => document.querySelector(selector);
-  const state = { result: null, tabId: null, backend: "http://127.0.0.1:8000", highlightedSourceButton: null };
+  const state = { result: null, scope: null, tabId: null, backend: "http://127.0.0.1:8000", highlightedSourceButton: null };
   const elements = {
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
     goal: $("#goalInput"), backend: $("#backendInput"), saveBackend: $("#saveBackendButton"),
-    sourceHost: $("#sourceHost"), resultGoal: $("#resultGoal"), resultSummary: $("#resultSummary"),
+    sourceHost: $("#sourceHost"), resultGoal: $("#resultGoal"), resultSummary: $("#resultSummary"), scopeSummary: $("#scopeSummary"),
     verified: $("#verifiedPill"), proof: $("#proofStrip"), steps: $("#stepList"),
     warningBox: $("#warningBox"), warnings: $("#warningList"),
   };
@@ -17,6 +17,7 @@
     if (elements.status) elements.status.dataset.tone = tone;
   };
   const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
+  const itemCount = (count, other = false) => `${count} ${other ? "other " : ""}page ${count === 1 ? "item" : "items"}`;
 
   const make = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -39,6 +40,33 @@
   const sendToTab = async (message) => {
     if (!globalThis.chrome?.tabs || !state.tabId) throw new Error("No active website tab is available.");
     return chrome.tabs.sendMessage(state.tabId, message);
+  };
+
+  const SCOPE_KEYS = ["controls_checked", "controls_left_out", "main_areas_seen", "region_candidates_considered", "regions_checked"];
+  const isCountOnlyScope = (scope) => {
+    if (!scope || typeof scope !== "object" || Array.isArray(scope)) return false;
+    const keys = Object.keys(scope).sort();
+    if (keys.length !== SCOPE_KEYS.length || keys.some((key, index) => key !== SCOPE_KEYS[index])) return false;
+    if (!keys.every((key) => Number.isInteger(scope[key]) && scope[key] >= 0)) return false;
+    return scope.regions_checked === 1
+      && scope.region_candidates_considered >= 1
+      && scope.main_areas_seen >= 1
+      && scope.controls_checked <= 40;
+  };
+
+  const clearResult = async () => {
+    if (state.highlightedSourceButton && state.tabId) {
+      try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" }); } catch { /* The old page may no longer exist. */ }
+    }
+    state.result = null;
+    state.scope = null;
+    state.tabId = null;
+    state.highlightedSourceButton = null;
+    elements.steps.replaceChildren();
+    elements.warnings.replaceChildren();
+    elements.warningBox.hidden = true;
+    elements.result.hidden = true;
+    elements.empty.hidden = false;
   };
 
   const renderSteps = (result) => {
@@ -78,13 +106,19 @@
     });
   };
 
-  const renderResult = (result) => {
+  const renderResult = (result, scope = null) => {
     state.result = result;
+    state.scope = scope;
     elements.empty.hidden = true;
     elements.result.hidden = false;
     text(elements.sourceHost, hostFrom(result.source_url));
     text(elements.resultGoal, result.goal);
     text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
+    if (isCountOnlyScope(scope)) {
+      text(elements.scopeSummary, `One part of this page was checked · ${itemCount(scope.controls_checked)} ${scope.controls_checked === 1 ? "was" : "were"} included · ${itemCount(scope.controls_left_out, true)} ${scope.controls_left_out === 1 ? "was" : "were"} left out`);
+    } else {
+      text(elements.scopeSummary, "Sample view · no live page was checked");
+    }
     const passed = result.verification.checks.filter((check) => check.passed).length;
     const total = result.verification.checks.length;
     text(elements.verified, result.verification.passed ? "Draft — check page" : "Check needed");
@@ -134,15 +168,29 @@
     }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
     const response = await chrome.tabs.sendMessage(tab.id, { type: "HM_CAPTURE_PAGE" });
-    if (!response?.ok || !response.snapshot) throw new UserMessage("Human Mode could not read the page labels.");
-    return response.snapshot;
+    if (!response?.ok || !response.snapshot) {
+      const message = ({
+        no_main_task_region: "Human Mode could not find one clear task in the main part of this page. Nothing was sent.",
+        no_clear_task_region: "Human Mode could not find one clear, labelled task on this page. Nothing was sent.",
+        ambiguous_task_regions: "This page has more than one possible task. Human Mode stopped so it would not mix them. Nothing was sent.",
+        unnamed_task_controls: "One page item has no clear label. Human Mode stopped before reading the task. Nothing was sent.",
+        task_region_too_large: "This task has too many page items to check safely at once. Human Mode stopped before reading it. Nothing was sent.",
+        source_link_too_deep: "One page item could not be matched safely. Human Mode stopped before reading the task. Nothing was sent.",
+      })[response?.code] || "Human Mode could not read this page safely. Nothing was sent.";
+      throw new UserMessage(message);
+    }
+    if (!isCountOnlyScope(response.scope)) {
+      throw new UserMessage("Human Mode stopped because the page check was incomplete. Nothing was sent.");
+    }
+    return { snapshot: response.snapshot, scope: response.scope };
   };
 
   const compile = async () => {
     elements.compile.disabled = true;
+    await clearResult();
     setStatus("Reading page labels and layout…");
     try {
-      const snapshot = await captureCurrentPage();
+      const { snapshot, scope } = await captureCurrentPage();
       setStatus("Checking each item against the page…");
       const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/live/compile`, {
         method: "POST",
@@ -150,7 +198,7 @@
         body: JSON.stringify({ page: snapshot, mode: mode(), user_goal: elements.goal.value.trim() || null, prefer_live_ai: false }),
       });
       if (!response.ok) throw new UserMessage("Human Mode could not make this view. Try again or check the service address.");
-      renderResult(await response.json());
+      renderResult(await response.json(), scope);
     } catch (error) {
       setStatus(error instanceof UserMessage ? error.message : "Human Mode could not make this view. Try again or check the service address.", "error");
     } finally { elements.compile.disabled = false; }
@@ -197,6 +245,6 @@
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
-  window.HumanModePanel = Object.freeze({ renderResult, setStatus });
+  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope });
   loadBackend().then(preview);
 })();

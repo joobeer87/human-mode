@@ -229,6 +229,14 @@ The MVP does not provide:
 - password controls are represented only as sensitive omitted;
 - Pydantic rejects unknown capture properties.
 
+### Live task scope
+
+- exactly one clearly labelled form or smallest supported group is selected inside visible main content;
+- navigation, banners, footers, links, inert content, hidden content, and zero-size controls are left out;
+- input, select, and textarea controls require explicit page labels and never use option text, technical IDs or names, values, or checked state as fallback labels;
+- tied candidates, enabled unlabelled controls, and selected regions over 40 controls stop before compilation;
+- the side panel shows count-only scope evidence while the API continues to receive the existing strict snapshot.
+
 ### Semantic preservation
 
 - every required visible control is represented as required;

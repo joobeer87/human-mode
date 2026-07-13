@@ -4,8 +4,8 @@
 2. **DOM-first capture.** The adapter uses accessible labels available through DOM APIs. It does not yet fuse a browser accessibility-tree snapshot or rendered screenshot.
 3. **Element-level decisions.** Radio groups are currently represented as individual controls rather than one semantic group.
 4. **Capture IDs are not yet stable across sessions.** Graph identity is stable per source URL and goal, but source-node IDs can depend on current element IDs/order.
-5. **Candidate semantics only.** Without a validated partner manifest, live graphs are inferred and may be wrong.
-6. **No arbitrary-web reliability claim.** Shadow DOM, cross-origin iframes, SPAs, dynamic validation, duplicate IDs, and hostile markup need adversarial coverage.
+5. **Candidate semantics only.** Without a validated partner manifest, live graphs are inferred and may be wrong. HM-053 now narrows each read to one labelled main-content task area and stops on defined ambiguity, but deterministic scope selection does not prove that inferred meaning is correct.
+6. **No arbitrary-web reliability claim.** HM-053 covers page chrome, hidden/inert content, zero-size items, tied forms, missing labels, oversized regions, duplicate IDs, deep source paths, native form ownership, and hostile highlight state in synthetic browser fixtures. Shadow DOM, cross-origin iframes, SPAs, dynamic validation, and broader hostile markup still need coverage.
 7. **Optional GPT-5.6 path not live-smoke-tested.** The wording-only integration now rejects technical language, long wording, unexpected fields, and false action claims, but no external API key was authorized in this run.
 8. **No real action execution.** This is intentional. Click, fill, submit, payment, purchase, deletion, and communication remain absent.
 9. **No effectiveness claim.** ClearStep requires co-design and validation with adults from the intended community.
@@ -14,3 +14,4 @@
 12. **Build Week rules are not posted yet.** As of July 12, the official rules page has not published the final eligibility, track, or submission conditions. Refresh it on July 13 before making competition claims.
 13. **PicturePath is a concept preview, not a child-tested experience.** HM-052 now separates adult setup, the child-facing choices, and same-device adult review while keeping purchase blocked. The wording, pictures, narration, rules, and handoff still need co-design and observed usability testing with children and caregivers before any child-readiness claim.
 14. **Narration voice quality depends on the browser and operating system.** The guided demo and Read control retain complete visible captions and a silent fallback, but browser-provided voices can differ across machines.
+15. **Public-page pilot is still pending.** HM-053 passed the production-script browser harness, not a rendered public-site extension journey. HM-046 must preflight and record one approved low-risk page without turning that result into a partner or arbitrary-web claim.

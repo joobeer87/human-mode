@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Option-label canary fixture</title><style>body{font:16px system-ui}main,form{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose a session</h1><form aria-label="Session choice">
+  <label for="namedSession">Session name</label><input id="namedSession">
+  <label id="choiceLabel"><select id="unlabelledSession" aria-labelledby="choiceLabel"><option>OPTION_TEXT_MUST_NOT_BECOME_A_LABEL</option></select></label>
+  <button type="button">Review session</button>
+</form></main></body></html>

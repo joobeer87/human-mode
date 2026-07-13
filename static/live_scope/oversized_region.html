@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Oversized task-region fixture</title><style>body{font:16px system-ui}main,form{padding:20px}label{display:block;margin:4px}</style></head>
+<body><main><h1>Large request</h1><form id="largeTask" aria-label="Large request"></form></main>
+<script>
+  const form = document.getElementById('largeTask');
+  for (let index = 1; index <= 41; index += 1) {
+    const label = document.createElement('label');
+    label.htmlFor = `largeField${index}`;
+    label.textContent = `Request item ${index}`;
+    const input = document.createElement('input');
+    input.id = label.htmlFor;
+    form.append(label, input);
+  }
+</script></body></html>

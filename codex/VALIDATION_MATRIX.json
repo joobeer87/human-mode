@@ -39,6 +39,12 @@
       "tests": ["scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence"]
     },
     {
+      "id": "INV-SCOPE-001",
+      "statement": "A live read sends one clearly labelled main-content task area or stops before compilation.",
+      "enforced_by": ["content.js deterministic task-region gate", "40-control limit", "explicit accessible names", "count-only extension scope"],
+      "tests": ["scripts/validate_extension.py", "scripts/live_adapter_smoke.py"]
+    },
+    {
       "id": "INV-CHILD-001",
       "statement": "PicturePath never grants purchase authority.",
       "enforced_by": ["deterministic guard", "fixture verifier"],
@@ -47,7 +53,7 @@
   ],
   "release_gates": {
     "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "96 tests"],
-    "browser_harness": ["zero-value capture", "source highlight", "side-panel render"],
+    "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "exact reversible source highlight", "stale-result cleanup", "count-only side-panel render"],
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
     "true_extension": ["HM-041 pass", "evidence/extension_e2e.json", "mapped synthetic non-local origin", "operator browser-chrome gestures with automated assertions"],

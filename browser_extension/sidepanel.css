@@ -14,3 +14,4 @@
 .source-line,.compiler-rail span,.compiler-rail small,.proof-strip span{font-size:12px}
 .kind-tag,.required-tag,.optional-tag,.risk-tag{font-size:11px}.step-card p{font-size:14px}.source-button{font-size:13px}
 .warnings summary,.warnings ul,.settings summary,.settings label,.settings p,footer{font-size:12px}
+.scope-summary{margin:10px 0 0!important;padding:9px 10px;border-radius:10px;background:#e9eee9;color:var(--forest)!important;font-size:13px!important;font-weight:750}

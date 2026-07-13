@@ -6,8 +6,8 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 
 1. The user opens the side panel from the browser toolbar.
 2. On **Make my view**, the extension requests access to that page's origin.
-3. It injects `content.js` into the active tab and captures visible structure, labels, required state, and choice labels.
-4. It sends the redacted snapshot to the local Human Mode API.
+3. It injects `content.js` into the active tab and chooses one clearly labelled task area inside the page's main content.
+4. It captures visible labelled controls from that area, reports count-only scope evidence in the side panel, and sends only the existing redacted snapshot to the local Human Mode API.
 5. It renders a source-linked, read-only path and can highlight the exact original element on request.
 6. The same control removes the extension-owned visual highlight; the source task is never used for the user.
 
@@ -18,6 +18,12 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 - Click, fill, submit, purchase, delete, sign in, or message.
 - Infer or disclose a disability.
 - claim that the source website is accessible or compliant.
+
+## Task-area safety gate
+
+Human Mode checks one task area at a time. It leaves out page navigation, banners, footers, links, inert content, hidden content, and zero-size controls. Data-entry controls need a real page label; technical IDs, names, option text, values, and checked state are never used as replacement labels.
+
+The read stops before compilation when two task areas tie, an enabled page item has no clear label, or the chosen area has more than 40 controls. The public side panel says that one part of the page was checked, how many page items were included, and how many were left out. Selectors and candidate details remain outside that public summary, and scope evidence is not added to the API payload.
 
 ## Install locally
 
@@ -38,6 +44,6 @@ python scripts/live_adapter_smoke.py
 python scripts/extension_e2e.py --check-evidence
 ```
 
-The smoke harness executes the production capture, compile, proof, source-highlight, and side-panel rendering logic without granting real action authority.
+The smoke harness executes the production task-area selection, capture, compile, proof, source-highlight, and side-panel rendering logic without granting real action authority. Its fixtures cover header search, navigation-heavy pages, tied forms, unlabelled controls, oversized areas, non-form groups, privacy canaries, and reversible highlighting.
 
 `python scripts/extension_e2e.py` launches a fresh headed Playwright Chromium profile, loads this directory as the real unpacked MV3 extension, and maps the synthetic `northstar.test` origin to the local runtime. An operator performs the browser-chrome toolbar, permission, highlight, and removal gestures while the runner verifies the request and result. It is a focused synthetic proof, not an arbitrary-website reliability claim. The retained local screenshots are privacy-safe crops: the highlighted action element and the installed side-panel content only.

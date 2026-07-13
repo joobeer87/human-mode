@@ -47,3 +47,9 @@
 **Decision:** transit submission and toy requests remain synthetic.
 
 **Reason:** Build Week should demonstrate the interaction and safety model without exposing real accounts, payments, children, or public-service records.
+
+## ADR-009 — One labelled live task area
+
+**Decision:** before creating a live snapshot, choose one clearly labelled form or smallest supported group inside visible main content. Stop on tied candidates, enabled page items without clear labels, source links that cannot be exact, or more than 40 selected controls.
+
+**Reason:** page-wide control capture mixes navigation and unrelated tasks, while guessing through ambiguous or unnamed markup can change meaning. Count-only scope evidence stays in the extension so the strict API snapshot does not gain a parallel source of authority.

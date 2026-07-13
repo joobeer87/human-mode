@@ -74,7 +74,9 @@ All identities, services, documents, products, metrics, and outcomes are fiction
 
 ## v0.4 live adapter boundary
 
-The browser extension collects page **structure**, not user-entered content. It never accesses or serializes field values, checked state, selected files, passwords, cookies, local storage, session storage, or browsing history. URLs are reduced to origin and path before leaving the page.
+The browser extension collects page **structure**, not user-entered content. It first chooses one clearly labelled task area inside visible main content and leaves out navigation, banners, footers, links, inert content, hidden content, and zero-size controls. It never accesses or serializes field values, checked state, selected files, passwords, cookies, local storage, session storage, or browsing history. URLs are reduced to origin and path before leaving the page.
+
+Data-entry controls require an explicit page label. Human Mode does not turn option text, technical IDs or names, values, or checked state into a label. A tied choice between task areas, an enabled unlabelled control, or more than 40 controls stops the read before anything is compiled. Only count totals about the chosen scope stay in the extension; the API contract is unchanged.
 
 Website access is optional per origin and requested only after an explicit compile action. The extension has no always-on content script.
 

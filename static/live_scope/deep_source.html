@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Deep source-link fixture</title><style>body{font:16px system-ui}main,form{padding:12px}label{display:block}</style></head>
+<body><main><h1>Choose a deep item</h1><form aria-label="Deep item choice">
+  <div><div><div><div><div><div><div><div><div><label>Deep choice <input></label></div></div></div></div></div></div></div></div></div>
+  <button type="button">Review deep choice</button>
+</form></main>
+<script>
+  const deepForm = document.querySelector('form');
+  let contextParent = deepForm;
+  for (let index = 0; index < 100; index += 1) {
+    const wrapper = document.createElement('div');
+    contextParent.append(wrapper);
+    contextParent = wrapper;
+  }
+  const context = document.createElement('p');
+  context.textContent = 'Deep context may be left out when it cannot keep an exact source match.';
+  contextParent.append(context);
+</script>
+</body></html>

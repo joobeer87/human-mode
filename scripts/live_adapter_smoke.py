@@ -20,6 +20,7 @@ from human_mode.models import Mode
 
 SCREENSHOTS = ROOT / "evidence" / "screenshots"
 REPORT = ROOT / "evidence" / "live_adapter_smoke.json"
+SCOPE_FIXTURES = ROOT / "static" / "live_scope"
 
 
 def browser_path(playwright: Any) -> str:
@@ -37,6 +38,34 @@ def browser_path(playwright: Any) -> str:
     if installed:
         return str(installed[0])
     raise RuntimeError("No Chromium executable is available for the serverless browser harness")
+
+
+def open_capture_fixture(browser: Any, path: Path, content_js: str, errors: list[str]) -> Any:
+    page = browser.new_page(viewport={"width": 1000, "height": 800}, device_scale_factor=1)
+    page.on("pageerror", lambda exc: errors.append(f"{path.name}-pageerror: {exc}"))
+    page.on("console", lambda msg: errors.append(f"{path.name}-console-error: {msg.text}") if msg.type == "error" else None)
+    page.set_content(path.read_text(encoding="utf-8"), wait_until="load")
+    page.evaluate(
+        """
+        window.chrome = {
+          runtime: { onMessage: { addListener(fn) { window.__hmMessageListener = fn; } } }
+        };
+        """
+    )
+    page.add_script_tag(content=content_js)
+    return page
+
+
+def safe_fixture_snapshot(capture: dict[str, Any], source_url: str) -> dict[str, Any]:
+    assert capture["ok"] is True
+    assert set(capture) == {"ok", "snapshot", "scope"}
+    assert all(isinstance(value, int) and not isinstance(value, bool) for value in capture["scope"].values())
+    snapshot = capture["snapshot"]
+    snapshot["url"] = source_url
+    snapshot["origin"] = "https://scope.example.test"
+    for form in snapshot["forms"]:
+        form["action_url"] = "https://scope.example.test/fixture-submit"
+    return snapshot
 
 
 def main() -> None:
@@ -68,7 +97,13 @@ def main() -> None:
             """
         )
         page.add_script_tag(content=content_js)
-        snapshot: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.capturePage()")
+        capture: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        assert capture["ok"] is True
+        assert capture["scope"]["regions_checked"] == 1
+        assert capture["scope"]["controls_checked"] == 12
+        assert capture["scope"]["controls_left_out"] == 0
+        assert all(isinstance(value, int) and not isinstance(value, bool) for value in capture["scope"].values())
+        snapshot = capture["snapshot"]
         sanitized = page.evaluate(
             "window.__HumanModeLiveTest.sanitizeUrl('https://services.example.test/access-pass?private=must-disappear#document')"
         )
@@ -105,11 +140,183 @@ def main() -> None:
         assert all(step.action_id is None for step in result.steps)
         assert "This is a draft based on the page. Check every step against the original website." in result.warnings
 
-        first_selector = result.steps[0].metadata["source_selector"]
-        highlight = page.evaluate("selector => window.__HumanModeLiveTest.highlight(selector)", first_selector)
-        assert highlight["ok"] is True
-        assert page.locator(".human-mode-live-highlight").count() == 1
-        page.screenshot(path=str(SCREENSHOTS / "09_live_adapter_source_highlight.png"), full_page=False)
+        nav_page = open_capture_fixture(browser, SCOPE_FIXTURES / "nav_heavy.html", content_js, errors)
+        nav_capture: dict[str, Any] = nav_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        nav_snapshot = safe_fixture_snapshot(nav_capture, "https://scope.example.test/workshop")
+        nav_ids = {element["element_id"] for element in nav_snapshot["elements"]}
+        assert nav_ids == {"workshopEmail", "workshopDate", "fixturePassword", "fixtureReminder", "checkWorkshop"}
+        assert nav_capture["scope"]["regions_checked"] == 1
+        assert nav_capture["scope"]["controls_checked"] == 5
+        assert nav_capture["scope"]["controls_left_out"] == 4
+        assert not ({"siteSearch", "footerEmail", "inertControl", "ariaHiddenControl", "zeroControl"} & nav_ids)
+        nav_serialized = json.dumps(nav_snapshot)
+        for canary in (
+            "scope-visible-canary@example.invalid",
+            "scope-password-canary",
+            "scope-hidden-canary",
+            "scope-inert-canary",
+            "scope-aria-hidden-canary",
+            "scope-zero-canary",
+            "query-canary",
+        ):
+            assert canary not in nav_serialized
+        assert nav_snapshot["privacy"]["hidden_controls_omitted"] == 1
+        assert nav_snapshot["privacy"]["password_controls_omitted"] == 1
+        nav_result = compile_live_page(LiveCompileRequest(
+            page=LivePageSnapshot.model_validate(nav_snapshot),
+            mode=Mode.CLEARSTEP,
+            user_goal="Check a workshop date",
+            prefer_live_ai=False,
+        ))
+        assert nav_result.read_only is True
+        assert nav_result.verification.passed is True
+        assert all(step.action_id is None and step.metadata["read_only"] is True for step in nav_result.steps)
+        nav_highlight = nav_page.evaluate(
+            "selector => window.__HumanModeLiveTest.highlight(selector)",
+            next(element["selector"] for element in nav_snapshot["elements"] if element["element_id"] == "checkWorkshop"),
+        )
+        assert nav_highlight == {"ok": True, "selector": "#checkWorkshop"}
+        assert nav_page.locator("#checkWorkshop.human-mode-live-highlight").count() == 1
+        nav_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
+        assert nav_page.locator(".human-mode-live-highlight").count() == 0
+        nav_page.close()
+
+        expected_failures = {
+            "tied_forms.html": "ambiguous_task_regions",
+            "unlabelled_control.html": "unnamed_task_controls",
+            "oversized_region.html": "task_region_too_large",
+            "option_label_canary.html": "unnamed_task_controls",
+        }
+        for fixture_name, failure_code in expected_failures.items():
+            fixture_page = open_capture_fixture(browser, SCOPE_FIXTURES / fixture_name, content_js, errors)
+            failure = fixture_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+            assert failure == {"ok": False, "code": failure_code}
+            assert "OPTION_TEXT_MUST_NOT_BECOME_A_LABEL" not in json.dumps(failure)
+            fixture_page.close()
+
+        group_page = open_capture_fixture(browser, SCOPE_FIXTURES / "smallest_group.html", content_js, errors)
+        group_capture: dict[str, Any] = group_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        group_snapshot = safe_fixture_snapshot(group_capture, "https://scope.example.test/contact")
+        assert [element["element_id"] for element in group_snapshot["elements"]] == ["phoneChoice"]
+        assert group_capture["scope"]["controls_left_out"] == 1
+        group_page.close()
+
+        role_form_page = open_capture_fixture(browser, SCOPE_FIXTURES / "role_form.html", content_js, errors)
+        role_form_capture: dict[str, Any] = role_form_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        role_form_snapshot = safe_fixture_snapshot(role_form_capture, "https://scope.example.test/library")
+        assert {element["element_id"] for element in role_form_snapshot["elements"]} == {"postalCode", "element-2"}
+        role_form_page.close()
+
+        deep_page = open_capture_fixture(browser, SCOPE_FIXTURES / "deep_source.html", content_js, errors)
+        deep_capture: dict[str, Any] = deep_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        deep_snapshot = safe_fixture_snapshot(deep_capture, "https://scope.example.test/deep")
+        deep_control = deep_snapshot["elements"][0]
+        assert deep_control["element_id"] == "element-1"
+        assert deep_page.locator(deep_control["selector"]).count() == 1
+        assert "Deep context may be left out" not in json.dumps(deep_snapshot["text_blocks"])
+        assert deep_page.evaluate("selector => window.__HumanModeLiveTest.highlight(selector)", deep_control["selector"])["ok"] is True
+        assert deep_page.locator(f"{deep_control['selector']}.human-mode-live-highlight").count() == 1
+        deep_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
+        deep_page.close()
+
+        ownership_page = open_capture_fixture(browser, SCOPE_FIXTURES / "form_ownership.html", content_js, errors)
+        ownership_capture: dict[str, Any] = ownership_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        ownership_snapshot = safe_fixture_snapshot(ownership_capture, "https://scope.example.test/service-date")
+        ownership_ids = {element["element_id"] for element in ownership_snapshot["elements"]}
+        assert ownership_ids == {"insideChosen", "reviewChosen", "externalRequired"}
+        assert "overriddenOwner" not in ownership_ids
+        external_required = next(element for element in ownership_snapshot["elements"] if element["element_id"] == "externalRequired")
+        assert external_required["required"] is True
+        ownership_result = compile_live_page(LiveCompileRequest(
+            page=LivePageSnapshot.model_validate(ownership_snapshot),
+            mode=Mode.CLEARSTEP,
+            user_goal="Choose a service date",
+            prefer_live_ai=False,
+        ))
+        assert ownership_result.verification.passed is True
+        assert ownership_result.extraction.required_controls == 2
+        ownership_page.close()
+
+        duplicate_page = open_capture_fixture(browser, SCOPE_FIXTURES / "duplicate_id.html", content_js, errors)
+        duplicate_capture: dict[str, Any] = duplicate_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        duplicate_snapshot = safe_fixture_snapshot(duplicate_capture, "https://scope.example.test/duplicate")
+        duplicate_control = next(element for element in duplicate_snapshot["elements"] if element["label"] == "Request number")
+        assert duplicate_control["element_id"] == "element-1"
+        assert duplicate_control["selector"] != "#sharedControl"
+        assert duplicate_page.evaluate(
+            "selector => document.querySelector(selector) === document.querySelector('main #sharedControl')",
+            duplicate_control["selector"],
+        ) is True
+        assert duplicate_page.evaluate("selector => window.__HumanModeLiveTest.highlight(selector)", duplicate_control["selector"])["ok"] is True
+        assert duplicate_page.locator("main #sharedControl.human-mode-live-highlight").count() == 1
+        assert duplicate_page.locator("header #sharedControl.human-mode-live-highlight").count() == 0
+        duplicate_page.close()
+
+        aria_page = open_capture_fixture(browser, SCOPE_FIXTURES / "aria_label_region.html", content_js, errors)
+        aria_capture: dict[str, Any] = aria_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        aria_snapshot = safe_fixture_snapshot(aria_capture, "https://scope.example.test/housing")
+        assert aria_snapshot["headings"][0] == {
+            "level": 2,
+            "text": "Apply for a housing benefit",
+            "selector": "#housingForm",
+        }
+        aria_result = compile_live_page(LiveCompileRequest(
+            page=LivePageSnapshot.model_validate(aria_snapshot),
+            mode=Mode.CLEARSTEP,
+            user_goal=None,
+            prefer_live_ai=False,
+        ))
+        assert aria_result.goal == "Apply for a housing benefit"
+        aria_page.close()
+
+        hidden_text_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hidden_text_canary.html", content_js, errors)
+        hidden_text_capture: dict[str, Any] = hidden_text_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        hidden_text_snapshot = safe_fixture_snapshot(hidden_text_capture, "https://scope.example.test/hidden-text")
+        hidden_text_serialized = json.dumps(hidden_text_snapshot)
+        for canary in (
+            "HEADING_HIDDEN_CANARY",
+            "PARAGRAPH_HIDDEN_CANARY",
+            "LABEL_HIDDEN_CANARY",
+            "BUTTON_HIDDEN_CANARY",
+        ):
+            assert canary not in hidden_text_serialized
+        assert next(element for element in hidden_text_snapshot["elements"] if element["element_id"] == "visibleField")["label"] == "Visible label"
+        hidden_text_page.close()
+
+        heading_limit_page = open_capture_fixture(browser, SCOPE_FIXTURES / "heading_limit.html", content_js, errors)
+        heading_limit_capture: dict[str, Any] = heading_limit_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        heading_limit_snapshot = safe_fixture_snapshot(heading_limit_capture, "https://scope.example.test/headings")
+        assert len(heading_limit_snapshot["headings"]) == 40
+        assert heading_limit_snapshot["headings"][0]["text"] == "R" * 280
+        LivePageSnapshot.model_validate(heading_limit_snapshot)
+        heading_limit_page.close()
+
+        hostile_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hostile_highlight.html", content_js, errors)
+        assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
+        assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
+        hostile_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
+        assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
+        assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
+        hostile_highlight = hostile_page.evaluate("window.__HumanModeLiveTest.highlight('#hostileHighlightTarget')")
+        assert hostile_highlight == {"ok": True, "selector": "#hostileHighlightTarget"}
+        assert hostile_page.locator("[id^='human-mode-live-highlight-style']").count() == 2
+        assert hostile_page.evaluate("getComputedStyle(document.querySelector('#hostileHighlightTarget')).outlineStyle") == "solid"
+        assert hostile_page.evaluate("getComputedStyle(document.querySelector('#pageOwnedHighlight')).outlineStyle") == "none"
+        assert hostile_page.evaluate(
+            "document.querySelector('#hostileHighlightTarget').getAttributeNames().filter(name => name.startsWith('data-human-mode-live-highlight-owned')).length"
+        ) == 1
+        hostile_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
+        assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
+        assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
+        assert hostile_page.locator("#hostileHighlightTarget.human-mode-live-highlight").count() == 0
+        hostile_page.close()
+
+        highlight = page.evaluate("window.__HumanModeLiveTest.highlight('#sendApplication')")
+        assert highlight == {"ok": True, "selector": "#sendApplication"}
+        safe_highlight = page.locator("#sendApplication.human-mode-live-highlight")
+        assert safe_highlight.count() == 1
+        safe_highlight.screenshot(path=str(SCREENSHOTS / "09_live_adapter_source_highlight.png"))
+        page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
 
         panel = browser.new_page(viewport={"width": 430, "height": 980}, device_scale_factor=1)
         panel.on("pageerror", lambda exc: errors.append(f"panel-pageerror: {exc}"))
@@ -127,7 +334,10 @@ def main() -> None:
             """
         )
         panel.add_script_tag(content=panel_js)
-        panel.evaluate("result => window.HumanModePanel.renderResult(result)", result.model_dump(mode="json"))
+        panel.evaluate(
+            "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+            {"result": result.model_dump(mode="json"), "scope": capture["scope"]},
+        )
         panel.locator("#resultPanel").wait_for(state="visible")
         assert panel.locator("#resultGoal").inner_text() == "Apply for a reduced-fee recreation pass"
         assert panel.locator(".step-card").count() == len(result.steps)
@@ -136,11 +346,88 @@ def main() -> None:
         proof = panel.locator("#proofStrip").inner_text()
         assert "Nothing you typed was read" in proof
         assert "No website buttons used" in proof
+        assert panel.locator("#scopeSummary").inner_text() == "One part of this page was checked · 12 page items were included · 0 other page items were left out"
+        panel.evaluate("result => window.HumanModePanel.renderResult(result)", result.model_dump(mode="json"))
+        assert panel.locator("#scopeSummary").inner_text() == "Sample view · no live page was checked"
+        assert panel.evaluate("window.HumanModePanel.isCountOnlyScope({regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1})") is True
+        assert panel.evaluate("window.HumanModePanel.isCountOnlyScope({regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#private'})") is False
+        panel.evaluate(
+            "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+            {"result": result.model_dump(mode="json"), "scope": capture["scope"]},
+        )
         assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         panel.set_viewport_size({"width": 360, "height": 980})
         assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         panel.set_viewport_size({"width": 430, "height": 980})
         panel.screenshot(path=str(SCREENSHOTS / "10_live_adapter_panel.png"), full_page=True)
+
+        panel_flow = browser.new_page(viewport={"width": 430, "height": 980}, device_scale_factor=1)
+        panel_flow.on("pageerror", lambda exc: errors.append(f"panel-flow-pageerror: {exc}"))
+        panel_flow.on("console", lambda msg: errors.append(f"panel-flow-console-error: {msg.text}") if msg.type == "error" else None)
+        panel_flow.set_content(sidepanel_html, wait_until="load")
+        panel_flow.add_style_tag(content=css)
+        panel_flow.evaluate(
+            """
+            window.__hmMessages = [];
+            window.__hmFetchCount = 0;
+            window.__hmCaptureResponse = null;
+            window.__hmCompileResult = null;
+            window.chrome = {
+              storage: {
+                local: { get: async () => ({}), set: async () => ({}) },
+                session: { get: async () => ({}) }
+              },
+              tabs: {
+                query: async () => [{id: 77, url: 'https://scope.example.test/task'}],
+                sendMessage: async (tabId, message) => {
+                  window.__hmMessages.push({tabId, type: message.type});
+                  if (message.type === 'HM_CAPTURE_PAGE') return window.__hmCaptureResponse;
+                  return {ok: true};
+                }
+              },
+              permissions: { contains: async () => true, request: async () => true },
+              scripting: { executeScript: async () => [] }
+            };
+            window.fetch = async () => {
+              window.__hmFetchCount += 1;
+              return {ok: true, json: async () => window.__hmCompileResult};
+            };
+            """
+        )
+        panel_flow.add_script_tag(content=panel_js)
+        panel_flow.evaluate(
+            "payload => { window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; }",
+            {"capture": capture, "result": result.model_dump(mode="json")},
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        panel_flow.locator(".source-button").first.click()
+        panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT')")
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        assert panel_flow.evaluate("window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length") == 1
+
+        panel_flow.evaluate("window.__hmCaptureResponse = {ok:false, code:'ambiguous_task_regions'}")
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_hidden()
+        assert panel_flow.locator("#emptyStage").is_visible()
+        assert panel_flow.locator(".source-button").count() == 0
+        assert panel_flow.locator("#statusText").inner_text().endswith("Nothing was sent.")
+
+        fetches_before_bad_scope = panel_flow.evaluate("window.__hmFetchCount")
+        panel_flow.evaluate(
+            "payload => { window.__hmCaptureResponse = {ok:true, snapshot:payload, scope:{regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#must-not-pass'}}; }",
+            snapshot,
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_hidden()
+        assert panel_flow.locator("#statusText").inner_text() == "Human Mode stopped because the page check was incomplete. Nothing was sent."
+        assert panel_flow.evaluate("window.__hmFetchCount") == fetches_before_bad_scope
+        panel_flow.close()
         browser.close()
 
     report = {
@@ -155,7 +442,30 @@ def main() -> None:
         "semantic_verification": "pass",
         "read_only_authority": "pass",
         "source_highlighting": "pass",
+        "source_highlight_evidence": "privacy_safe_button_crop_only",
+        "raw_page_values_retained_in_screenshots": False,
         "sidepanel_rendering": "pass",
+        "task_region_selection": "pass_one_clear_labelled_main_region",
+        "scope_report": "pass_extension_side_counts_only",
+        "page_chrome_links_inert_zero_size": "excluded",
+        "ambiguous_unnamed_oversized_regions": "fail_closed",
+        "adversarial_scope_fixtures": [
+            "nav_heavy_with_header_search",
+            "tied_forms",
+            "unlabelled_control",
+            "oversized_region",
+            "smallest_supported_group",
+            "labelled_form_role",
+            "option_text_label_canary",
+            "deep_source_and_context",
+            "native_form_ownership",
+            "duplicate_ids",
+            "aria_label_region_goal",
+            "hidden_descendant_text",
+            "heading_limits",
+            "hostile_highlight_ownership",
+            "stale_panel_result_and_malformed_scope",
+        ],
         "mv3_unpacked_sideload_runtime": "not_run",
         "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
         "screenshots": ["09_live_adapter_source_highlight.png", "10_live_adapter_panel.png"],
@@ -164,7 +474,7 @@ def main() -> None:
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if errors:
         raise AssertionError("; ".join(errors))
-    print("PASS: live capture, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
+    print("PASS: scoped live capture, fail-closed fixtures, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
 
 
 if __name__ == "__main__":

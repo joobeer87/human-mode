@@ -2,7 +2,12 @@
   if (window.__HUMAN_MODE_LIVE_ADAPTER__) return;
   window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
 
-  const MAX = { headings: 40, textBlocks: 100, elements: 160, forms: 20 };
+  const MAX = { headings: 40, textBlocks: 100, elements: 40 };
+  const CONTROL_QUERY = "input:not([type='hidden']), select, textarea, button";
+  const DATA_CONTROL_QUERY = "input:not([type='hidden']), select, textarea";
+  const MAIN_QUERY = "main, [role='main']";
+  const GROUP_QUERY = "fieldset, [role='form'], [role='group'], [data-human-mode-task], .form-group, section, article";
+  const PAGE_CHROME_QUERY = "header, nav, footer, [role='banner'], [role='navigation'], [role='contentinfo']";
 
   const clean = (value, max = 1000) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -19,13 +24,29 @@
   };
 
   const visible = (element) => {
+    if (!(element instanceof Element)) return false;
+    if (element.closest("[hidden], [aria-hidden='true'], [inert]")) return false;
     const style = getComputedStyle(element);
+    if (["none"].includes(style.display) || ["hidden", "collapse"].includes(style.visibility)) return false;
+    if (!element.getClientRects().length) return false;
     const rect = element.getBoundingClientRect();
-    return style.display !== "none" && style.visibility !== "hidden" && !element.hidden && rect.width >= 0 && rect.height >= 0;
+    return rect.width > 0 && rect.height > 0;
+  };
+
+  const inPageChrome = (element) => Boolean(element.closest(PAGE_CHROME_QUERY));
+  const isDataControl = (element) => element.matches(DATA_CONTROL_QUERY);
+  const isDisabled = (element) => Boolean(element.disabled || element.getAttribute("aria-disabled") === "true");
+
+  const uniqueIdSelector = (element) => {
+    if (!element.id) return null;
+    const selector = `#${CSS.escape(element.id)}`;
+    const matches = document.querySelectorAll(selector);
+    return matches.length === 1 && matches[0] === element ? selector : null;
   };
 
   const selectorFor = (element) => {
-    if (element.id) return `#${CSS.escape(element.id)}`;
+    const ownId = uniqueIdSelector(element);
+    if (ownId) return ownId;
     const parts = [];
     let current = element;
     while (current && current.nodeType === Node.ELEMENT_NODE && current !== document.body) {
@@ -37,18 +58,40 @@
         if (siblings.length > 1) part += `:nth-of-type(${siblings.indexOf(current) + 1})`;
       }
       parts.unshift(part);
+      const parentId = parent ? uniqueIdSelector(parent) : null;
+      if (parentId) {
+        const selector = `${parentId} > ${parts.join(" > ")}`;
+        return selector.length <= 500 ? selector : null;
+      }
       current = parent;
-      if (parts.length >= 7) break;
     }
-    return `body > ${parts.join(" > ")}`;
+    const selector = `body > ${parts.join(" > ")}`;
+    return selector.length <= 500 ? selector : null;
+  };
+
+  const visibleText = (root, max = 400, excludeControls = false) => {
+    const chunks = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!parent || !visible(parent)) continue;
+      if (excludeControls && parent.closest("input, select, textarea, button, option")) continue;
+      chunks.push(node.nodeValue || "");
+    }
+    return clean(chunks.join(" "), max);
   };
 
   const textFromIds = (ids) => clean(
-    ids.split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" "),
+    ids.split(/\s+/).map((id) => {
+      const node = document.getElementById(id);
+      return node ? visibleText(node, 400, true) : "";
+    }).join(" "),
     400,
   );
 
-  const labelFor = (element) => {
+  const labelText = (label) => visibleText(label, 240, true);
+
+  const explicitNameFor = (element) => {
     const ariaLabel = clean(element.getAttribute("aria-label"), 400);
     if (ariaLabel) return ariaLabel;
     const labelledBy = element.getAttribute("aria-labelledby");
@@ -57,58 +100,166 @@
       if (labelled) return labelled;
     }
     if (element.labels?.length) {
-      const labels = [...element.labels].map((label) => clean(label.textContent, 240)).filter(Boolean);
+      const labels = [...element.labels].map(labelText).filter(Boolean);
       if (labels.length) return labels.join(" / ").slice(0, 400);
     }
     const wrappingLabel = element.closest("label");
     if (wrappingLabel) {
-      const wrapped = clean(wrappingLabel.textContent, 400);
+      const wrapped = labelText(wrappingLabel);
       if (wrapped) return wrapped;
     }
     const placeholder = clean(element.getAttribute("placeholder"), 400);
     if (placeholder) return placeholder;
     const title = clean(element.getAttribute("title"), 400);
     if (title) return title;
-    const text = clean(element.textContent, 400);
-    if (text) return text;
-    const name = clean(element.getAttribute("name"), 200);
-    return name || `${element.localName} control`;
+    if (element instanceof HTMLButtonElement) {
+      const text = visibleText(element, 400);
+      if (text) return text;
+    }
+    return null;
   };
 
   const optionsFor = (element) => {
     if (element instanceof HTMLSelectElement) {
-      return [...element.options].map((option) => clean(option.textContent, 240)).filter(Boolean).slice(0, 80);
+      return [...element.options]
+        .filter((option) => !option.hidden && option.getAttribute("aria-hidden") !== "true")
+        .map((option) => clean(option.textContent, 240)).filter(Boolean).slice(0, 80);
     }
     if (element instanceof HTMLInputElement && ["radio", "checkbox"].includes(element.type)) {
-      return [labelFor(element)];
+      const label = explicitNameFor(element);
+      return label ? [label] : [];
     }
     return [];
   };
 
-  const capturePage = () => {
-    let hiddenControls = 0;
-    let passwordControls = 0;
-    const controls = [...document.querySelectorAll("input, select, textarea, button, a[href]")];
-    const elements = [];
-
-    controls.slice(0, 500).forEach((element, index) => {
-      if (element instanceof HTMLInputElement && element.type === "hidden") {
-        hiddenControls += 1;
-        return;
+  const precedingHeading = (region) => {
+    let parent = region.parentElement;
+    while (parent) {
+      if (parent.matches(MAIN_QUERY + ", section, article")) {
+        const before = [...parent.querySelectorAll("h1,h2,h3,h4,h5,h6")]
+          .filter((heading) => visible(heading) && Boolean(heading.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING));
+        if (before.length) return before.at(-1);
       }
-      if (!visible(element)) return;
+      if (parent.matches(MAIN_QUERY)) break;
+      parent = parent.parentElement;
+    }
+    return null;
+  };
+
+  const regionName = (region) => {
+    const ariaLabel = clean(region.getAttribute("aria-label"), 400);
+    if (ariaLabel) return { text: ariaLabel, node: null };
+    const labelledBy = region.getAttribute("aria-labelledby");
+    if (labelledBy) {
+      const labelled = textFromIds(labelledBy);
+      if (labelled) return { text: labelled, node: document.getElementById(labelledBy.split(/\s+/)[0]) || null };
+    }
+    const directLegend = region.matches("fieldset") ? region.querySelector(":scope > legend") : null;
+    if (directLegend && visible(directLegend)) {
+      const text = visibleText(directLegend, 400, true);
+      if (text) return { text, node: directLegend };
+    }
+    const ownHeading = region.querySelector("h1,h2,h3,h4,h5,h6");
+    if (ownHeading && visible(ownHeading)) {
+      const text = visibleText(ownHeading, 400, true);
+      if (text) return { text, node: ownHeading };
+    }
+    const heading = precedingHeading(region);
+    if (heading) return { text: visibleText(heading, 400, true), node: heading };
+    return null;
+  };
+
+  const controlsFor = (region) => {
+    const mainArea = region.closest(MAIN_QUERY);
+    const source = region instanceof HTMLFormElement ? [...region.elements] : [...region.querySelectorAll(CONTROL_QUERY)];
+    return source.filter((element) => (
+      element.matches?.(CONTROL_QUERY)
+      && visible(element)
+      && !inPageChrome(element)
+      && element.closest(MAIN_QUERY) === mainArea
+    ));
+  };
+
+  const regionCandidate = (region) => {
+    if (!visible(region) || inPageChrome(region)) return null;
+    const controls = controlsFor(region);
+    const name = regionName(region);
+    const namedDataControls = controls.filter((control) => isDataControl(control) && explicitNameFor(control));
+    if (!controls.length || !namedDataControls.length || !name?.text) return null;
+    return { region, controls, name, namedDataCount: namedDataControls.length };
+  };
+
+  const unique = (nodes) => [...new Set(nodes)];
+  const depth = (node) => {
+    let value = 0;
+    for (let current = node; current; current = current.parentElement) value += 1;
+    return value;
+  };
+
+  const collapseEquivalentGroups = (candidates) => {
+    const byControls = new Map();
+    candidates.forEach((candidate) => {
+      const key = candidate.controls.map((control) => selectorFor(control) || "unresolved-source").join("\n");
+      const prior = byControls.get(key);
+      if (!prior || depth(candidate.region) > depth(prior.region)) byControls.set(key, candidate);
+    });
+    return [...byControls.values()];
+  };
+
+  const selectTaskRegion = () => {
+    const mainAreas = unique([...document.querySelectorAll(MAIN_QUERY)].filter((main) => visible(main) && !inPageChrome(main)));
+    if (!mainAreas.length) return { ok: false, code: "no_main_task_region" };
+
+    const forms = unique(mainAreas.flatMap((main) => [...main.querySelectorAll("form")]))
+      .map(regionCandidate).filter(Boolean);
+    let candidates = forms;
+    let preferLargestNamedCount = true;
+    if (!candidates.length) {
+      candidates = collapseEquivalentGroups(
+        unique(mainAreas.flatMap((main) => [...main.querySelectorAll(GROUP_QUERY)]))
+          .map(regionCandidate).filter(Boolean),
+      );
+      preferLargestNamedCount = false;
+    }
+    if (!candidates.length) return { ok: false, code: "no_clear_task_region" };
+
+    const targetCount = preferLargestNamedCount
+      ? Math.max(...candidates.map((candidate) => candidate.namedDataCount))
+      : Math.min(...candidates.map((candidate) => candidate.controls.length));
+    const winners = candidates.filter((candidate) => (
+      preferLargestNamedCount ? candidate.namedDataCount === targetCount : candidate.controls.length === targetCount
+    ));
+    if (winners.length !== 1) return { ok: false, code: "ambiguous_task_regions" };
+
+    const selected = winners[0];
+    if (selected.controls.length > MAX.elements) return { ok: false, code: "task_region_too_large" };
+    const unnamedEnabled = selected.controls.filter((control) => !isDisabled(control) && !explicitNameFor(control));
+    if (unnamedEnabled.length) return { ok: false, code: "unnamed_task_controls" };
+    const missingSourceLink = selected.controls.some((control) => !selectorFor(control)) || !selectorFor(selected.region);
+    if (missingSourceLink) return { ok: false, code: "source_link_too_deep" };
+    return { ok: true, mainAreas, selected, candidatesConsidered: candidates.length };
+  };
+
+  const buildCapture = () => {
+    const selection = selectTaskRegion();
+    if (!selection.ok) return selection;
+
+    const { selected } = selection;
+    const allVisibleControls = [...document.querySelectorAll(CONTROL_QUERY)].filter(visible);
+    const capturedControls = selected.controls.filter((control) => explicitNameFor(control));
+    let passwordControls = 0;
+    const elements = capturedControls.map((element, index) => {
       const inputType = element instanceof HTMLInputElement ? element.type : null;
       if (inputType === "password") passwordControls += 1;
       const tag = element.localName;
-      if (!["input", "select", "textarea", "button", "a"].includes(tag)) return;
-      const label = labelFor(element);
+      const label = explicitNameFor(element);
       const valueState = inputType === "password"
         ? "sensitive-omitted"
-        : ["input", "select", "textarea"].includes(tag)
+        : isDataControl(element)
           ? "not-inspected"
           : "not-applicable";
-      elements.push({
-        element_id: clean(element.id || element.getAttribute("name") || `element-${index + 1}`, 120),
+      return {
+        element_id: clean(uniqueIdSelector(element) ? element.id : `element-${index + 1}`, 120),
         tag,
         role: clean(element.getAttribute("role"), 80) || null,
         input_type: inputType || (tag === "button" ? clean(element.getAttribute("type") || "button", 40) : null),
@@ -116,44 +267,63 @@
         accessible_name: label,
         selector: selectorFor(element),
         required: Boolean(element.required || element.getAttribute("aria-required") === "true"),
-        disabled: Boolean(element.disabled || element.getAttribute("aria-disabled") === "true"),
+        disabled: isDisabled(element),
         options: optionsFor(element),
         value_state: valueState,
         autocomplete: clean(element.getAttribute("autocomplete"), 120) || null,
-      });
+      };
     });
 
-    const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")]
-      .filter(visible)
-      .slice(0, MAX.headings)
-      .map((heading) => ({
-        level: Number(heading.localName.slice(1)),
-        text: clean(heading.textContent, 280),
-        selector: selectorFor(heading),
-      }))
-      .filter((heading) => heading.text);
+    const headingNodes = [...selected.region.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visible);
+    if (selected.name.node && !headingNodes.includes(selected.name.node)) headingNodes.unshift(selected.name.node);
+    const headings = unique(headingNodes).slice(0, MAX.headings).map((heading) => {
+      const selector = selectorFor(heading);
+      if (!selector) return null;
+      return {
+        level: Number(heading.localName.slice(1)) || 2,
+        text: visibleText(heading, 280, true),
+        selector,
+      };
+    }).filter((heading) => heading?.text);
+    const regionNameSelector = selectorFor(selected.name.node || selected.region) || selectorFor(selected.region);
+    const normalizedRegionName = clean(selected.name.text, 280);
+    if (regionNameSelector && normalizedRegionName && !headings.some((heading) => heading.text === normalizedRegionName)) {
+      headings.unshift({ level: 2, text: normalizedRegionName, selector: regionNameSelector });
+    }
+    headings.splice(MAX.headings);
 
-    const textBlocks = [...document.querySelectorAll("p, li, legend, [role='note'], [role='alert']")]
-      .filter(visible)
-      .slice(0, MAX.textBlocks)
-      .map((node) => ({
-        kind: node.matches("li") ? "list-item" : node.matches("legend") ? "legend" : node.matches("[role='note'],[role='alert']") ? "notice" : "paragraph",
-        text: clean(node.textContent, 1000),
-        selector: selectorFor(node),
-      }))
-      .filter((block) => block.text);
+    const textBlocks = [...selected.region.querySelectorAll("p, li, legend, [role='note'], [role='alert']")]
+      .filter(visible).slice(0, MAX.textBlocks).map((node) => {
+        const selector = selectorFor(node);
+        if (!selector) return null;
+        return {
+          kind: node.matches("li") ? "list-item" : node.matches("legend") ? "legend" : node.matches("[role='note'],[role='alert']") ? "notice" : "paragraph",
+          text: visibleText(node, 1000, true),
+          selector,
+        };
+      }).filter((block) => block?.text);
 
-    const forms = [...document.forms].slice(0, MAX.forms).map((form) => ({
-      selector: selectorFor(form),
-      method: ["get", "post", "dialog"].includes(form.method?.toLowerCase()) ? form.method.toLowerCase() : "unknown",
-      action_url: sanitizeUrl(form.action || location.href),
-      control_count: form.elements.length,
-    }));
+    const forms = selected.region instanceof HTMLFormElement ? [{
+      selector: selectorFor(selected.region),
+      method: ["get", "post", "dialog"].includes(selected.region.method?.toLowerCase()) ? selected.region.method.toLowerCase() : "unknown",
+      action_url: sanitizeUrl(selected.region.action || location.href),
+      control_count: capturedControls.length,
+    }] : [];
 
+    const hiddenSource = selected.region instanceof HTMLFormElement
+      ? [...selected.region.elements]
+      : [...selected.region.querySelectorAll("input[type='hidden']")];
+    const selectedMain = selected.region.closest(MAIN_QUERY);
+    const hiddenControls = hiddenSource.filter((control) => (
+      control instanceof HTMLInputElement
+      && control.type === "hidden"
+      && control.closest(MAIN_QUERY) === selectedMain
+      && !control.closest("[inert], [aria-hidden='true']")
+    )).length;
     const manifestLink = document.querySelector("link[rel='human-mode']");
     const publicUrl = sanitizeUrl(location.href);
     const parsed = publicUrl ? new URL(publicUrl) : null;
-    return {
+    const snapshot = {
       schema_version: "human-mode-live-page/0.4",
       page_id: `live-${(crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replaceAll("-", "").replace(".", "").slice(0, 12)}`,
       url: publicUrl,
@@ -175,12 +345,36 @@
         sensitive_attributes_omitted: ["value", "checked state", "files", "form data", "cookies", "local storage"],
       },
     };
+    const scope = {
+      regions_checked: 1,
+      region_candidates_considered: selection.candidatesConsidered,
+      main_areas_seen: selection.mainAreas.length,
+      controls_checked: elements.length,
+      controls_left_out: Math.max(0, allVisibleControls.length - elements.length),
+    };
+    return { ok: true, snapshot, scope };
+  };
+
+  const capturePage = () => {
+    const result = buildCapture();
+    if (!result.ok) {
+      const error = new Error(result.code);
+      error.code = result.code;
+      throw error;
+    }
+    return result.snapshot;
   };
 
   const HIGHLIGHT_CLASS = "human-mode-live-highlight";
   const HIGHLIGHT_STYLE_ID = "human-mode-live-highlight-style";
-  const HIGHLIGHT_CSS = `
-    .${HIGHLIGHT_CLASS} {
+  const HIGHLIGHT_ATTRIBUTE = "data-human-mode-live-highlight-owned";
+  let highlightedTarget = null;
+  let highlightedAttribute = null;
+  let highlightAddedClass = false;
+  let highlightStyle = null;
+
+  const highlightCss = (attribute) => `
+    .${HIGHLIGHT_CLASS}[${attribute}] {
       outline: 5px solid #ffbd2e !important;
       outline-offset: 5px !important;
       box-shadow: 0 0 0 10px rgba(255, 189, 46, .23) !important;
@@ -189,8 +383,13 @@
   `;
 
   const clearHighlight = () => {
-    document.querySelectorAll(`.${HIGHLIGHT_CLASS}`).forEach((node) => node.classList.remove(HIGHLIGHT_CLASS));
-    document.getElementById(HIGHLIGHT_STYLE_ID)?.remove();
+    if (highlightedTarget && highlightedAttribute) highlightedTarget.removeAttribute(highlightedAttribute);
+    if (highlightedTarget && highlightAddedClass) highlightedTarget.classList.remove(HIGHLIGHT_CLASS);
+    highlightStyle?.remove();
+    highlightedTarget = null;
+    highlightedAttribute = null;
+    highlightAddedClass = false;
+    highlightStyle = null;
     return { ok: true };
   };
 
@@ -200,18 +399,29 @@
     try { target = document.querySelector(selector); } catch { return { ok: false, reason: "Invalid source selector" }; }
     if (!target) return { ok: false, reason: "Source element is no longer present" };
     const style = document.createElement("style");
-    style.id = HIGHLIGHT_STYLE_ID;
-    style.textContent = HIGHLIGHT_CSS;
+    let styleId = HIGHLIGHT_STYLE_ID;
+    let styleIndex = 1;
+    while (document.getElementById(styleId)) styleId = `${HIGHLIGHT_STYLE_ID}-${styleIndex++}`;
+    let attribute = HIGHLIGHT_ATTRIBUTE;
+    let attributeIndex = 1;
+    while (document.querySelector(`[${CSS.escape(attribute)}]`)) attribute = `${HIGHLIGHT_ATTRIBUTE}-${attributeIndex++}`;
+    style.id = styleId;
+    style.textContent = highlightCss(attribute);
     document.documentElement.append(style);
-    target.classList.add(HIGHLIGHT_CLASS);
+    highlightedTarget = target;
+    highlightedAttribute = attribute;
+    highlightAddedClass = !target.classList.contains(HIGHLIGHT_CLASS);
+    highlightStyle = style;
+    target.setAttribute(attribute, "");
+    if (highlightAddedClass) target.classList.add(HIGHLIGHT_CLASS);
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     return { ok: true, selector };
   };
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "HM_CAPTURE_PAGE") {
-      try { sendResponse({ ok: true, snapshot: capturePage() }); }
-      catch (error) { sendResponse({ ok: false, error: String(error) }); }
+      try { sendResponse(buildCapture()); }
+      catch { sendResponse({ ok: false, code: "page_read_failed" }); }
       return true;
     }
     if (message?.type === "HM_HIGHLIGHT") {
@@ -226,5 +436,5 @@
   });
 
   // Inspectable, side-effect-free functions for deterministic browser-harness validation.
-  window.__HumanModeLiveTest = Object.freeze({ capturePage, sanitizeUrl, highlight, clearHighlight });
+  window.__HumanModeLiveTest = Object.freeze({ capturePage, captureTaskRegion: buildCapture, sanitizeUrl, highlight, clearHighlight });
 })();

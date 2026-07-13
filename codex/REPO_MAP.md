@@ -16,8 +16,8 @@
 
 - `browser_extension/manifest.json` — MV3 and permission contract.
 - `browser_extension/background.js` — side-panel behavior only.
-- `browser_extension/content.js` — explicit-action capture and source highlight.
-- `browser_extension/sidepanel.*` — user-owned live compiler interface.
+- `browser_extension/content.js` — explicit-action task-area selection, redacted capture, and reversible source highlight.
+- `browser_extension/sidepanel.*` — user-owned live compiler interface and count-only page-scope summary.
 - `browser_extension/PRIVACY_MODEL.md` — capture and authority contract.
 
 ## Product and synthetic sources
@@ -25,6 +25,7 @@
 - `static/index.html`, `styles.css`, `app.js` — controlled product runtime.
 - `static/transit.html`, `toy.html` — controlled source tasks.
 - `static/live_application.html` — unknown-page live-adapter fixture with privacy canaries.
+- `static/live_scope/` — task-area fixtures for page chrome, ambiguity, labels, size, form ownership, source links, hidden text, and hostile highlight state.
 
 ## Contracts and evidence
 

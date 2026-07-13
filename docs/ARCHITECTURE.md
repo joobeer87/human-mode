@@ -201,10 +201,14 @@ The automated showcase recorder uses deterministic browser-frame capture and FFm
 The live adapter is a separate, lower-authority route from the controlled fixture runtime.
 
 ```text
-user presses Compile this page
+user presses Make my view
               │
               ▼
 optional permission for active origin only
+              │
+              ▼
+content.js selects one labelled main task area
+(navigation, links, hidden/inert content left out)
               │
               ▼
 content.js captures bounded structure
@@ -237,6 +241,12 @@ side panel + user-requested source highlight
 `human_mode/live_models.py` forbids undeclared fields. A raw `value` property therefore fails validation rather than being ignored. URL validation strips query strings and fragments and rejects embedded credentials.
 
 The content adapter uses `not-inspected` for ordinary data-entry values and `sensitive-omitted` for password controls. It does not read the live value to determine whether a user has typed anything.
+
+Before building that existing snapshot, the extension deterministically selects one clearly labelled region inside visible main content. A real form with named data controls is preferred; otherwise the smallest supported labelled fieldset, form/group role, task marker, form group, section, or article is used. Equivalent nested wrappers collapse to their smallest representation. Equal candidates fail closed. Page chrome, links, inert or `aria-hidden` content, and zero-size controls are excluded.
+
+Input, select, and textarea names may come from explicit ARIA, associated or wrapping labels, placeholder, or title. They never fall back to option text, technical `name`/`id`, values, or checked state. An enabled unnamed control or a selected region over 40 controls stops before compilation.
+
+Selection evidence remains in the extension as integer counts only: regions checked, candidates and main areas considered, controls checked, and controls left out. The API still receives the unchanged strict `LivePageSnapshot`; HM-053 introduces no schema migration.
 
 ### Live authority contract
 

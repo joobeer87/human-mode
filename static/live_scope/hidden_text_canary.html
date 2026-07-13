@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hidden descendant text fixture</title><style>body{font:16px system-ui}main,form{padding:20px}label{display:block}.css-hidden{display:none}</style></head>
+<body><main><h1>Visible task <span hidden>HEADING_HIDDEN_CANARY</span></h1><form aria-label="Visible task form">
+  <p>Visible instructions <span aria-hidden="true">PARAGRAPH_HIDDEN_CANARY</span></p>
+  <label for="visibleField">Visible label <span class="css-hidden">LABEL_HIDDEN_CANARY</span></label><input id="visibleField">
+  <button type="button">Review <span hidden>BUTTON_HIDDEN_CANARY</span></button>
+</form></main></body></html>

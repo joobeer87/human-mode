@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>Nav-heavy task-region fixture</title>
+  <style>
+    body{font:16px/1.45 system-ui;margin:0}header,footer{padding:16px;background:#eef1ee}nav{display:flex;gap:12px;align-items:center}main{max-width:720px;margin:28px auto;padding:20px}form{display:grid;gap:12px}label{display:block}.zero-size{width:0;height:0;padding:0;border:0}
+  </style>
+</head>
+<body>
+  <header role="banner">
+    <nav aria-label="Site links">
+      <a href="/news">News</a><a href="/services">Services</a><a href="/contact">Contact</a>
+      <form aria-label="Search this site"><label for="siteSearch">Search</label><input id="siteSearch"><button type="submit">Search</button></form>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <h1 id="taskTitle">Check a workshop date</h1>
+      <form aria-labelledby="taskTitle" action="/fixture-submit?private=query-canary" method="post">
+        <input type="hidden" name="token" value="scope-hidden-canary">
+        <label for="workshopEmail">Email address</label>
+        <input id="workshopEmail" type="email" value="scope-visible-canary@example.invalid">
+        <label for="workshopDate">Workshop date</label>
+        <select id="workshopDate"><option>Tuesday</option><option>Thursday</option></select>
+        <label for="fixturePassword">Account password</label>
+        <input id="fixturePassword" type="password" value="scope-password-canary">
+        <label><input id="fixtureReminder" type="checkbox"> Send a reminder</label>
+        <div inert><label for="inertControl">Inert control</label><input id="inertControl" value="scope-inert-canary"></div>
+        <div aria-hidden="true"><label for="ariaHiddenControl">Hidden control</label><input id="ariaHiddenControl" value="scope-aria-hidden-canary"></div>
+        <label for="zeroControl">Zero-size control</label><input class="zero-size" id="zeroControl" value="scope-zero-canary">
+        <button id="checkWorkshop" type="submit">Check date</button>
+      </form>
+    </section>
+  </main>
+  <footer role="contentinfo"><label for="footerEmail">Footer email</label><input id="footerEmail"><button type="button">Join updates</button></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Native form-ownership fixture</title><style>body{font:16px system-ui}header,main,form{padding:16px}label{display:block}</style></head>
+<body><header><form id="otherForm" aria-label="Header search"><label for="otherSearch">Search</label><input id="otherSearch"></form></header>
+<main><h1>Choose a service date</h1><form id="chosenForm" aria-label="Service date">
+  <label for="insideChosen">Service</label><input id="insideChosen" required>
+  <label for="overriddenOwner">Other form item</label><input id="overriddenOwner" form="otherForm" required>
+  <button id="reviewChosen" type="button">Review service</button>
+</form>
+<label for="externalRequired">Required date</label><input id="externalRequired" form="chosenForm" required>
+</main></body></html>

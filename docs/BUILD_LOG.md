@@ -72,6 +72,15 @@ The optional live GPT-5.6 adapter is implemented but not live-smoke-tested becau
 - Removed PicturePath from the 90-second primary Demo Director sequence and documented it as an optional concept review.
 - Preserved the deterministic blocked-purchase guard and added browser and contract regression coverage.
 
+## HM-053 — one clearly labelled live task area
+
+- Replaced page-wide interactive capture with deterministic selection of one labelled main-content form or smallest supported group.
+- Excluded navigation, banners, footers, links, inert or hidden content, and zero-size controls before task scoring.
+- Required explicit page labels for data-entry controls; option text, technical IDs/names, values, and checked state cannot become fallback labels.
+- Added fail-closed stops for tied regions, enabled unlabelled controls, and regions over 40 controls.
+- Added a count-only extension-side scope summary without changing `LivePageSnapshot` or generated schemas.
+- Added browser fixtures for navigation/header search noise, privacy canaries, tied forms, missing labels, oversized regions, smallest groups, labelled form roles, native form ownership, duplicate IDs, deep paths, hidden descendant text, heading bounds, hostile page-owned highlight state, stale-result cleanup, malformed scope, read-only compilation, and exact reversible source highlighting.
+
 ## v0.4 — live-page adapter and Codex handoff
 
 - Added strict redacted live snapshot models.

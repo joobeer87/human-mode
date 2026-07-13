@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Heading-limit fixture</title><style>body{font:16px system-ui}main,form{padding:16px}label{display:block}</style></head>
+<body><main><form id="headingLimitForm"><label for="headingField">Request item</label><input id="headingField"><button type="button">Review item</button></form></main>
+<script>
+  const headingForm = document.getElementById('headingLimitForm');
+  headingForm.setAttribute('aria-label', 'R'.repeat(400));
+  for (let index = 1; index <= 40; index += 1) {
+    const heading = document.createElement('h2');
+    heading.textContent = `Section ${index}`;
+    headingForm.prepend(heading);
+  }
+</script></body></html>

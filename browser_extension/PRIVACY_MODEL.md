@@ -2,7 +2,7 @@
 
 ## Capture boundary
 
-Captured on explicit user action:
+Captured on explicit user action from one clearly labelled task area inside the page's main content:
 
 - sanitized page origin and path;
 - document title and language;
@@ -11,6 +11,8 @@ Captured on explicit user action:
 - form method and sanitized action path;
 - optional declaration of a website-authored `human-mode.json` manifest.
 
+The extension keeps a count-only scope report beside the snapshot: one region checked, candidate/main-area counts, controls checked, and controls left out. The side panel uses those counts, but the report is not sent to the compile API and contains no selectors, labels, or values.
+
 Never captured:
 
 - field values or checked state;
@@ -18,6 +20,8 @@ Never captured:
 - query parameters or URL fragments.
 
 Password controls are represented only as `sensitive-omitted`; hidden controls are counted and omitted.
+
+Navigation, banners, footers, links, inert content, hidden content, and zero-size controls are outside the chosen task area. An input, select, or textarea needs an explicit page label. Option text, technical names and IDs, values, and checked state cannot become fallback labels. Ambiguous tied regions, unlabelled enabled controls, and regions over 40 controls stop before a snapshot is sent.
 
 The toolbar action briefly stores only the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. It does not store the page path, query, fragment, field content, or website session storage. The record is used only to connect the user-opened side panel to the active page before permission is granted.
 
