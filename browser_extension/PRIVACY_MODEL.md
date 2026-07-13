@@ -23,7 +23,7 @@ Password controls are represented only as `sensitive-omitted`; hidden controls a
 
 Navigation, banners, footers, links, inert content, hidden content, and zero-size controls are outside the chosen task area. An input, select, or textarea needs an explicit page label. Option text, technical names and IDs, values, and checked state cannot become fallback labels. Ambiguous tied regions, unlabelled enabled controls, and regions over 40 controls stop before a snapshot is sent.
 
-The toolbar action briefly stores only the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. It does not store the page path, query, fragment, field content, or website session storage. The record is used only to connect the user-opened side panel to the active page before permission is granted.
+The toolbar action briefly stores the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. After a live result is visibly rendered, the panel also stores a count-only receipt containing the tab ID, selected mode, rendered step count, and a monotonic render count. Neither record stores the page path, query, fragment, labels, field content, or website session storage. They connect the user-opened panel to the active page and let the installed journey verify a visible result without retaining page content.
 
 ## Authority boundary
 
@@ -37,6 +37,12 @@ The extension contains no command that clicks, fills, submits, purchases, delete
 
 HM-041's installed-extension evidence uses privacy-safe crops only. The source crop contains the highlighted action element, and the second crop contains only the installed side panel below browser chrome. Raw page values are not retained in screenshot evidence.
 
+HM-046's public-page preflight is read-only and does not perform the installed permission gesture. It reads robots.txt in memory and stops unless the policy allows the exact page. It retains the exact public page, Terms, and robots URLs; their status codes; the boolean robots allow result; the final-origin match; browser version; check time; and count-only task results. It retains no robots body, page HTML, raw labels, field values, query or fragment, or screenshots. The run uses no clicks, field changes, form submissions, or source highlight.
+
+HM-046's separate installed public-page journey retains count-and-status evidence only. It verifies the exact granted-origin set, two forwarded compile responses, two DOM-derived visible-render receipts, one reversible **To** field highlight, 0 field values read, and 0 trusted source-page actions. It retains no public-page screenshot, page content, raw label, selector, or tab ID.
+
 ## Website relationship
 
 Human Mode is user-owned. A website may publish a manifest, but cannot access a user's Interaction Passport. Aggregate website improvement is a future consented pathway, not active telemetry in this MVP.
+
+A tested-page label means only that Human Mode's own dated preflight passed. It does not mean the website reviewed, approved, partnered with, or endorsed Human Mode.

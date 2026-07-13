@@ -25,6 +25,12 @@ Human Mode checks one task area at a time. It leaves out page navigation, banner
 
 The read stops before compilation when two task areas tie, an enabled page item has no clear label, or the chosen area has more than 40 controls. The public side panel says that one part of the page was checked, how many page items were included, and how many were left out. Selectors and candidate details remain outside that public summary, and scope evidence is not added to the API payload.
 
+## Draft and test labels
+
+Every result remains a draft to compare with the source page. The current public-page preflight covers only the exact `https://www.bankofcanada.ca/rates/exchange/currency-converter/` page and gives it **Tested public page — draft to check**, followed by **Tested by Human Mode. Not approved by this website.** Other real pages, including other paths on the same origin, say **Untested page — draft to check**. Known local and synthetic test hosts say **Synthetic example — draft to check**.
+
+The tested label means that the read-only preflight passed on a recorded date. It is not website approval, a partnership, an accessibility result, or a claim that other pages work. Re-run `python scripts/approved_live_demo_preflight.py` before using the public-page demo.
+
 ## Install locally
 
 1. Run Human Mode: `python app.py`.
@@ -41,9 +47,13 @@ The backend defaults to `http://127.0.0.1:8000`. Change it under **Local runtime
 ```bash
 python scripts/validate_extension.py
 python scripts/live_adapter_smoke.py
+python scripts/approved_live_demo_preflight.py
+python scripts/approved_live_extension_e2e.py --check-evidence
 python scripts/extension_e2e.py --check-evidence
 ```
 
 The smoke harness executes the production task-area selection, capture, compile, proof, source-highlight, and side-panel rendering logic without granting real action authority. Its fixtures cover header search, navigation-heavy pages, tied forms, unlabelled controls, oversized areas, non-form groups, privacy canaries, and reversible highlighting.
 
 `python scripts/extension_e2e.py` launches a fresh headed Playwright Chromium profile, loads this directory as the real unpacked MV3 extension, and maps the synthetic `northstar.test` origin to the local runtime. An operator performs the browser-chrome toolbar, permission, highlight, and removal gestures while the runner verifies the request and result. It is a focused synthetic proof, not an arbitrary-website reliability claim. The retained local screenshots are privacy-safe crops: the highlighted action element and the installed side-panel content only.
+
+`python scripts/approved_live_extension_e2e.py` runs the separate exact-page public journey after repeating the preflight. It requires operator browser-chrome gestures, checks the complete granted-origin set, verifies two forwarded compile responses and two DOM-derived visible renders, proves reversible highlighting of the **To** field, and instruments the source page for zero trusted website actions. Its report retains counts and status only and no public-page screenshot. Run it only against the approved exact page and use `--check-evidence` for a non-interactive evidence check.

@@ -24,21 +24,21 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## Current strongest demo
 
-1. Open the synthetic recreation-pass page in a fresh Chromium profile.
+1. Re-run `python scripts/approved_live_demo_preflight.py`, then open the tested Bank of Canada currency-converter page in a fresh Chromium profile. Use `/demo/live` if the public preflight stops.
 2. Open the real unpacked Human Mode side panel from the toolbar.
 3. Press **Make my view** and grant only the active origin.
 4. Show that one part of the page was checked, including how many page items were included and left out.
 5. Show Find → Match → Check → Show.
-6. Show seven page checks, nothing typed, and no website buttons used.
-7. Select **Show on original page** to reveal the matching page item.
+6. Show seven page checks, **0 field values read**, and **0 website actions used**.
+7. On the **To** field card, select **Show on original page** to reveal the matching page item.
 8. Switch views and show the same task in a different way.
 
 ## P0 order
 
 1. `HM-041`: completed true unpacked-extension smoke in unrestricted Chromium.
 2. `HM-053`: completed one clear, labelled page task area with fail-closed browser fixtures.
-3. `HM-046`: next approved-site live demo using the HM-053 safety gate.
-4. `HM-042`: adversarial privacy and page-structure fixtures.
+3. `HM-046`: completed the dated exact-page preflight and installed toolbar, permission, highlight, and same-page mode journey.
+4. `HM-042`: next adversarial privacy and page-structure fixtures.
 5. `HM-043`: stable semantic IDs and radio/fieldset grouping.
 6. `HM-044`: authorized GPT-5.6 wording smoke and evidence.
 

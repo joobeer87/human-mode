@@ -1,0 +1,111 @@
+{
+  "authority": {
+    "main_frame_navigations_after_instrumentation": 0,
+    "source_change_events": 0,
+    "source_click_events": 0,
+    "source_input_events": 0,
+    "source_submit_events": 0,
+    "website_actions_used": 0
+  },
+  "browser": {
+    "distribution": "Playwright Chromium",
+    "version": "148.0.7778.96"
+  },
+  "browser_error_counts": {
+    "context_console": 0,
+    "source_page": 0,
+    "worker": 0
+  },
+  "claim_boundary": {
+    "arbitrary_web_reliability_claim": false,
+    "partner_or_endorsement_claim": false,
+    "website_approved": false
+  },
+  "compiles": [
+    {
+      "all_action_id_null": true,
+      "all_metadata_read_only": true,
+      "controls_checked": 6,
+      "expected_labels": 4,
+      "expected_labels_found": 4,
+      "field_values_read": 0,
+      "mode": "clearstep",
+      "page_checks_passed": 7,
+      "page_checks_total": 7,
+      "safe_value_states": 6,
+      "sensitive_controls_found": 0,
+      "step_count": 6,
+      "values_transmitted": false
+    },
+    {
+      "all_action_id_null": true,
+      "all_metadata_read_only": true,
+      "controls_checked": 6,
+      "expected_labels": 4,
+      "expected_labels_found": 4,
+      "field_values_read": 0,
+      "mode": "trust",
+      "page_checks_passed": 7,
+      "page_checks_total": 7,
+      "safe_value_states": 6,
+      "sensitive_controls_found": 0,
+      "step_count": 6,
+      "values_transmitted": false
+    }
+  ],
+  "delivery_and_render": {
+    "clearstep_step_count_matched": true,
+    "clearstep_ui_rendered_after_forward": true,
+    "compile_responses_forwarded": 2,
+    "final_render_count": 2,
+    "render_receipts_observed": 2,
+    "trust_step_count_matched": true,
+    "trust_ui_rendered_after_forward": true
+  },
+  "errors": [],
+  "extension": {
+    "manifest_version": 3,
+    "version": "0.4.0"
+  },
+  "highlight": {
+    "extension_owned_style": true,
+    "to_field_match": true,
+    "user_removed": true,
+    "visible_outline": true
+  },
+  "interaction": "operator toolbar, permission, side-panel highlight, removal, and mode-change gestures with programmatic assertions",
+  "page_url": "https://www.bankofcanada.ca/rates/exchange/currency-converter/",
+  "permission": {
+    "after_user_action": true,
+    "before_user_action": false,
+    "completed_without_second_permission_gesture": true,
+    "exact_origin_pattern": "https://www.bankofcanada.ca/*",
+    "no_second_grant_event": true,
+    "only_exact_origin_added": true,
+    "permission_add_events": 1
+  },
+  "preflight": {
+    "browser": {
+      "distribution": "Playwright Chromium",
+      "version": "148.0.7778.96"
+    },
+    "checked_at": "2026-07-13T07:05:12Z",
+    "final_page_matches": true,
+    "robots_allows_page": true,
+    "status": "pass"
+  },
+  "privacy": {
+    "field_values_read": 0,
+    "public_page_screenshots_retained": false,
+    "raw_dom_retained": false,
+    "raw_labels_retained": false,
+    "safe_source_viewport_before_operator_prompts": true,
+    "values_transmitted": false
+  },
+  "recorded_at": "2026-07-13T07:05:07Z",
+  "retained_evidence": "public_provenance_counts_and_status_only",
+  "runtime": "true unpacked MV3 in a fresh Playwright Chromium profile",
+  "schema_version": "human-mode-approved-live-extension-e2e/1.0",
+  "status": "pass",
+  "task": "HM-046"
+}

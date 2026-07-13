@@ -75,10 +75,26 @@ def main() -> None:
     panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
     panel_js = (EXT / "sidepanel.js").read_text(encoding="utf-8")
     panel_css = (EXT / "sidepanel.css").read_text(encoding="utf-8")
-    for phrase in ("Make my view", "Draft — check page", "Nothing you typed"):
+    for phrase in ("Make my view", "Draft — check page", "0 field values read", "0 website actions used"):
         require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
-    for phrase in ("Draft — check page", "Nothing you typed was read", "No website buttons used"):
+    for phrase in (
+        "Tested public page — draft to check",
+        "Untested page — draft to check",
+        "Synthetic example — draft to check",
+        "Sample view — draft to check",
+        "Tested by Human Mode. Not approved by this website.",
+        "0 field values read",
+        "0 website actions used",
+    ):
         require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
+    require(
+        'new Set(["https://www.bankofcanada.ca/rates/exchange/currency-converter/"])' in panel_js,
+        "Only the exact preflighted public page may receive the tested-page label",
+    )
+    require(
+        "renderResult(result, scope, snapshot.url)" in panel_js,
+        "The tested-page label must be anchored to the captured browser page, not only the compiler response",
+    )
     for phrase in ("One part of this page was checked", "other page items were left out"):
         require(phrase in f"{panel_html}\n{panel_js}", f"Side panel is missing the public scope summary: {phrase}")
     for phrase in (
@@ -92,6 +108,20 @@ def main() -> None:
         require(phrase not in f"{panel_html}\n{panel_js}", f"Side panel exposes technical task-scope wording: {phrase}")
     require("isCountOnlyScope(response.scope)" in panel_js, "Malformed or non-count scope evidence must stop before the API request")
     require("await clearResult()" in panel_js, "A new read must remove stale result and highlight state first")
+    require(
+        "const alreadyGranted = await chrome.permissions.contains" in panel_js
+        and "if (!alreadyGranted)" in panel_js,
+        "An existing exact-origin permission must bypass a second permission request",
+    )
+    require(
+        "humanModeRenderReceipt" in panel_js
+        and "await recordRenderReceipt(result)" in panel_js
+        and "getAnimations" in panel_js
+        and "Promise.allSettled" in panel_js
+        and 'querySelectorAll(".step-card")' in panel_js
+        and "getBoundingClientRect()" in panel_js,
+        "Live result rendering must leave a DOM-derived count-only visible-render receipt",
+    )
     for phrase in ("semantic checks", "Semantics verified", "Compile this page", "source-linked"):
         require(phrase.casefold() not in f"{panel_html}\n{panel_js}".casefold(), f"Side panel exposes internal wording: {phrase}")
     require("response.text()" not in panel_js, "Side panel must not expose raw service responses")
@@ -120,7 +150,60 @@ def main() -> None:
     for script in ("background.js", "content.js", "sidepanel.js"):
         subprocess.run(["node", "--check", str(EXT / script)], check=True, capture_output=True, text=True)
 
-    print("PASS: MV3 manifest, least-privilege permissions, task-region gate, privacy boundary, assets, and JavaScript syntax")
+    public_preflight = (ROOT / "scripts" / "approved_live_demo_preflight.py").read_text(encoding="utf-8")
+    for forbidden_operation in (
+        "page.content(",
+        ".input_value(",
+        ".click(",
+        ".fill(",
+        ".press(",
+        ".select_option(",
+        ".set_input_files(",
+        ".screenshot(",
+    ):
+        require(forbidden_operation not in public_preflight, f"Public preflight must not use {forbidden_operation}")
+    for required_boundary in (
+        "captureTaskRegion",
+        "robots_allows_page",
+        "field_values_read",
+        "website_actions_used",
+        "raw_dom_retained",
+        "raw_labels_retained",
+        "screenshots_retained",
+    ):
+        require(required_boundary in public_preflight, f"Public preflight is missing {required_boundary}")
+    require("catalog.loc.gov" not in public_preflight, "Disallowed or unclear catalog hosts must not be preflight targets")
+
+    public_extension = (ROOT / "scripts" / "approved_live_extension_e2e.py").read_text(encoding="utf-8")
+    for forbidden_operation in (
+        "page.content(",
+        ".input_value(",
+        ".click(",
+        ".fill(",
+        ".press(",
+        ".select_option(",
+        ".set_input_files(",
+        ".screenshot(",
+    ):
+        require(forbidden_operation not in public_extension, f"Public extension runner must not use {forbidden_operation}")
+    for required_boundary in (
+        "recording_proxy",
+        "EXPECTED_GRANTED_ORIGINS",
+        "delivered_count",
+        "render_receipt_matches",
+        "trust_ui_rendered_after_forward",
+        "scroll_to_safe_viewport",
+        "visible_viewport_control_count",
+        "to_field_match",
+        "completed_without_second_permission_gesture",
+        "no_second_grant_event",
+        "main_frame_navigations_after_instrumentation",
+        '"public_page_screenshots_retained": False',
+        '"website_actions_used": 0',
+    ):
+        require(required_boundary in public_extension, f"Public extension runner is missing {required_boundary}")
+
+    print("PASS: MV3 manifest, task-region and public-page gates, privacy boundary, assets, and JavaScript syntax")
 
 
 if __name__ == "__main__":

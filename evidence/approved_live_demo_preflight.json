@@ -1,0 +1,57 @@
+{
+  "schema_version": "human-mode-public-demo-preflight/1.0",
+  "task": "HM-046",
+  "status": "pass",
+  "checked_at": "2026-07-13T07:05:12Z",
+  "target": "bank_of_canada_currency_converter",
+  "trust_label": "Tested public page \u2014 draft to check",
+  "browser": {
+    "distribution": "Playwright Chromium",
+    "version": "148.0.7778.96"
+  },
+  "public_access": {
+    "page_url": "https://www.bankofcanada.ca/rates/exchange/currency-converter/",
+    "terms_url": "https://www.bankofcanada.ca/terms/",
+    "robots_url": "https://www.bankofcanada.ca/robots.txt",
+    "page_status": 200,
+    "terms_status": 200,
+    "robots_status": 200,
+    "robots_allows_page": true,
+    "final_origin_matches": true,
+    "final_page_matches": true
+  },
+  "task_scope": {
+    "regions_checked": 1,
+    "main_areas_seen": 1,
+    "region_candidates_considered": 1,
+    "controls_checked": 6,
+    "controls_left_out": 4,
+    "expected_labels": 4,
+    "expected_labels_found": 4,
+    "exact_source_links": 6
+  },
+  "privacy": {
+    "field_values_read": 0,
+    "values_transmitted": false,
+    "sensitive_controls_found": 0,
+    "personal_or_consequential_labels_found": 0,
+    "raw_dom_retained": false,
+    "raw_labels_retained": false,
+    "screenshots_retained": false,
+    "query_or_fragment_retained": false
+  },
+  "authority": {
+    "website_actions_used": 0,
+    "clicks_used": 0,
+    "fields_changed": 0,
+    "forms_submitted": 0,
+    "source_highlight_used": false
+  },
+  "claim_boundary": {
+    "owner_approved_integration": false,
+    "partner_or_endorsement_claim": false,
+    "arbitrary_web_reliability_claim": false
+  },
+  "retained_evidence": "public_provenance_counts_and_status_only",
+  "errors": []
+}

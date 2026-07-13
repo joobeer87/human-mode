@@ -6,6 +6,7 @@
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
     goal: $("#goalInput"), backend: $("#backendInput"), saveBackend: $("#saveBackendButton"),
     sourceHost: $("#sourceHost"), resultGoal: $("#resultGoal"), resultSummary: $("#resultSummary"), scopeSummary: $("#scopeSummary"),
+    trustNote: $("#trustNote"),
     verified: $("#verifiedPill"), proof: $("#proofStrip"), steps: $("#stepList"),
     warningBox: $("#warningBox"), warnings: $("#warningList"),
   };
@@ -18,6 +19,17 @@
   };
   const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
   const itemCount = (count, other = false) => `${count} ${other ? "other " : ""}page ${count === 1 ? "item" : "items"}`;
+  const TESTED_PUBLIC_PAGES = new Set(["https://www.bankofcanada.ca/rates/exchange/currency-converter/"]);
+  const SYNTHETIC_DEMO_HOSTS = new Set(["localhost", "127.0.0.1", "northstar.test", "services.example.test", "demo.local"]);
+  const normalizedPageUrl = (url) => {
+    try {
+      const parsed = new URL(url);
+      parsed.search = "";
+      parsed.hash = "";
+      parsed.pathname = `${parsed.pathname.replace(/\/+$/, "")}/`;
+      return parsed.toString();
+    } catch { return null; }
+  };
 
   const make = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -54,6 +66,27 @@
       && scope.controls_checked <= 40;
   };
 
+  const trustLabelFor = (sourceUrl, scope, capturedPageUrl = null) => {
+    if (!isCountOnlyScope(scope)) return "Sample view — draft to check";
+    try {
+      const parsed = new URL(sourceUrl);
+      if (SYNTHETIC_DEMO_HOSTS.has(parsed.hostname)) return "Synthetic example — draft to check";
+      const normalizedSource = normalizedPageUrl(sourceUrl);
+      const normalizedCapture = normalizedPageUrl(capturedPageUrl);
+      if (normalizedSource === normalizedCapture && TESTED_PUBLIC_PAGES.has(normalizedCapture)) {
+        return "Tested public page — draft to check";
+      }
+    } catch { /* Keep the untested label. */ }
+    return "Untested page — draft to check";
+  };
+
+  const trustNoteFor = (sourceUrl, scope, capturedPageUrl = null) => {
+    const label = trustLabelFor(sourceUrl, scope, capturedPageUrl);
+    if (label.startsWith("Tested public page")) return "Tested by Human Mode. Not approved by this website.";
+    if (label.startsWith("Untested page")) return "Not tested by Human Mode. Check this draft against the website.";
+    return "Synthetic example. It is not a public website test.";
+  };
+
   const clearResult = async () => {
     if (state.highlightedSourceButton && state.tabId) {
       try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" }); } catch { /* The old page may no longer exist. */ }
@@ -67,6 +100,46 @@
     elements.warningBox.hidden = true;
     elements.result.hidden = true;
     elements.empty.hidden = false;
+  };
+
+  const recordRenderReceipt = async (result) => {
+    if (!globalThis.chrome?.storage?.session || !Number.isInteger(state.tabId)) return;
+    try {
+      const activeAnimations = elements.result?.getAnimations?.() || [];
+      await Promise.allSettled(activeAnimations.map((animation) => animation.finished));
+      const expectedStepCount = Array.isArray(result?.steps) ? result.steps.length : 0;
+      const renderedCards = [...(elements.steps?.querySelectorAll(".step-card") || [])];
+      const renderedStepCount = renderedCards.length;
+      const allCardsVisible = renderedCards.every((card) => {
+        const style = getComputedStyle(card);
+        const bounds = card.getBoundingClientRect();
+        return style.display !== "none"
+          && style.visibility !== "hidden"
+          && style.opacity !== "0"
+          && bounds.width > 0
+          && bounds.height > 0;
+      });
+      const resultStyle = elements.result ? getComputedStyle(elements.result) : null;
+      const resultBounds = elements.result?.getBoundingClientRect();
+      const visibleResult = !elements.result?.hidden
+        && resultStyle?.display !== "none"
+        && resultStyle?.visibility !== "hidden"
+        && resultStyle?.opacity !== "0"
+        && Number(resultBounds?.width) > 0
+        && Number(resultBounds?.height) > 0;
+      if (!visibleResult || !allCardsVisible || renderedStepCount === 0 || renderedStepCount !== expectedStepCount) return;
+      const key = "humanModeRenderReceipt";
+      const stored = await chrome.storage.session.get(key);
+      const previousCount = stored[key]?.renderCount;
+      await chrome.storage.session.set({
+        [key]: {
+          tabId: state.tabId,
+          mode: result?.mode,
+          stepCount: renderedStepCount,
+          renderCount: Number.isInteger(previousCount) ? previousCount + 1 : 1,
+        },
+      });
+    } catch { /* A test receipt must never block a usable result. */ }
   };
 
   const renderSteps = (result) => {
@@ -106,14 +179,15 @@
     });
   };
 
-  const renderResult = (result, scope = null) => {
+  const renderResult = (result, scope = null, capturedPageUrl = null) => {
     state.result = result;
     state.scope = scope;
     elements.empty.hidden = true;
     elements.result.hidden = false;
-    text(elements.sourceHost, hostFrom(result.source_url));
+    text(elements.sourceHost, hostFrom(capturedPageUrl || result.source_url));
     text(elements.resultGoal, result.goal);
     text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
+    text(elements.trustNote, trustNoteFor(result.source_url, scope, capturedPageUrl));
     if (isCountOnlyScope(scope)) {
       text(elements.scopeSummary, `One part of this page was checked · ${itemCount(scope.controls_checked)} ${scope.controls_checked === 1 ? "was" : "were"} included · ${itemCount(scope.controls_left_out, true)} ${scope.controls_left_out === 1 ? "was" : "were"} left out`);
     } else {
@@ -121,12 +195,12 @@
     }
     const passed = result.verification.checks.filter((check) => check.passed).length;
     const total = result.verification.checks.length;
-    text(elements.verified, result.verification.passed ? "Draft — check page" : "Check needed");
+    text(elements.verified, result.verification.passed ? trustLabelFor(result.source_url, scope, capturedPageUrl) : "Check needed");
     elements.verified.classList.toggle("failed", !result.verification.passed);
     elements.proof.replaceChildren(
       make("span", "", `${passed}/${total} page checks passed`),
-      make("span", "", "Nothing you typed was read"),
-      make("span", "", "No website buttons used"),
+      make("span", "", "0 field values read"),
+      make("span", "", "0 website actions used"),
       make("span", "", `${result.extraction.source_links} page matches`),
     );
     renderSteps(result);
@@ -198,7 +272,9 @@
         body: JSON.stringify({ page: snapshot, mode: mode(), user_goal: elements.goal.value.trim() || null, prefer_live_ai: false }),
       });
       if (!response.ok) throw new UserMessage("Human Mode could not make this view. Try again or check the service address.");
-      renderResult(await response.json(), scope);
+      const result = await response.json();
+      renderResult(result, scope, snapshot.url);
+      await recordRenderReceipt(result);
     } catch (error) {
       setStatus(error instanceof UserMessage ? error.message : "Human Mode could not make this view. Try again or check the service address.", "error");
     } finally { elements.compile.disabled = false; }
@@ -245,6 +321,6 @@
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
-  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope });
+  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope, trustLabelFor, trustNoteFor });
   loadBackend().then(preview);
 })();

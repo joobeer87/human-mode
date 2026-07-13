@@ -6,7 +6,7 @@
       "id": "INV-PRIV-001",
       "statement": "Live capture contains no field values.",
       "enforced_by": ["LiveElement extra=forbid", "content.js omits value property", "privacy.values_transmitted=false"],
-      "tests": ["test_live_element_rejects_raw_value_property", "test_live_snapshot_rejects_values_transmitted_true", "scripts/live_adapter_smoke.py", "scripts/extension_e2e.py --check-evidence"]
+      "tests": ["test_live_element_rejects_raw_value_property", "test_live_snapshot_rejects_values_transmitted_true", "scripts/live_adapter_smoke.py", "scripts/extension_e2e.py --check-evidence", "scripts/approved_live_extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-PRIV-002",
@@ -18,7 +18,7 @@
       "id": "INV-AUTH-001",
       "statement": "Live compilation has zero external action authority.",
       "enforced_by": ["action_id=null", "metadata.read_only=true", "extension forbidden-operation check"],
-      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_live_compile_api", "scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence"]
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_live_compile_api", "scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence", "scripts/approved_live_extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-SEM-001",
@@ -36,7 +36,7 @@
       "id": "INV-EXT-001",
       "statement": "The extension uses least-privilege, explicit-action access.",
       "enforced_by": ["MV3 manifest", "no content_scripts", "optional_host_permissions"],
-      "tests": ["scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence"]
+      "tests": ["scripts/validate_extension.py", "scripts/extension_e2e.py --check-evidence", "scripts/approved_live_extension_e2e.py --check-evidence"]
     },
     {
       "id": "INV-SCOPE-001",
@@ -49,6 +49,12 @@
       "statement": "PicturePath never grants purchase authority.",
       "enforced_by": ["deterministic guard", "fixture verifier"],
       "tests": ["test_picturepath_has_request_but_never_purchase_action", "test_child_purchase_is_always_blocked"]
+    },
+    {
+      "id": "INV-DEMO-001",
+      "statement": "A tested public-page label is limited to the exact dated page that passed the read-only preflight.",
+      "enforced_by": ["exact normalized page allowlist", "public robots allow check", "tested-by-Human-Mode no-website-approval note"],
+      "tests": ["scripts/approved_live_demo_preflight.py", "scripts/approved_live_extension_e2e.py --check-evidence", "scripts/validate_extension.py", "scripts/live_adapter_smoke.py"]
     }
   ],
   "release_gates": {
@@ -57,6 +63,7 @@
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
     "true_extension": ["HM-041 pass", "evidence/extension_e2e.json", "mapped synthetic non-local origin", "operator browser-chrome gestures with automated assertions"],
+    "public_demo": ["exact page and final origin", "one scoped task", "expected public labels", "robots allows exact page", "explicit exact-origin permission", "two forwarded read-only compiles", "two DOM-derived visible renders", "reversible To-field highlight", "0 field values read", "0 website actions used", "counts and status only"],
     "live_model": ["HM-044 authorization blocked"]
   }
 }

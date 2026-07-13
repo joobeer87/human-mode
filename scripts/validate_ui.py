@@ -85,7 +85,11 @@ def validate_public_language() -> None:
             "Collection and sharing are not implemented.",
         ),
         ROOT / "browser_extension" / "sidepanel.html": ("Make my view", "Draft — check page"),
-        ROOT / "browser_extension" / "sidepanel.js": ("Nothing you typed was read", "No website buttons used"),
+        ROOT / "browser_extension" / "sidepanel.js": (
+            "0 field values read",
+            "0 website actions used",
+            "Tested by Human Mode. Not approved by this website.",
+        ),
     }
     for path, phrases in required_copy.items():
         content = path.read_text(encoding="utf-8")

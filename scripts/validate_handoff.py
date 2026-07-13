@@ -77,6 +77,25 @@ def main() -> None:
     else:
         require(extension_runtime == "not_run", "Do not overclaim unpacked runtime before HM-041 completes")
 
+    demo_task = next(task for task in tasks if task["id"] == "HM-046")
+    if demo_task["status"] == "completed":
+        demo_evidence = load("evidence/approved_live_demo_preflight.json")
+        require(demo_evidence.get("task") == "HM-046", "Public-demo evidence task mismatch")
+        require(demo_evidence.get("status") == "pass", "Completed HM-046 requires a passing public preflight")
+        require(demo_evidence.get("public_access", {}).get("robots_allows_page") is True, "Public demo page must be allowed by robots.txt")
+        require(demo_evidence.get("public_access", {}).get("final_page_matches") is True, "Public demo must finish on the exact tested page")
+        require(demo_evidence.get("privacy", {}).get("field_values_read") == 0, "Public preflight must read zero field values")
+        require(demo_evidence.get("authority", {}).get("website_actions_used") == 0, "Public preflight must use zero website actions")
+        installed_demo_evidence = load("evidence/approved_live_extension_e2e.json")
+        require(installed_demo_evidence.get("status") == "pass", "Completed HM-046 requires a passing installed public-page journey")
+        require(installed_demo_evidence.get("permission", {}).get("only_exact_origin_added") is True, "Public-page permission must stay on the exact origin")
+        require(installed_demo_evidence.get("permission", {}).get("completed_without_second_permission_gesture") is True, "Trust mode must complete without a second permission gesture")
+        require(installed_demo_evidence.get("permission", {}).get("no_second_grant_event") is True, "Trust mode must not add another permission grant")
+        require(installed_demo_evidence.get("delivery_and_render", {}).get("compile_responses_forwarded") == 2, "Both public-page compile responses must be forwarded")
+        require(installed_demo_evidence.get("delivery_and_render", {}).get("trust_ui_rendered_after_forward") is True, "Trust mode must render after its compile response is forwarded")
+        require(installed_demo_evidence.get("privacy", {}).get("field_values_read") == 0, "Installed public journey must read zero field values")
+        require(installed_demo_evidence.get("authority", {}).get("website_actions_used") == 0, "Installed public journey must use zero website actions")
+
     handoff = load("codex/HANDOFF_MANIFEST.json")
     require(handoff["start_file"] == "AGENTS.md", "Codex must start from AGENTS.md")
     ready_ids = {task["id"] for task in tasks if task["status"] == "ready"}

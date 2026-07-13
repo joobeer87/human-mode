@@ -180,7 +180,7 @@
       "id": "HM-046",
       "title": "Create the competition live-adapter demo sequence",
       "priority": "P1",
-      "status": "ready",
+      "status": "completed",
       "lane": "product-demo",
       "parallelizable": true,
       "dependencies": [
@@ -199,13 +199,16 @@
       "acceptance": [
         "Show one stable public page with no login, payment, account, personal data, or consequential action, while keeping the synthetic page as a deterministic fallback.",
         "Show explicit user launch and active-origin permission.",
-        "Show Map, Link, Lock, Render and exact source highlighting.",
+        "Show Find, Match, Check, Show (the plain-language Map, Link, Lock, Render sequence) and exact source highlighting.",
         "Show one mode change using the same source task.",
         "Show zero values and zero actions as visible product proof.",
         "Label the public-page result as a draft from a tested page, not an owner-approved integration.",
         "Do not imply real submission, compliance, partner approval, or arbitrary-web reliability."
       ],
       "tests": [
+        "python scripts/approved_live_demo_preflight.py",
+        "python scripts/approved_live_extension_e2e.py",
+        "python scripts/approved_live_extension_e2e.py --check-evidence",
         "python scripts/live_adapter_smoke.py",
         "python scripts/validate_extension.py",
         "manual visual review"

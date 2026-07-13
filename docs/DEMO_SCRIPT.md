@@ -113,15 +113,34 @@ Nothing is sent or bought. Do not use real child data.
 
 ---
 
-## v0.4 live-adapter insert — 35 seconds
+## v0.4 public-page insert — 42 seconds
 
-1. **Normal page, 0–4 s:** show the synthetic recreation-pass page with ordinary form friction.
-2. **User launch, 4–8 s:** open Human Mode from the browser toolbar. Emphasize that this is user-owned, not a website bubble.
-3. **Make the view, 8–16 s:** press **Make my view**. Show Find, Match, Check, Show.
-4. **Proof, 16–23 s:** show seven page checks, nothing typed, and no website buttons used.
-5. **Original page, 23–29 s:** select **Show on original page** and highlight the matching item.
-6. **Another view, 29–35 s:** switch from ClearStep to Trust and show the same task in a different way.
+Use the Bank of Canada currency converter only after `python scripts/approved_live_demo_preflight.py` passes on the recording day. Exchange rates shown by the page are indicative. Human Mode is not approved, affiliated with, or endorsed by the Bank of Canada.
+
+The dated installed proof for this choreography is `evidence/approved_live_extension_e2e.json`. Check it with `python scripts/approved_live_extension_e2e.py --check-evidence`; re-run the full operator journey before recording if the page, browser, extension, or local service changed.
+
+1. **Public page, 0–5 s:** open `https://www.bankofcanada.ca/rates/exchange/currency-converter/`. Do not type, change a field, or press **Convert**.
+2. **User launch, 5–10 s:** open Human Mode from the browser toolbar. Say: “Human Mode belongs to the person using the browser.”
+3. **Exact permission, 10–17 s:** press **Make my view**. Pause on the browser request and verify it names `www.bankofcanada.ca` and no other website; then allow it.
+4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Tested public page — draft to check**. Keep the note **Tested by Human Mode. Not approved by this website.** visible.
+5. **Proof, 24–31 s:** show seven page checks, **0 field values read**, and **0 website actions used**.
+6. **Original page, 31–36 s:** on the **To** field card, select **Show on original page** once to show that exact page match, then remove the highlight.
+7. **Same task, another view, 36–42 s:** choose **Trust**, then press **Make my view** again without leaving or changing the source page.
 
 On-screen truth line:
 
-> Human Mode read structure and labels. It did not read what the user typed, and it cannot submit the page.
+> Human Mode read one labelled part of the page. It read 0 field values and used 0 website actions. This remains a draft to check.
+
+### Recording guardrails
+
+- Re-run the preflight immediately before recording. Its evidence is `evidence/approved_live_demo_preflight.json`; it keeps public URLs, status codes, counts, browser version, and time only. It stores no page HTML, labels, field values, or screenshots.
+- Stop if the final origin or exact page changes, the page no longer yields one clear task, an expected public label is missing, a sensitive control appears, the Terms or robots checks do not return a successful status, or robots.txt does not allow the exact converter path.
+- Use only the **To** field card for source highlighting. Do not highlight or press **Convert**.
+- Do not type in the converter, change currency or date controls, or imply that Human Mode produced or verified an exchange rate.
+- Do not call this an approved integration, partnership, accessibility result, or proof that Human Mode works on arbitrary websites.
+
+### Fallback
+
+Run the local app and open `/demo/live`. Call it a **Synthetic example — draft to check**. Use the same toolbar → exact-origin permission → side panel → page reading → clearer view → source highlight sequence.
+
+The Library of Congress catalog is not an active automated fallback: its catalog landing path did not expose a clear robots policy, while the separate search host disallows automated access. Do not run the preflight there. If the Bank of Canada page drifts or the network is unreliable, use the synthetic fallback. A clear synthetic proof is better than an unsafe or misleading public-page claim.

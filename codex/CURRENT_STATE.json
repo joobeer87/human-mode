@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-13T05:07:34Z",
+  "updated_at": "2026-07-13T07:16:27Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -28,12 +28,15 @@
     "byte_stable_generated_artifacts": "pass_24_files",
     "public_receipt_v2_workflow": "implemented_attestation_commit_pending",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
+    "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
+    "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_and_trust",
+    "live_page_trust_labels": "pass_exact_tested_page_untested_live_page_and_synthetic_example",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_152_indexed_blobs_hm053_staged_content",
+    "public_repository_scan": "pass_157_indexed_blobs_hm046_staged_content",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
@@ -66,6 +69,26 @@
       "max_selected_controls": 40,
       "api_schema_changed": false,
       "fail_closed": ["tied_task_areas", "unnamed_enabled_page_item", "oversized_task_area", "unresolved_source_link"]
+    },
+    "approved_public_demo_preflight": {
+      "status": "pass_read_only",
+      "report": "evidence/approved_live_demo_preflight.json",
+      "target": "bank_of_canada_currency_converter",
+      "field_values_read": 0,
+      "website_actions_used": 0,
+      "robots_allows_exact_page": true,
+      "installed_permission_gesture": "not_run_by_preflight"
+    },
+    "approved_public_extension_e2e": {
+      "status": "pass_true_unpacked_mv3_exact_public_page",
+      "report": "evidence/approved_live_extension_e2e.json",
+      "browser": "Playwright Chromium 148",
+      "required_sequence": ["toolbar", "exact_origin_permission", "clearstep", "to_field_highlight", "highlight_removal", "same_page_trust"],
+      "compile_responses_forwarded": 2,
+      "visible_render_receipts": 2,
+      "field_values_read": 0,
+      "website_actions_used": 0,
+      "public_page_screenshots_retained": false
     },
     "extension_static_contract": {
       "status": "pass",
@@ -109,6 +132,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-046",
+  "recommended_next_task": "HM-042",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

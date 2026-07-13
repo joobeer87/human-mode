@@ -90,7 +90,7 @@ class CompileRecorder:
             self.recorded.set()
 
 
-def recording_proxy(recorder: CompileRecorder) -> type[BaseHTTPRequestHandler]:
+def recording_proxy(recorder: CompileRecorder, upstream: str = UPSTREAM) -> type[BaseHTTPRequestHandler]:
     class RecordingProxyHandler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:  # noqa: N802
             self._forward()
@@ -120,15 +120,16 @@ def recording_proxy(recorder: CompileRecorder) -> type[BaseHTTPRequestHandler]:
                 for key, value in self.headers.items()
                 if key.lower() not in HOP_BY_HOP_HEADERS | {"content-length", "host"}
             }
+            compile_exchange = self.command == "POST" and self.path == "/api/live/compile"
             try:
                 response = httpx.request(
                     self.command,
-                    f"{UPSTREAM}{self.path}",
+                    f"{upstream}{self.path}",
                     headers=forwarded_headers,
                     content=body,
                     timeout=30,
                 )
-                if self.command == "POST" and self.path == "/api/live/compile":
+                if compile_exchange:
                     try:
                         request_payload = json.loads(body)
                         response_payload = response.json()
@@ -154,6 +155,11 @@ def recording_proxy(recorder: CompileRecorder) -> type[BaseHTTPRequestHandler]:
             self.send_header("Content-Length", str(len(response.content)))
             self.end_headers()
             self.wfile.write(response.content)
+            self.wfile.flush()
+            if compile_exchange:
+                mark_forwarded = getattr(recorder, "mark_forwarded", None)
+                if callable(mark_forwarded):
+                    mark_forwarded()
 
     return RecordingProxyHandler
 
