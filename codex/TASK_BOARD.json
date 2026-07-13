@@ -425,6 +425,7 @@
         "tests/**",
         "scripts/e2e_smoke.py",
         "scripts/validate_ui.py",
+        "evidence/samples/**",
         "docs/**",
         "codex/**"
       ],
