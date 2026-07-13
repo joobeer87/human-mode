@@ -34,9 +34,9 @@ Design principles:
 
 ### PicturePath
 
-Expansion proof: pre-readers and visually guided users.
+Supervised concept for picture-led and spoken interaction. It is not child-tested and makes no child-readiness claim.
 
-The MVP shows a child choosing a toy under parent-declared rules. The child can create a request only. Parent review is a separate authority state. No real checkout, account access, payment, address disclosure, or transaction occurs.
+An adult first chooses a generic trusted-grown-up role and simple rules. The child preview then shows two or three large toy choices with an inline **Hear it** control and a persistent **Ask only — this cannot buy** rule. One short confirmation returns the device to a separate adult review. No real request, purchase, account, payment, address, or child data is used.
 
 ### Focus
 
@@ -58,7 +58,7 @@ Surfaces optional fields, sponsorship, costs, data disclosure, authority, and co
 ```text
 Human Mode platform
 ├── ClearStep                 launch accessibility wedge
-├── PicturePath               pre-reader / visual expansion
+├── PicturePath               supervised concept; child testing still needed
 ├── Focus                     attention and fatigue
 ├── Trust                     transaction transparency
 ├── Interaction Passport      user-owned preferences, never diagnosis
@@ -112,16 +112,17 @@ As a person completing an unfamiliar service form, I can:
 - approve a simulated submission;
 - receive an integrity receipt.
 
-### Supervised toy request
+### Supervised PicturePath concept
 
-As a pre-reader in a supervised session, I can:
+In a same-device supervised concept review:
 
-- choose a permitted category through pictures and spoken cues;
-- see products inside the parent-set policy;
-- hear the product, seller, and price;
-- see sponsored placement and delivery information;
-- ask Dad to review one choice;
-- never receive checkout or payment authority.
+- an adult chooses the trusted-grown-up role and simple rules first;
+- the child sees only two or three large picture choices;
+- every choice has an inline **Hear it** control;
+- **Ask only — this cannot buy** stays visible;
+- one short confirmation returns to the adult review;
+- the child does not see adult transaction details, analytics, wording controls, or task details;
+- nothing is sent or bought.
 
 ### Website operator
 
@@ -185,6 +186,7 @@ The release passes only when:
 - the same scene sequence supports pause, previous, next, and close;
 - accelerated capture changes timing only, not product state or authorization;
 - Demo Director never bypasses the deterministic guard;
+- PicturePath remains outside the primary Demo Director sequence;
 - browser capture completes without console or page errors.
 
 ### Receipts and website loop

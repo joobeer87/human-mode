@@ -196,44 +196,71 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     assert page.locator("#controlBar").is_hidden()
     assert "Renew a reduced-fare transit card" in page.locator("#graphInspector").inner_text()
 
-    # PicturePath: child can choose and request; purchase remains unavailable.
+    # PicturePath: adult setup, a separate child preview, and same-device grown-up review.
     mark("compile PicturePath")
-    page.locator('[data-scenario="toy"]').click()
+    page.locator('.scenario-button[data-scenario="toy"]').click()
     page.locator('[data-view="journey"]').click()
     assert page.locator("#controlBar").is_visible()
     page.locator("#activateButton").click()
+    page.locator("#picturePathSetupDialog").wait_for()
+    setup_text = page.locator("#picturePathSetupDialog").inner_text()
+    assert "still needs testing with children" in setup_text
+    assert "same-device" in setup_text.lower()
+    assert "cannot send a request or buy anything" in setup_text
+    page.locator("#startPicturePathButton").click()
     page.locator('[data-testid="experience-shell"]').wait_for()
-    assert page.locator(".progress-label").inner_text() == "Step 1 of 5"
-    page.locator('[data-choice-id="space"]').click()
-    page.locator("#nextStepButton").click()
+    expect(page.locator("body")).to_have_class(re.compile(r"is-child-session"))
+    assert page.locator(".progress-label").inner_text() == "Step 1 of 3"
+    assert page.locator(".child-product-choice").count() == 3
+    assert page.locator(".hear-product-button").count() == 3
+    assert page.locator(".app-header").is_hidden()
+    assert page.locator(".browser-bar").is_hidden()
+    assert page.locator("#controlBar").is_hidden()
+    assert page.locator(".site-panel").is_hidden()
+    assert page.locator("#inspectGraphButton").count() == 0
+    assert page.locator("#adaptiveContent .source-button").count() == 0
+    child_text = page.locator("#adaptiveContent").inner_text()
+    assert "Ask only — this cannot buy." in child_text
+    for forbidden in ("payment", "address", "account", "analytics", "AI wording", "task graph"):
+        assert forbidden.lower() not in child_text.lower()
+    speech_start = page.evaluate("__humanModeSpeechTest.spoken.length")
+    page.locator('[data-hear-product="moon_rocket"]').click()
+    page.wait_for_function("start => __humanModeSpeechTest.spoken.length > start", arg=speech_start)
+    page.wait_for_function("() => document.querySelector('[data-hear-product=\"moon_rocket\"]')?.textContent.includes('Hear it')")
+    spoken_product = " ".join(page.evaluate("start => __humanModeSpeechTest.spoken.slice(start)", speech_start))
+    assert "Moon Rocket Set" in spoken_product
+    assert "Build a rocket and launch a foam capsule" in spoken_product
     page.locator('[data-product-id="moon_rocket"]').click()
-    expect(page.frame_locator("#siteFrame").locator("#moon_rocket")).to_have_class(re.compile(r"hm-highlight"))
     shot(page, "03_picturepath_product.png")
     mark("advance PicturePath to review")
-    page.wait_for_timeout(850)
     page.locator("#nextStepButton").click()
-    expect(page.locator(".progress-label")).to_have_text("Step 3 of 5")
-    page.wait_for_timeout(850)
+    expect(page.locator(".progress-label")).to_have_text("Step 2 of 3")
+    assert "Ask only" in page.locator(".step-card").inner_text()
     page.locator("#nextStepButton").click()
-    expect(page.locator(".progress-label")).to_have_text("Step 4 of 5")
-    page.wait_for_timeout(850)
+    expect(page.locator(".progress-label")).to_have_text("Step 3 of 3")
     page.locator("#nextStepButton").click()
-    expect(page.locator(".progress-label")).to_have_text("Step 5 of 5")
-    current_review = page.locator(".step-card .review-list")
-    assert "Can this page buy it?" in current_review.inner_text()
-    assert "No" in current_review.inner_text()
-    page.locator("#nextStepButton").click()
-    page.locator("#guardReviewCheck").check()
-    page.locator("#guardAcknowledgeCheck").check()
-    page.locator("#confirmActionButton").click()
+    page.locator("#childRequestDialog").wait_for()
+    assert "Ask your grown-up about this toy?" in page.locator("#childRequestDialog").inner_text()
+    page.locator("#childRequestConfirmButton").click()
     page.locator("#parentDialog").wait_for()
     mark("parent review open")
-    assert "No purchase occurred" in page.locator("#parentDialog").inner_text()
+    parent_text = page.locator("#parentDialog").inner_text()
+    assert "same device" in parent_text.lower()
+    assert "Nothing was sent or bought" in parent_text
+    assert "Science or space toys" in parent_text
     shot(page, "04_parent_review.png")
     page.locator("#parentApproveButton").click()
     page.locator("#receiptDialog").wait_for()
-    assert "No real order or payment happened" in page.locator("#receiptContent").inner_text()
+    assert "No real request, order, or payment happened" in page.locator("#receiptContent").inner_text()
     close_receipt(page)
+    page.locator('.scenario-button[data-scenario="toy"]').click()
+    page.locator("#activateButton").click()
+    page.locator("#picturePathRules").select_option("science")
+    page.locator("#startPicturePathButton").click()
+    page.locator('[data-testid="experience-shell"]').wait_for()
+    assert page.locator(".child-product-choice").count() == 2
+    page.locator("#leaveChildPreviewButton").click()
+    expect(page.locator("body")).not_to_have_class(re.compile(r"is-child-session"))
     mark("PicturePath journey complete")
 
     page.locator('[data-view="studio"]').click()
@@ -250,7 +277,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator(".graph-lanes").wait_for()
     assert page.locator("#controlBar").is_hidden()
     graph_text = page.locator("#graphInspector").inner_text()
-    assert "Find a space toy and ask Dad" in graph_text
+    assert "Choose a toy and ask your grown-up" in graph_text
     assert "Transit card" not in graph_text
     shot(page, "06_action_graph.png")
     mark("Action Map validated")

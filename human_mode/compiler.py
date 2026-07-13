@@ -121,11 +121,9 @@ def compile_toy(mode: Mode, passport: InteractionPassport, graph: ActionGraph) -
         ]
     if mode == Mode.PICTUREPATH:
         return [
-            step(1, "toy.category", text(passport, "Pick a kind", "Choisis un type"), text(passport, "Pick space or science.", "Choisis l'espace ou la science."), [n["decision.toy_category"]], passport, icon="🚀", input_type="choice", choices=[local_choice(c, passport) for c in n["decision.toy_category"].choices], metadata={"field": "category", "visual": True}),
-            step(2, "toy.product", text(passport, "Pick a toy", "Choisis un jouet"), text(passport, "These three toys follow Dad's rules.", "Ces trois jouets respectent les règles de papa."), [n["decision.product"], n["validation.parent_policy"]], passport, icon="⭐", input_type="product_grid", choices=allowed, metadata={"field": "selected_product", "max_price": 35, "visual": True}),
-            step(3, "toy.hear", text(passport, "Hear about the toy", "Écoute le jouet"), text(passport, "Listen to the toy name, price, and seller.", "Écoute le nom du jouet, son prix et le nom du vendeur."), [n["decision.product"]], passport, icon="🔊", input_type="summary", metadata={"product_summary": True}),
-            step(4, "toy.safety", text(passport, "Check the toy", "Vérifie le jouet"), text(passport, "The price is okay. An ad is marked. This page cannot buy the toy.", "Le prix est correct. Une publicité est indiquée. Cette page ne peut pas acheter le jouet."), [n["validation.parent_policy"], n["action.purchase_item"]], passport, icon="🛡️", input_type="trust_review", metadata={"max_price": 35, "blocked_action": "action.purchase_item"}),
-            step(5, "toy.request", text(passport, "Ask Dad", "Demande à papa"), text(passport, "Send your choice to Dad. This does not buy the toy.", "Envoie ton choix à papa. Le jouet n'est pas acheté."), [n["action.send_parent_request"]], passport, icon="👨‍👧", input_type="review", action_id="action.send_parent_request", metadata={"parent_review": True}),
+            step(1, "toy.product", text(passport, "Choose a toy", "Choisis un jouet"), text(passport, "Choose one. Tap Hear it to listen.", "Choisis-en un. Appuie sur Écouter."), [n["decision.toy_category"], n["decision.product"]], passport, icon="⭐", input_type="product_grid", choices=allowed, metadata={"field": "selected_product", "max_price": 35, "visual": True, "child_session": True}),
+            step(2, "toy.safety", text(passport, "Ask only", "Demande seulement"), text(passport, "This can ask your grown-up. It cannot buy.", "Tu peux demander à ton adulte. Tu ne peux pas acheter."), [n["validation.parent_policy"]], passport, icon="🛡️", input_type="summary", metadata={"max_price": 35, "blocked_action": "action.purchase_item", "child_session": True}),
+            step(3, "toy.request", text(passport, "Ask your grown-up", "Demande à ton adulte"), text(passport, "Show your choice to your grown-up on this device.", "Montre ton choix à ton adulte sur cet appareil."), [n["action.send_parent_request"]], passport, icon="👋", input_type="summary", action_id="action.send_parent_request", metadata={"grown_up_review": True, "child_session": True}),
         ]
 
     # ClearStep keeps the same task in a more detailed adult-facing path.
@@ -194,7 +192,7 @@ def compile_experience(
         raise ValueError("Adaptation failed semantic verification.")
     guardrails = [
         Guardrail(action_id="action.submit_application", label="Check before sending the transit form", risk=RiskLevel.HIGH, required_confirmations=["review_complete", "user_acknowledged"]),
-        Guardrail(action_id="action.send_parent_request", label="Child can send one request to Dad", risk=RiskLevel.MEDIUM, required_confirmations=["review_complete", "user_acknowledged"]),
+        Guardrail(action_id="action.send_parent_request", label="Child can prepare one same-device request for a trusted grown-up", risk=RiskLevel.MEDIUM, required_confirmations=["review_complete", "user_acknowledged"]),
         Guardrail(action_id="action.purchase_item", label="This child view cannot buy a toy", risk=RiskLevel.BLOCKED, required_confirmations=["parent-only checkout outside PicturePath"], blocked_for_modes=list(Mode), reason="The child can ask for a toy but cannot buy it."),
     ]
     meta = SCENARIO_META[request.scenario_id]

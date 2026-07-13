@@ -22,7 +22,7 @@ def test_compile_api_and_verification() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["verification"]["passed"] is True
-    assert len(payload["steps"]) == 5
+    assert len(payload["steps"]) == 3
 
 
 def test_manifest_route() -> None:

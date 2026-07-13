@@ -49,29 +49,25 @@ Open the final review. Show exact values, omitted optional phone, disclosures, a
 
 > GPT-5.6 may explain the action. Deterministic code controls whether it can occur.
 
-## 0:46–0:54 — Broader platform
+## 0:46–0:54 — Another useful view
 
-Switch to the synthetic marketplace and compile **PicturePath**.
+Keep the transit task open and switch to **Trust**.
 
-> ClearStep proves necessity. The same task engine can serve a much larger audience.
+> The same task can show what is required, what is optional, and what happens next.
 
-## 0:54–1:02 — Pre-reader interaction
+## 0:54–1:02 — Required or optional
 
-A child chooses a space toy through pictures and spoken cues. Parent rules filter the available products. Price, seller, delivery, and sponsorship remain visible.
+Show that the transit card number, proof, and start date are required while the phone number remains optional.
 
-## 1:02–1:09 — Authority boundary
+## 1:02–1:09 — What happens next
 
-Show the Trust step:
+Show who receives the information and that Human Mode still stops before the demo action.
 
-- request allowed;
-- purchase blocked;
-- no payment, checkout, account, or address authority.
-
-> The child can express a choice without receiving transaction authority.
+> A clearer view cannot quietly add a requirement or send information.
 
 ## 1:09–1:16 — Technical reveal
 
-Open the Action Map and select the blocked purchase node.
+Open Task details and select the transit submission step.
 
 Show provenance, dependencies, risk, reversibility, disclosure, and authority.
 
@@ -100,6 +96,20 @@ Final line:
 - Keep cursor motion minimal; the product supplies spotlight and narration choreography.
 - Record voiceover separately so pauses can be tightened without altering the product sequence.
 - No real child account, marketplace account, address, payment method, or public-service submission should appear.
+
+## Optional PicturePath concept review — outside the primary judge sequence
+
+Use this only when there is time to explain its limits:
+
+1. Choose **Toy request** and open **Adult setup**.
+2. State that PicturePath is a concept that still needs testing with children.
+3. Let the adult choose a trusted grown-up role and one simple toy rule.
+4. Start the separate child preview. Show two or three large picture choices and use an inline **Hear it** button.
+5. Point to the persistent rule: **Ask only — this cannot buy.**
+6. Make one choice and use the short **Ask your grown-up** confirmation.
+7. Return to the adult-only review on the same device.
+
+Nothing is sent or bought. Do not use real child data.
 
 ---
 

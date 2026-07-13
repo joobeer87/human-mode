@@ -62,6 +62,16 @@ An earlier temporary execution directory was cleared during a sandbox reset. Rel
 
 The optional live GPT-5.6 adapter is implemented but not live-smoke-tested because validation used no external API key. Deterministic compiler, verifier, action, API, desktop, mobile, evidence, cinematic, and capture paths are covered.
 
+## HM-052 — supervised PicturePath concept
+
+- Replaced the former five-step child transaction-style flow with three short steps: choose, understand **Ask only**, and ask a grown-up.
+- Added adult setup for a generic trusted-grown-up role and simple rules before the child preview begins.
+- Added two-or-three filtered large choices, inline complete product narration, and a persistent no-buy rule.
+- Separated the child preview from the original site, navigation, Task details, website analytics, wording controls, and adult review content.
+- Added a same-device adult review with no real request or purchase.
+- Removed PicturePath from the 90-second primary Demo Director sequence and documented it as an optional concept review.
+- Preserved the deterministic blocked-purchase guard and added browser and contract regression coverage.
+
 ## v0.4 — live-page adapter and Codex handoff
 
 - Added strict redacted live snapshot models.

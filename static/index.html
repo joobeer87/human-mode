@@ -185,12 +185,29 @@
   <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Nothing leaves without you</div><h2>Review before anything is sent</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="guardSummary" class="guard-summary"></div><div class="guard-warning"><span aria-hidden="true">!</span><p id="guardConsequence">Check what will happen.</p></div><label class="check-row"><input id="guardReviewCheck" type="checkbox"> I reviewed every answer and where it came from.</label><label class="check-row"><input id="guardAcknowledgeCheck" type="checkbox"> I understand what will be sent and what happens next.</label><footer class="dialog-footer"><button class="secondary-button" value="cancel">Go back</button><button class="danger-safe-button" id="confirmActionButton" value="default">Confirm in demo</button></footer></form>
 </dialog>
 
+<dialog id="picturePathSetupDialog" class="dialog wide-dialog">
+  <form method="dialog" id="picturePathSetupForm"><header class="dialog-header"><div><div class="eyebrow">Adult setup · concept preview</div><h2>Set up a supervised child preview</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
+    <p class="dialog-intro"><strong>PicturePath still needs testing with children.</strong> This demo stays on this device and cannot send a request or buy anything.</p>
+    <div class="form-grid"><label>Who will review the choice?<select id="picturePathReviewer"><option value="Parent or caregiver">Parent or caregiver</option><option value="Another trusted grown-up">Another trusted grown-up</option></select></label><label>Simple rules<select id="picturePathRules"><option value="science_space">Science or space toys · up to CAD 35</option><option value="science">Science toys · up to CAD 35</option></select></label></div>
+    <div class="scope-box"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>Same-device supervision</strong><p>The adult starts the preview, the child makes one choice, and the adult reviews it on this device.</p></div></div>
+    <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="startPicturePathButton" value="default">Start child preview</button></footer>
+  </form>
+</dialog>
+
+<dialog id="childRequestDialog" class="dialog child-request-dialog">
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Ask only</div><h2>Ask your grown-up about this toy?</h2></div></header>
+    <div id="childRequestSummary" class="child-request-summary"></div>
+    <div class="child-safety-rule">Ask only — this cannot buy.</div>
+    <footer class="dialog-footer"><button class="secondary-button" id="childRequestBackButton" value="default">Not yet</button><button class="primary-button" id="childRequestConfirmButton" value="default">Ask now</button></footer>
+  </form>
+</dialog>
+
 <dialog id="parentDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Parent review</div><h2>One toy request is ready</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="parentSummary" class="parent-summary"></div><div class="scope-box parent-scope"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>No purchase occurred</strong><p>The child view has no payment, address, or account access. It cannot buy the toy.</p></div></div><footer class="dialog-footer"><button class="secondary-button" id="parentDeclineButton" value="default">Choose again</button><button class="primary-button" id="parentApproveButton" value="default">Dad approves the demo request</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Grown-up review · same device</div><h2>A toy choice is ready to review</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="parentSummary" class="parent-summary"></div><div class="scope-box parent-scope"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>Nothing was sent or bought</strong><p>This supervised concept has no real request or purchase action.</p></div></div><footer class="dialog-footer"><button class="secondary-button" id="parentDeclineButton" value="default">Let the child choose again</button><button class="primary-button" id="parentApproveButton" value="default">Approve this demo choice</button></footer></form>
 </dialog>
 
 <dialog id="receiptDialog" class="dialog wide-dialog">
-  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">What was sent</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy technical details</button><button class="primary-button" value="cancel">Done</button></footer></form>
+  <form method="dialog"><header class="dialog-header"><div><div class="eyebrow">Result</div><h2>Here is exactly what happened</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header><div id="receiptContent" class="receipt-content"></div><footer class="dialog-footer"><button class="secondary-button" id="copyReceiptButton" value="default">Copy technical details</button><button class="primary-button" value="cancel">Done</button></footer></form>
 </dialog>
 
 <aside class="demo-director" id="demoDirector" hidden aria-live="polite" aria-label="Guided product demo">

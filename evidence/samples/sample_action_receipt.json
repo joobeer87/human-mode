@@ -17,6 +17,6 @@
   "source_node_ids": [
     "action.send_parent_request"
   ],
-  "statement": "One toy request was sent to Dad. Nothing was bought.",
+  "statement": "The demo request is ready for your grown-up. Nothing was sent or bought.",
   "integrity_sha256": "0524641de1f6c3359e75d34e967b5e8cb3b2601f0d522f03cab695aff7f5109e"
 }

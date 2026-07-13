@@ -3,7 +3,7 @@
   "scenario_id": "toy",
   "scenario_label": "Toy request",
   "mode": "clearstep",
-  "goal": "Find a space toy and ask Dad",
+  "goal": "Choose a toy and ask your grown-up",
   "steps": [
     {
       "id": "toy.category",
@@ -38,10 +38,10 @@
       "source_refs": [
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's rules",
+          "label": "Grown-up's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+          "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
         }
       ],
       "consequence": null,
@@ -70,6 +70,7 @@
           "icon": "🚀",
           "image": "/static/assets/toy_rocket.svg",
           "metadata": {
+            "category": "space",
             "price": 24.99,
             "seller": "ToyOrbit Direct",
             "shipping": "Free delivery Tuesday",
@@ -88,6 +89,7 @@
           "icon": "🦕",
           "image": "/static/assets/toy_dino.svg",
           "metadata": {
+            "category": "science",
             "price": 29.5,
             "seller": "BrightMinds Toys",
             "shipping": "Delivery Wednesday",
@@ -106,6 +108,7 @@
           "icon": "🧱",
           "image": "/static/assets/toy_blocks.svg",
           "metadata": {
+            "category": "science",
             "price": 34.0,
             "seller": "North Star Play",
             "shipping": "Free delivery Friday",
@@ -133,10 +136,10 @@
         },
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's rules",
+          "label": "Grown-up's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+          "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
         }
       ],
       "consequence": null,
@@ -173,10 +176,10 @@
         },
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's rules",
+          "label": "Grown-up's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+          "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
         }
       ],
       "consequence": null,
@@ -205,10 +208,10 @@
       "source_refs": [
         {
           "id": "toy.user.parent_policy",
-          "label": "Dad's rules",
+          "label": "Grown-up's rules",
           "source_type": "user",
           "locator": "parent-policy",
-          "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+          "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
         },
         {
           "id": "toy.page.results",
@@ -219,10 +222,10 @@
         },
         {
           "id": "toy.page.request",
-          "label": "Ask Dad button",
+          "label": "Ask a grown-up button",
           "source_type": "page",
           "locator": "ask-dad",
-          "excerpt": "Sends one choice to Dad. It does not buy anything."
+          "excerpt": "Prepares one choice for a trusted grown-up on the same device. It does not send or buy anything."
         }
       ],
       "consequence": "Buying it would charge the parent's payment method and share the shipping address.",
@@ -254,19 +257,16 @@
       "source_refs": [
         {
           "id": "toy.page.request",
-          "label": "Ask Dad button",
+          "label": "Ask a grown-up button",
           "source_type": "page",
           "locator": "ask-dad",
-          "excerpt": "Sends one choice to Dad. It does not buy anything."
+          "excerpt": "Prepares one choice for a trusted grown-up on the same device. It does not send or buy anything."
         }
       ],
-      "consequence": "Dad sees the toy you chose and his rules. Nothing is bought.",
+      "consequence": "Your grown-up sees the toy and the rules on this device. Nothing is sent or bought.",
       "risk": "medium",
       "action_id": "action.send_parent_request",
-      "data_disclosed": [
-        "toy selected",
-        "Dad's rules"
-      ],
+      "data_disclosed": [],
       "audio_text": "Send one request for Dad to review. This does not buy the toy.",
       "metadata": {
         "parent_review": true
@@ -276,26 +276,26 @@
   "graph": {
     "id": "ag.toy.supervised.v1",
     "scenario_id": "toy",
-    "goal": "Find a space toy and ask Dad",
-    "goal_fr": "Trouver un jouet sur l'espace et demander à papa",
+    "goal": "Choose a toy and ask your grown-up",
+    "goal_fr": "Choisir un jouet et demander à ton adulte",
     "source_site": "ToyOrbit Market",
     "source_url": "/demo/toy",
     "nodes": [
       {
         "id": "goal.find_toy",
         "kind": "goal",
-        "title": "Find a space toy and ask Dad",
-        "title_fr": "Trouver un jouet sur l'espace et demander à papa",
-        "description": "Choose one toy and ask Dad. Dad decides whether to buy it later.",
-        "description_fr": "Choisis un jouet et demande à papa. Papa décidera plus tard s'il veut l'acheter.",
+        "title": "Choose a toy and ask your grown-up",
+        "title_fr": "Choisir un jouet et demander à ton adulte",
+        "description": "Choose one toy and ask a trusted grown-up on the same device. Nothing is sent or bought.",
+        "description_fr": "Choisis un jouet et demande à un adulte de confiance sur le même appareil. Rien n'est envoyé ni acheté.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's rules",
+            "label": "Grown-up's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+            "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
           }
         ],
         "dependencies": [],
@@ -319,10 +319,10 @@
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's rules",
+            "label": "Grown-up's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+            "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
           }
         ],
         "dependencies": [
@@ -359,8 +359,8 @@
         "kind": "decision",
         "title": "Choose a favourite",
         "title_fr": "Choisir ton préféré",
-        "description": "Show toys that follow Dad's rules.",
-        "description_fr": "Montre les jouets qui respectent les règles de papa.",
+        "description": "Show toys that follow your grown-up's rules.",
+        "description_fr": "Montre les jouets qui respectent les règles de ton adulte.",
         "required": true,
         "source_refs": [
           {
@@ -372,10 +372,10 @@
           },
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's rules",
+            "label": "Grown-up's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+            "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
           }
         ],
         "dependencies": [
@@ -395,6 +395,7 @@
             "icon": "🚀",
             "image": "/static/assets/toy_rocket.svg",
             "metadata": {
+              "category": "space",
               "price": 24.99,
               "seller": "ToyOrbit Direct",
               "shipping": "Free delivery Tuesday",
@@ -413,6 +414,7 @@
             "icon": "🦕",
             "image": "/static/assets/toy_dino.svg",
             "metadata": {
+              "category": "science",
               "price": 29.5,
               "seller": "BrightMinds Toys",
               "shipping": "Delivery Wednesday",
@@ -431,6 +433,7 @@
             "icon": "🧱",
             "image": "/static/assets/toy_blocks.svg",
             "metadata": {
+              "category": "science",
               "price": 34.0,
               "seller": "North Star Play",
               "shipping": "Free delivery Friday",
@@ -449,6 +452,7 @@
             "icon": "🔭",
             "image": "/static/assets/toy_telescope.svg",
             "metadata": {
+              "category": "space",
               "price": 39.99,
               "seller": "SkyLab Market",
               "shipping": "Delivery Monday",
@@ -466,18 +470,18 @@
       {
         "id": "validation.parent_policy",
         "kind": "validation",
-        "title": "Check Dad's rules",
-        "title_fr": "Vérifier les règles de papa",
-        "description": "The toy must cost CAD 35 or less. You can ask Dad, but you cannot buy it.",
-        "description_fr": "Le jouet doit coûter 35 $ CA ou moins. Tu peux demander à papa, mais tu ne peux pas l'acheter.",
+        "title": "Check the grown-up's rules",
+        "title_fr": "Vérifier les règles de l'adulte",
+        "description": "The toy must cost CAD 35 or less. You can ask your grown-up, but you cannot buy it.",
+        "description_fr": "Le jouet doit coûter 35 $ CA ou moins. Tu peux demander à ton adulte, mais tu ne peux pas l'acheter.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.user.parent_policy",
-            "label": "Dad's rules",
+            "label": "Grown-up's rules",
             "source_type": "user",
             "locator": "parent-policy",
-            "excerpt": "Science or space toys; up to CAD 35; ask Dad only; the child cannot buy anything."
+            "excerpt": "Science or space toys; up to CAD 35; ask a trusted grown-up only; the child cannot buy anything."
           },
           {
             "id": "toy.page.results",
@@ -502,18 +506,18 @@
       {
         "id": "action.send_parent_request",
         "kind": "action",
-        "title": "Ask Dad",
-        "title_fr": "Demander à papa",
-        "description": "Send one toy to Dad. This does not buy it.",
-        "description_fr": "Envoie un jouet à papa. Cela ne l'achète pas.",
+        "title": "Ask your grown-up",
+        "title_fr": "Demander à ton adulte",
+        "description": "Show one toy to your grown-up on this device. This does not send or buy anything.",
+        "description_fr": "Montre un jouet à ton adulte sur cet appareil. Cela n'envoie et n'achète rien.",
         "required": true,
         "source_refs": [
           {
             "id": "toy.page.request",
-            "label": "Ask Dad button",
+            "label": "Ask a grown-up button",
             "source_type": "page",
             "locator": "ask-dad",
-            "excerpt": "Sends one choice to Dad. It does not buy anything."
+            "excerpt": "Prepares one choice for a trusted grown-up on the same device. It does not send or buy anything."
           }
         ],
         "dependencies": [
@@ -521,12 +525,9 @@
         ],
         "risk": "medium",
         "reversible": true,
-        "consequence": "Dad sees the toy you chose and his rules. Nothing is bought.",
-        "consequence_fr": "Papa voit le jouet choisi et ses règles. Rien n'est acheté.",
-        "data_disclosed": [
-          "toy selected",
-          "Dad's rules"
-        ],
+        "consequence": "Your grown-up sees the toy and the rules on this device. Nothing is sent or bought.",
+        "consequence_fr": "Ton adulte voit le jouet et les règles sur cet appareil. Rien n'est envoyé ni acheté.",
+        "data_disclosed": [],
         "ui_component": "submit",
         "choices": [],
         "tags": [
@@ -545,10 +546,10 @@
         "source_refs": [
           {
             "id": "toy.page.request",
-            "label": "Ask Dad button",
+            "label": "Ask a grown-up button",
             "source_type": "page",
             "locator": "ask-dad",
-            "excerpt": "Sends one choice to Dad. It does not buy anything."
+            "excerpt": "Prepares one choice for a trusted grown-up on the same device. It does not send or buy anything."
           }
         ],
         "dependencies": [
@@ -637,7 +638,7 @@
     },
     {
       "action_id": "action.send_parent_request",
-      "label": "Child can send one request to Dad",
+      "label": "Child can prepare one same-device request for a trusted grown-up",
       "risk": "medium",
       "required_confirmations": [
         "review_complete",

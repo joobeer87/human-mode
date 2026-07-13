@@ -42,8 +42,8 @@ def test_picturepath_has_request_but_never_purchase_action() -> None:
 @pytest.mark.parametrize(
     ("language", "first_prompt", "last_prompt"),
     [
-        ("en-CA", "Pick space or science.", "Send your choice to Dad. This does not buy the toy."),
-        ("fr-CA", "Choisis l'espace ou la science.", "Envoie ton choix à papa. Le jouet n'est pas acheté."),
+        ("en-CA", "Choose one. Tap Hear it to listen.", "Show your choice to your grown-up on this device."),
+        ("fr-CA", "Choisis-en un. Appuie sur Écouter.", "Montre ton choix à ton adulte sur cet appareil."),
     ],
 )
 def test_picturepath_uses_short_direct_language(language: str, first_prompt: str, last_prompt: str) -> None:
@@ -57,6 +57,8 @@ def test_picturepath_uses_short_direct_language(language: str, first_prompt: str
     assert result.steps[0].prompt == first_prompt
     assert result.steps[-1].prompt == last_prompt
     assert all(len(step.prompt.split()) <= 16 for step in result.steps)
+    assert len(result.steps) == 3
+    assert all("Dad" not in step.prompt and "papa" not in step.prompt.lower() for step in result.steps)
 
 
 def test_guard_denies_consequential_action_until_both_confirmations() -> None:
@@ -156,7 +158,7 @@ def test_receipt_has_reproducible_integrity_shape() -> None:
     assert receipt.receipt_id.startswith("hmr-")
     assert len(receipt.integrity_sha256) == 64
     int(receipt.integrity_sha256, 16)
-    assert "Nothing was bought" in receipt.statement
+    assert "Nothing was sent or bought" in receipt.statement
 
 
 def test_manifest_preserves_authority_and_optional_fields() -> None:

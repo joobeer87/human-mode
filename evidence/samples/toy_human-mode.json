@@ -5,7 +5,7 @@
   "tasks": [
     {
       "id": "supervised_toy_request",
-      "goal": "Let a child choose a toy and ask a parent",
+      "goal": "Let a child choose a toy and ask a trusted grown-up",
       "required_fields": [
         "category",
         "selected_product"
@@ -17,11 +17,11 @@
       "blocked_actions": [
         "purchase_item"
       ],
-      "estimated_steps": 5,
+      "estimated_steps": 3,
       "help_contact": "/family-support",
       "field_explanations": {
         "sponsored": "The seller paid to show this result.",
-        "request": "Sends one choice to the parent. It does not buy the item."
+        "request": "Shows one choice to the grown-up on the same device. It does not send or buy anything."
       }
     }
   ],

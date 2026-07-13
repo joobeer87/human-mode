@@ -76,6 +76,9 @@ def validate_public_language() -> None:
             "The goal and requirements do not change.",
             "This demo shows fictional group totals.",
             "Concept preview",
+            "PicturePath still needs testing with children.",
+            "Same-device supervision",
+            "Ask only — this cannot buy.",
         ),
         ROOT / "static" / "app.js": (
             "The goal and requirements stay the same as the original website.",
@@ -101,6 +104,7 @@ def main() -> None:
         "graphCanvas", "graphInspector", "studioContent", "verificationBadge",
         "showcaseButton", "demoDirector", "directorProgress", "stageCaption",
         "evidenceRibbon", "evidenceLabel", "modeTransition", "controlBar", "directorMute",
+        "picturePathSetupDialog", "childRequestDialog", "startPicturePathButton",
     }
     missing = [item for item in sorted(required) if f'id="{item}"' not in index]
     if missing:
@@ -132,11 +136,23 @@ def main() -> None:
         raise AssertionError("missing Demo Director scene contract")
     if "demoScenes.reduce" not in app_js:
         raise AssertionError("demo duration must be derived from scene data")
+    demo_block = app_js.split("const demoScenes = [", 1)[1].split("const demoTotalDuration", 1)[0]
+    if "PicturePath" in demo_block or 'setScenario("toy")' in demo_block:
+        raise AssertionError("PicturePath concept must stay outside the primary guided demo")
+    picturepath_contracts = (
+        "is-child-session", "openPicturePathSetup", "startPicturePath",
+        "openChildRequest", "confirmChildRequest", "productSpeechText",
+    )
+    missing_picturepath = [item for item in picturepath_contracts if item not in app_js]
+    if missing_picturepath:
+        raise AssertionError(f"missing supervised PicturePath contracts: {missing_picturepath}")
     for speech_contract in ("speechChunks", "stepSpeechText", "toggleDemoMute", "stopSpeaking"):
         if speech_contract not in app_js:
             raise AssertionError(f"missing complete narration contract: {speech_contract}")
     if "--public-small:12px" not in css or "--public-body:14px" not in css:
         raise AssertionError("missing readable public type scale")
+    if "body.is-child-session" not in css or ".child-product-grid" not in css:
+        raise AssertionError("missing separate PicturePath child-session layout")
     extension_css = (ROOT / "browser_extension" / "sidepanel.css").read_text(encoding="utf-8")
     if "HM-051: the installed side panel must be readable" not in extension_css:
         raise AssertionError("missing installed side-panel readability contract")

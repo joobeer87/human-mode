@@ -35,3 +35,5 @@ Production scripts pass in the focused browser harness, but the real toolbar-to-
 The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
 
 PicturePath is now labeled as a concept preview because it has not been child-tested. Browser narration uses the voice supplied by the operating system and browser; complete captions remain visible when speech is muted or unavailable.
+
+PicturePath now uses a separate supervised flow: adult setup, two or three large child-facing choices with inline **Hear it**, one short **Ask your grown-up** confirmation, and a same-device adult review. The child preview never shows Task details, website analytics, wording controls, or the adult transaction checklist. Nothing is sent or bought, and the concept remains outside the primary guided demo.

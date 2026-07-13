@@ -410,7 +410,7 @@
       "id": "HM-052",
       "title": "Redesign PicturePath as a supervised concept",
       "priority": "P1",
-      "status": "ready",
+      "status": "completed",
       "lane": "picturepath-concept",
       "parallelizable": true,
       "dependencies": [
@@ -423,6 +423,7 @@
         "human_mode/receipts.py",
         "human_mode/guard.py",
         "tests/**",
+        "evidence/samples/**",
         "scripts/e2e_smoke.py",
         "scripts/validate_ui.py",
         "evidence/samples/**",
