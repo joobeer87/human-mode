@@ -3,13 +3,13 @@
   "product": "Human Mode",
   "version": "0.4.0",
   "source_revision": {
-    "commit": "2b553bac6cca53d97ce032f4685da35a63702d9a",
-    "tree": "65e43f16bf827642c732ed7f2fbaf98dff57516e",
+    "commit": "cd227517253d8082f062ef018f893065d55718e0",
+    "tree": "038557347e8471a29939124abdae9c1486e16304",
     "repository_state": "clean"
   },
   "validation_run": {
-    "started_at": "2026-07-12T05:19:10Z",
-    "completed_at": "2026-07-12T05:22:21Z",
+    "started_at": "2026-07-13T07:31:27Z",
+    "completed_at": "2026-07-13T07:34:25Z",
     "command": ".\\.codex\\validate_full.ps1",
     "status": "pass"
   },
@@ -22,7 +22,7 @@
   "evidence": [
     {
       "path": "evidence/live_adapter_smoke.json",
-      "sha256": "21b0fb06a6d8e24cc6ae1d278839562070de57767280c8d38ee74d34187d8f44"
+      "sha256": "13b72ebcac182254c1b28eaae5f62560078a5309bbc8d3ee5bf9020fca55a78a"
     }
   ]
 }
