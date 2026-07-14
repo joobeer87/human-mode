@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-13T08:29:04Z",
+  "updated_at": "2026-07-14T04:16:04Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -17,8 +17,8 @@
     "public_default_zoom_readability": "pass_12px_minimum_meaningful_text_in_app_and_extension",
     "route_specific_view_controls": "pass",
     "synthetic_website_results_label": "pass_made_up_totals_no_activity_used_and_no_outside_delivery",
-    "complete_step_speech": "pass_chunked_browser_harness",
-    "narrated_guided_demo": "pass_user_started_with_captions_and_mute",
+    "complete_step_speech": "pass_duration_aware_browser_harness_manual_audible_review_pending",
+    "narrated_guided_demo": "pass_12_scenes_complete_zero_automatic_cancellations_manual_audible_review_pending",
     "picturepath_readiness": "supervised_concept_not_child_tested",
     "picturepath_supervised_flow": "pass_adult_setup_child_2_or_3_choices_same_device_adult_review_no_external_request",
     "picturepath_primary_guided_demo": "excluded",
@@ -106,6 +106,13 @@
     "public_language_contract": {
       "status": "pass",
       "script": "scripts/validate_ui.py"
+    },
+    "speech_browser_harness": {
+      "status": "pass_lifecycle_and_text_completion",
+      "report": "evidence/e2e_result.json",
+      "tour_scenes_completed": 12,
+      "automatic_cancellations": 0,
+      "normal_chrome_audible_review": "pending"
     },
     "generated_artifact_freshness": {
       "status": "pass",

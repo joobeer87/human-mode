@@ -72,20 +72,54 @@ def install_speech_stub(page: Page) -> None:
         """
         (() => {
           let timer = null;
-          globalThis.__humanModeSpeechTest = { spoken: [], cancelCount: 0 };
+          let active = null;
+          const listeners = new Set();
+          const voices = [
+            { name: "Test US voice", lang: "en-US", default: true, voiceURI: "test-us" },
+            { name: "Test Canadian voice", lang: "en-CA", default: false, voiceURI: "test-ca" },
+            { name: "Test French voice", lang: "fr-CA", default: false, voiceURI: "test-fr" },
+          ];
+          globalThis.__humanModeSpeechTest = {
+            spoken: [], started: [], completed: [], cancelled: [], cancelCount: 0,
+            durationMs: 70, voices, selectedVoices: [],
+            setVoices(nextVoices, announce = true) {
+              voices.splice(0, voices.length, ...nextVoices);
+              if (announce) listeners.forEach(listener => listener());
+            },
+          };
           class TestUtterance {
-            constructor(text) { this.text = text; this.lang = ""; this.rate = 1; this.onend = null; this.onerror = null; }
+            constructor(text) {
+              this.text = text; this.lang = ""; this.rate = 1; this.voice = null;
+              this.onend = null; this.onerror = null;
+            }
           }
           Object.defineProperty(globalThis, "SpeechSynthesisUtterance", { configurable: true, value: TestUtterance });
           Object.defineProperty(globalThis, "speechSynthesis", { configurable: true, value: {
+            getVoices() { return [...voices]; },
+            addEventListener(type, listener) { if (type === "voiceschanged") listeners.add(listener); },
+            removeEventListener(type, listener) { if (type === "voiceschanged") listeners.delete(listener); },
             cancel() {
               globalThis.__humanModeSpeechTest.cancelCount += 1;
               if (timer !== null) clearTimeout(timer);
+              if (active) globalThis.__humanModeSpeechTest.cancelled.push(active.text);
               timer = null;
+              active = null;
             },
             speak(utterance) {
               globalThis.__humanModeSpeechTest.spoken.push(utterance.text);
-              timer = setTimeout(() => { timer = null; utterance.onend?.(); }, 35);
+              globalThis.__humanModeSpeechTest.started.push(utterance.text);
+              globalThis.__humanModeSpeechTest.selectedVoices.push({
+                name: utterance.voice?.name || null,
+                lang: utterance.lang,
+              });
+              active = utterance;
+              timer = setTimeout(() => {
+                timer = null;
+                if (active !== utterance) return;
+                active = null;
+                globalThis.__humanModeSpeechTest.completed.push(utterance.text);
+                utterance.onend?.();
+              }, globalThis.__humanModeSpeechTest.durationMs);
             },
           }});
         })();
@@ -148,12 +182,46 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     assert page.locator("#evidenceRibbon").is_visible()
     assert "Transit card illustration" in page.locator("#evidenceLabel").inner_text()
     expect(page.frame_locator("#siteFrame").locator("#card-number-help")).to_have_class(re.compile(r"hm-highlight"))
-    speech_start = page.evaluate("__humanModeSpeechTest.spoken.length")
+    assert page.evaluate("window.HumanModeSpeech.chunks('One. Two.').length") == 1
+    toy_instruction = "What kind of toy? Choose space or science. Both choices follow your grown-up's rules."
+    assert page.evaluate("text => window.HumanModeSpeech.chunks(text)", toy_instruction) == [toy_instruction]
+    direct_start = page.evaluate("__humanModeSpeechTest.completed.length")
+    assert page.evaluate("text => window.HumanModeSpeech.speak(text)", toy_instruction) is True
+    page.wait_for_function("start => __humanModeSpeechTest.completed.length > start", arg=direct_start)
+    assert page.evaluate("__humanModeSpeechTest.completed.at(-1)") == toy_instruction
+    assert page.evaluate("__humanModeSpeechTest.selectedVoices.at(-1).lang") == "en-CA"
+    assert page.evaluate(
+        """() => window.HumanModeSpeech.chooseVoice([
+          { name: 'French default', lang: 'fr-CA', default: true },
+          { name: 'English fallback', lang: 'en-US', default: false },
+        ], 'en-CA').lang"""
+    ) == "en-US"
+
+    delayed_start = page.evaluate("__humanModeSpeechTest.completed.length")
+    page.evaluate(
+        """() => {
+          __humanModeSpeechTest.setVoices([], false);
+          window.setTimeout(() => __humanModeSpeechTest.setVoices([
+            { name: 'Delayed English voice', lang: 'en-US', default: true, voiceURI: 'delayed-us' },
+          ]), 45);
+          window.HumanModeSpeech.speak('The delayed voice list is ready.');
+        }"""
+    )
+    page.wait_for_function("start => __humanModeSpeechTest.completed.length > start", arg=delayed_start)
+    assert page.evaluate("__humanModeSpeechTest.selectedVoices.at(-1).name") == "Delayed English voice"
+    page.evaluate(
+        """__humanModeSpeechTest.setVoices([
+          { name: 'Test US voice', lang: 'en-US', default: true, voiceURI: 'test-us' },
+          { name: 'Test Canadian voice', lang: 'en-CA', default: false, voiceURI: 'test-ca' },
+        ])"""
+    )
+
+    speech_start = page.evaluate("__humanModeSpeechTest.completed.length")
     page.locator("#speakStepButton").click()
     expect(page.locator("#speakStepButton")).to_have_text("Stop")
-    page.wait_for_function("start => __humanModeSpeechTest.spoken.length >= start + 4", arg=speech_start)
+    page.wait_for_function("start => __humanModeSpeechTest.completed.length > start", arg=speech_start)
     page.wait_for_function("() => document.querySelector('#speakStepButton')?.textContent === 'Read'")
-    spoken_step = " ".join(page.evaluate("start => __humanModeSpeechTest.spoken.slice(start)", speech_start))
+    spoken_step = " ".join(page.evaluate("start => __humanModeSpeechTest.completed.slice(start)", speech_start))
     assert "Find your card number." in spoken_step
     assert "Look at the front of your transit card." in spoken_step
     assert "Example: 4820017742." in spoken_step
@@ -162,7 +230,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     expect(page.locator("#speakStepButton")).to_have_text("Stop")
     page.locator("#speakStepButton").click()
     expect(page.locator("#speakStepButton")).to_have_text("Read")
-    assert page.evaluate("__humanModeSpeechTest.cancelCount") > cancel_before
+    assert page.evaluate("__humanModeSpeechTest.cancelCount") == cancel_before + 1
     shot(page, "02_clearstep_active.png")
     # The cinematic entry is proven above; the remainder runs in reduced-motion mode for deterministic CI.
     page.evaluate("document.body.classList.add('reduce-motion')")
@@ -320,15 +388,33 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     assert page.locator("#controlBar").is_hidden()
     assert "What you came to do stays the same" in page.locator("#aboutView").inner_text()
 
-    # The built-in Demo Director exposes a deterministic 90-second showcase.
-    narration_start = page.evaluate("__humanModeSpeechTest.spoken.length")
+    # The visual timing is a 90-second minimum; narration is allowed to finish instead of being cut off.
+    page.goto(f"{base_url}?demoSpeed=0.05", wait_until="networkidle")
+    page.get_by_text("Human Mode ready", exact=True).wait_for()
+    page.evaluate("__humanModeSpeechTest.durationMs = 500")
+    narration_start = page.evaluate("__humanModeSpeechTest.completed.length")
+    cancel_start = page.evaluate("__humanModeSpeechTest.cancelCount")
     page.locator("#showcaseButton").click()
     page.locator("#demoDirector").wait_for()
     assert page.locator("#directorScene").inner_text() == "01 / 12"
     assert page.evaluate("window.HumanModeDemo.duration") == 90
-    page.wait_for_function("start => __humanModeSpeechTest.spoken.length > start", arg=narration_start)
-    narration = " ".join(page.evaluate("start => __humanModeSpeechTest.spoken.slice(start)", narration_start))
-    assert "Many websites are hard to follow." in narration
+    assert "About 90 seconds" in page.locator("#showcaseButton").inner_text()
+    page.wait_for_function(
+        "start => __humanModeSpeechTest.completed.length >= start + 12",
+        arg=narration_start,
+        timeout=25_000,
+    )
+    page.locator("#demoDirector").wait_for(state="hidden")
+    completed_scenes = page.evaluate("start => __humanModeSpeechTest.completed.slice(start)", narration_start)
+    assert len(completed_scenes) == 12
+    assert completed_scenes[0].startswith("Many websites are hard to follow.")
+    assert page.evaluate("__humanModeSpeechTest.cancelCount") == cancel_start
+
+    # Mute, pause, navigation, and close remain explicit user interruptions.
+    page.evaluate("__humanModeSpeechTest.durationMs = 650")
+    page.locator("#showcaseButton").click()
+    page.locator("#demoDirector").wait_for()
+    page.wait_for_function("() => __humanModeSpeechTest.started.length > __humanModeSpeechTest.completed.length")
     expect(page.locator("#directorMute")).to_have_attribute("aria-pressed", "false")
     page.locator("#directorMute").click()
     expect(page.locator("#directorMute")).to_have_attribute("aria-pressed", "true")
@@ -352,8 +438,9 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
         "compile_theatre": "pass",
         "progressive_source_evidence": "pass",
         "mode_recompile": "pass",
-        "demo_director_90s": "pass",
-        "full_step_speech": "pass",
+        "demo_director_about_90s": "pass",
+        "full_step_speech_completion": "pass",
+        "narration_auto_cancel_count": 0,
         "narrated_demo_controls": "pass",
         "route_specific_view_controls": "pass",
     }

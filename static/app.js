@@ -22,10 +22,14 @@ const state = {
   pendingAction: null,
   capabilities: null,
   pendingSupportNode: null,
-  speech: { token: 0, queue: [], utterance: null, button: null },
+  speech: {
+    token: 0, queue: [], utterance: null, button: null,
+    active: false, pending: false, voiceWaitCancel: null, watchdog: null, onComplete: null,
+  },
   picturePath: { setupComplete: false, childSession: false, reviewerRole: "Parent or caregiver", ruleSet: "science_space" },
   demo: {
     active: false, paused: false, muted: false, index: 0, timer: null,
+    sceneToken: 0, minimumElapsed: false, narrationDone: false,
     speed: Math.max(0.05, Number(new URLSearchParams(window.location.search).get("demoSpeed") || 1)),
   },
   passport: {
@@ -68,16 +72,64 @@ function speechChunks(text, maxLength = 160) {
   if (!normalized) return [];
   const sentences = normalized.match(/[^.!?]+(?:[.!?]+|$)/g) || [normalized];
   const chunks = [];
+  let current = "";
+  const flush = () => { if (current) chunks.push(current); current = ""; };
   sentences.map(item => item.trim()).filter(Boolean).forEach(sentence => {
-    if (sentence.length <= maxLength) { chunks.push(sentence); return; }
-    let chunk = "";
+    if (sentence.length <= maxLength) {
+      const combined = current ? `${current} ${sentence}` : sentence;
+      if (combined.length <= maxLength) current = combined;
+      else { flush(); current = sentence; }
+      return;
+    }
+    flush();
     sentence.split(" ").forEach(word => {
-      if (!chunk || `${chunk} ${word}`.length <= maxLength) chunk = chunk ? `${chunk} ${word}` : word;
-      else { chunks.push(chunk); chunk = word; }
+      if (!current || `${current} ${word}`.length <= maxLength) current = current ? `${current} ${word}` : word;
+      else { flush(); current = word; }
     });
-    if (chunk) chunks.push(chunk);
+    flush();
   });
+  flush();
   return chunks;
+}
+function normalizeSpeechLocale(value) {
+  return String(value || "").replaceAll("_", "-").trim().toLowerCase();
+}
+function chooseSpeechVoice(voices, language = state.passport.language) {
+  const available = [...(voices || [])].filter(voice => voice && voice.lang);
+  if (!available.length) return null;
+  const target = normalizeSpeechLocale(language);
+  const family = target.split("-")[0];
+  return available.find(voice => normalizeSpeechLocale(voice.lang) === target)
+    || available.find(voice => normalizeSpeechLocale(voice.lang).split("-")[0] === family)
+    || available.find(voice => voice.default)
+    || available[0];
+}
+function waitForSpeechVoice(token, timeoutMs = 450) {
+  const engine = window.speechSynthesis;
+  const current = engine?.getVoices?.() || [];
+  if (current.length) return Promise.resolve(chooseSpeechVoice(current));
+  return new Promise(resolve => {
+    let settled = false;
+    const onVoicesChanged = () => {
+      const voices = engine?.getVoices?.() || [];
+      if (voices.length) settle(chooseSpeechVoice(voices));
+    };
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      engine?.removeEventListener?.("voiceschanged", onVoicesChanged);
+      if (state.speech.voiceWaitCancel === cancelWait) state.speech.voiceWaitCancel = null;
+    };
+    const settle = voice => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(token === state.speech.token ? voice : null);
+    };
+    const cancelWait = () => settle(null);
+    const timer = window.setTimeout(() => settle(chooseSpeechVoice(engine?.getVoices?.() || [])), timeoutMs);
+    state.speech.voiceWaitCancel = cancelWait;
+    engine?.addEventListener?.("voiceschanged", onVoicesChanged);
+  });
 }
 function updateSpeechButton(button, active) {
   if (!button) return;
@@ -86,51 +138,110 @@ function updateSpeechButton(button, active) {
   button.setAttribute("aria-label", active ? "Stop reading" : "Read this step aloud");
   button.setAttribute("aria-pressed", String(active));
 }
-function finishSpeech(token) {
+function clearSpeechWatchdog() {
+  window.clearTimeout(state.speech.watchdog);
+  state.speech.watchdog = null;
+}
+function finishSpeech(token, status = "ended") {
   if (token !== state.speech.token) return;
+  const onComplete = state.speech.onComplete;
+  clearSpeechWatchdog();
   updateSpeechButton(state.speech.button, false);
   state.speech.queue = [];
   state.speech.utterance = null;
   state.speech.button = null;
+  state.speech.active = false;
+  state.speech.pending = false;
+  state.speech.voiceWaitCancel = null;
+  state.speech.onComplete = null;
+  onComplete?.(status);
 }
 function stopSpeaking() {
+  const ownsSpeech = state.speech.active || state.speech.pending || state.speech.queue.length
+    || state.speech.utterance || state.speech.button || state.speech.voiceWaitCancel;
+  if (!ownsSpeech) return false;
   const button = state.speech.button;
+  const shouldCancelEngine = Boolean(state.speech.active && state.speech.utterance);
+  const cancelVoiceWait = state.speech.voiceWaitCancel;
   state.speech.token += 1;
+  clearSpeechWatchdog();
   state.speech.queue = [];
   state.speech.utterance = null;
   state.speech.button = null;
-  window.speechSynthesis?.cancel?.();
+  state.speech.active = false;
+  state.speech.pending = false;
+  state.speech.voiceWaitCancel = null;
+  state.speech.onComplete = null;
+  cancelVoiceWait?.();
+  if (shouldCancelEngine) window.speechSynthesis?.cancel?.();
   updateSpeechButton(button, false);
+  return true;
 }
 function speak(text, options = {}) {
-  stopSpeaking();
+  if (state.speech.active || state.speech.pending || state.speech.queue.length || state.speech.utterance) stopSpeaking();
   if (!speechAvailable()) {
     if (!options.silentUnavailable) toast("Spoken instructions are unavailable. You can still read the captions.");
+    options.onComplete?.("unavailable");
     return false;
   }
   const queue = speechChunks(text);
   if (!queue.length) return false;
+  state.speech.token += 1;
   const token = state.speech.token;
   state.speech.queue = queue;
   state.speech.button = options.button || null;
+  state.speech.pending = true;
+  state.speech.onComplete = options.onComplete || null;
   updateSpeechButton(state.speech.button, true);
-  const next = () => {
+  const next = voice => {
     if (token !== state.speech.token) return;
+    state.speech.pending = false;
     const chunk = state.speech.queue.shift();
-    if (!chunk) { finishSpeech(token); options.onEnd?.(); return; }
+    if (!chunk) { finishSpeech(token, "ended"); return; }
     const utterance = new SpeechSynthesisUtterance(chunk);
-    utterance.lang = state.passport.language;
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || state.passport.language;
     utterance.rate = .9;
-    utterance.onend = next;
+    utterance.onend = () => {
+      if (token !== state.speech.token || state.speech.utterance !== utterance) return;
+      clearSpeechWatchdog();
+      state.speech.active = false;
+      state.speech.utterance = null;
+      next(voice);
+    };
     utterance.onerror = () => {
-      if (token !== state.speech.token) return;
-      finishSpeech(token);
+      if (token !== state.speech.token || state.speech.utterance !== utterance) return;
+      clearSpeechWatchdog();
+      state.speech.active = false;
+      state.speech.utterance = null;
+      finishSpeech(token, "error");
       if (!options.silentUnavailable) toast("Spoken instructions stopped. The full text remains on screen.");
     };
     state.speech.utterance = utterance;
-    window.speechSynthesis.speak(utterance);
+    state.speech.active = true;
+    const wordCount = chunk.split(/\s+/).filter(Boolean).length;
+    const watchdogMs = Math.max(12000, wordCount * 1000);
+    state.speech.watchdog = window.setTimeout(() => {
+      if (token !== state.speech.token || state.speech.utterance !== utterance) return;
+      window.speechSynthesis?.cancel?.();
+      state.speech.active = false;
+      state.speech.utterance = null;
+      finishSpeech(token, "stalled");
+      if (!options.silentUnavailable) toast("Spoken instructions stopped. The full text remains on screen.");
+    }, watchdogMs);
+    try { window.speechSynthesis.speak(utterance); }
+    catch (_) {
+      clearSpeechWatchdog();
+      state.speech.active = false;
+      state.speech.utterance = null;
+      finishSpeech(token, "error");
+      if (!options.silentUnavailable) toast("Spoken instructions stopped. The full text remains on screen.");
+    }
   };
-  next();
+  waitForSpeechVoice(token).then(voice => {
+    if (token !== state.speech.token) return;
+    next(voice);
+  });
   return true;
 }
 function stepSpeechText(step) {
@@ -785,24 +896,45 @@ function updateNarrationControl() {
   button.setAttribute("aria-pressed", String(state.demo.muted));
   button.setAttribute("aria-label", available ? (state.demo.muted ? "Turn on narration" : "Mute narration") : "Narration unavailable; captions remain visible");
 }
-function speakDemoScene(scene) {
-  if (!state.demo.active || state.demo.paused || state.demo.muted) return;
-  speak(`${scene.title} ${scene.text}`, { silentUnavailable: true });
+function tryDemoAdvance(sceneToken) {
+  if (!state.demo.active || state.demo.paused || sceneToken !== state.demo.sceneToken) return;
+  if (!state.demo.minimumElapsed || !state.demo.narrationDone) return;
+  if (state.demo.index >= demoScenes.length - 1) stopDemo(true);
+  else runDemoScene(state.demo.index + 1);
+}
+function markDemoNarrationDone(sceneToken) {
+  if (!state.demo.active || sceneToken !== state.demo.sceneToken) return;
+  state.demo.narrationDone = true;
+  tryDemoAdvance(sceneToken);
+}
+function speakDemoScene(scene, sceneToken = state.demo.sceneToken) {
+  if (!state.demo.active || state.demo.paused) return;
+  if (state.demo.muted || !speechAvailable()) { markDemoNarrationDone(sceneToken); return; }
+  state.demo.narrationDone = false;
+  const started = speak(`${scene.title} ${scene.text}`, {
+    silentUnavailable: true,
+    onComplete: () => markDemoNarrationDone(sceneToken),
+  });
+  if (!started) markDemoNarrationDone(sceneToken);
 }
 function toggleDemoMute() {
   if (!speechAvailable()) return;
   state.demo.muted = !state.demo.muted;
-  stopSpeaking();
+  if (state.demo.muted) {
+    stopSpeaking();
+    markDemoNarrationDone(state.demo.sceneToken);
+  }
   updateNarrationControl();
   if (!state.demo.muted && state.demo.active && !state.demo.paused) speakDemoScene(demoScenes[state.demo.index]);
 }
-function scheduleDemoAdvance() {
+function scheduleDemoAdvance(sceneToken = state.demo.sceneToken) {
   window.clearTimeout(state.demo.timer);
   if (!state.demo.active || state.demo.paused) return;
   const scene = demoScenes[state.demo.index];
   state.demo.timer = window.setTimeout(() => {
-    if (state.demo.index >= demoScenes.length - 1) stopDemo(true);
-    else runDemoScene(state.demo.index + 1);
+    if (!state.demo.active || sceneToken !== state.demo.sceneToken) return;
+    state.demo.minimumElapsed = true;
+    tryDemoAdvance(sceneToken);
   }, scene.duration * 1000 * state.demo.speed);
 }
 async function runDemoScene(index) {
@@ -810,6 +942,10 @@ async function runDemoScene(index) {
   window.clearTimeout(state.demo.timer);
   stopSpeaking();
   state.demo.index = Math.max(0, Math.min(index, demoScenes.length - 1));
+  state.demo.sceneToken += 1;
+  const sceneToken = state.demo.sceneToken;
+  state.demo.minimumElapsed = false;
+  state.demo.narrationDone = state.demo.muted || !speechAvailable();
   closeAllDialogs();
   clearDemoFocus();
   const scene = demoScenes[state.demo.index];
@@ -817,14 +953,15 @@ async function runDemoScene(index) {
   try {
     await scene.action();
     await sleep(state.passport.reduced_motion ? 10 : 120);
+    if (!state.demo.active || sceneToken !== state.demo.sceneToken) return;
     focusDemoTarget(scene.focus);
-    speakDemoScene(scene);
+    speakDemoScene(scene, sceneToken);
   } catch (error) {
     toast(`Demo scene failed: ${error.message}`);
     stopDemo(true);
     return;
   }
-  scheduleDemoAdvance();
+  scheduleDemoAdvance(sceneToken);
 }
 function startDemo() {
   if (state.demo.active) return;
@@ -841,9 +978,12 @@ function startDemo() {
 }
 function stopDemo(keepScene = true) {
   window.clearTimeout(state.demo.timer);
+  state.demo.sceneToken += 1;
   stopSpeaking();
   state.demo.active = false;
   state.demo.paused = false;
+  state.demo.minimumElapsed = false;
+  state.demo.narrationDone = false;
   closeAllDialogs();
   clearDemoFocus();
   document.body.classList.remove("is-demo-playing");
@@ -857,7 +997,12 @@ function toggleDemoPause() {
   $("#directorPause").textContent = state.demo.paused ? "▶" : "Ⅱ";
   $("#directorPause").setAttribute("aria-label", state.demo.paused ? "Resume demo" : "Pause demo");
   if (state.demo.paused) { window.clearTimeout(state.demo.timer); stopSpeaking(); }
-  else { speakDemoScene(demoScenes[state.demo.index]); scheduleDemoAdvance(); }
+  else {
+    state.demo.minimumElapsed = false;
+    state.demo.narrationDone = state.demo.muted || !speechAvailable();
+    speakDemoScene(demoScenes[state.demo.index]);
+    scheduleDemoAdvance();
+  }
 }
 function nextDemoScene() { if (state.demo.active) runDemoScene(Math.min(demoScenes.length - 1, state.demo.index + 1)); }
 function previousDemoScene() { if (state.demo.active) runDemoScene(Math.max(0, state.demo.index - 1)); }
@@ -880,7 +1025,10 @@ function bindGlobalEvents() {
 async function init() {
   bindGlobalEvents(); syncPassportForm(); updateActiveButtons(); updateNarrationControl(); renderEmptyState(); await initCapabilities();
   window.HumanModeDemo = { start: startDemo, stop: stopDemo, next: nextDemoScene, previous: previousDemoScene, recordText: demoRecordText, scenes: demoScenes.length, duration: demoTotalDuration };
-  window.HumanModeSpeech = { chunks: speechChunks, fullStepText: stepSpeechText, stop: stopSpeaking };
+  window.HumanModeSpeech = {
+    chunks: speechChunks, fullStepText: stepSpeechText, stop: stopSpeaking,
+    speak, chooseVoice: chooseSpeechVoice, normalizeLocale: normalizeSpeechLocale,
+  };
   if (new URLSearchParams(window.location.search).get("autoplay") === "1") window.setTimeout(startDemo, 450);
 }
 init();

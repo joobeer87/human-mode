@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-13T08:29:04Z",
+  "updated_at": "2026-07-14T04:16:04Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -487,6 +487,117 @@
         ".\\.codex\\validate_fast.ps1"
       ],
       "rollback": "Revert HM-053 task-region selection and scope UI together, returning to the prior page-wide candidate capture without claiming public-page demo readiness."
+    },
+    {
+      "id": "HM-054",
+      "title": "Make spoken instructions complete in real Chrome",
+      "priority": "P0",
+      "status": "completed",
+      "lane": "public-experience",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-051"
+      ],
+      "allowed_paths": [
+        "static/**",
+        "scripts/e2e_smoke.py",
+        "scripts/validate_ui.py",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Ensure that Read and the guided demo finish every spoken instruction without cutting sentences while preserving complete captions and user-controlled interruption.",
+      "acceptance": [
+        "Nearby short sentences are spoken together and both operator-reported examples finish from their first word.",
+        "Human Mode cancels only speech it owns, and replacing active speech performs one controlled cancellation.",
+        "The browser voice list is handled asynchronously with an exact-language then English-family fallback.",
+        "Automatic tour changes wait for both the minimum scene time and narration completion; only explicit user controls interrupt speech.",
+        "Unavailable, failed, or stalled speech leaves complete captions visible and never freezes the tour.",
+        "Duration-aware browser tests distinguish started, completed, and cancelled speech and cover all twelve scenes.",
+        "Automated evidence is not presented as proof of audible voice quality before a normal-Chrome ear review."
+      ],
+      "tests": [
+        "python scripts/validate_ui.py",
+        "python scripts/e2e_smoke.py",
+        "pytest -q",
+        ".\\.codex\\validate_fast.ps1",
+        "manual normal-Chrome audible review"
+      ],
+      "rollback": "Revert HM-054 speech lifecycle, tour timing, narration tests, and evidence wording together; captions and manual tour controls remain available."
+    },
+    {
+      "id": "HM-055",
+      "title": "Make normal-Chrome extension setup explicit and reviewable",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "extension-delivery",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-046"
+      ],
+      "allowed_paths": [
+        "static/**",
+        "browser_extension/**",
+        "scripts/open_extension_review.ps1",
+        "scripts/e2e_smoke.py",
+        "scripts/validate_ui.py",
+        "scripts/validate_extension.py",
+        "scripts/live_adapter_smoke.py",
+        "README.md",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Explain and prepare the one-time normal-Chrome setup without silently installing the extension, changing a profile, or weakening permission boundaries.",
+      "acceptance": [
+        "The main app reports Demo ready rather than implying that the extension is installed.",
+        "A compact setup dialog states that opening the demo does not install the extension and gives the complete unpacked-extension and pinning steps.",
+        "The side panel shows whether the local app is connected and stops before permission or capture when it is unavailable.",
+        "A read-only PowerShell helper checks prerequisites and opens only Chrome extensions and the computed extension folder when explicitly requested.",
+        "Normal-Chrome installation, pinning, active-origin permission, and source highlighting remain visible reviewer gestures.",
+        "Documentation and evidence distinguish temporary Playwright profiles from an everyday-Chrome installation."
+      ],
+      "tests": [
+        "python scripts/validate_ui.py",
+        "python scripts/validate_extension.py",
+        "python scripts/e2e_smoke.py",
+        "python scripts/live_adapter_smoke.py",
+        ".\\.codex\\validate_fast.ps1",
+        "manual normal-Chrome installation and Bank of Canada review"
+      ],
+      "rollback": "Revert HM-055 setup dialog, side-panel health gate, helper, tests, and documentation; do not change the MV3 permission model."
+    },
+    {
+      "id": "HM-056",
+      "title": "Compact desktop pages without reducing text size",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "public-experience",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-051"
+      ],
+      "allowed_paths": [
+        "static/**",
+        "scripts/e2e_smoke.py",
+        "scripts/validate_ui.py",
+        "evidence/**",
+        "codex/**"
+      ],
+      "goal": "Make Easier view fit a common laptop screen and shorten About at default zoom by reducing unused spacing rather than shrinking text or removing content.",
+      "acceptance": [
+        "At 1366 by 768, Easier view shows its stage and primary action without document-level scrolling; its two content panes may scroll internally.",
+        "At 1920 by 1080, Easier view has no document-level vertical scroll.",
+        "About keeps all four sections while fitting within 1.75 viewport heights at 1366 by 768 and 1.30 viewport heights at 1920 by 1080.",
+        "No meaningful public text becomes smaller than 12 pixels.",
+        "Existing 125 percent, 200 percent, narrow-width, and mobile layouts retain reflow, reachability, and no horizontal overflow.",
+        "Accepted wording, visual direction, and route-specific controls remain unchanged."
+      ],
+      "tests": [
+        "python scripts/validate_ui.py",
+        "python scripts/e2e_smoke.py",
+        ".\\.codex\\validate_fast.ps1",
+        "manual visual review at 1366x768 and 1920x1080"
+      ],
+      "rollback": "Revert HM-056 desktop-only spacing and sizing rules plus viewport assertions; retain the existing font-size and reflow safeguards."
     }
   ]
 }

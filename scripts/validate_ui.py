@@ -225,9 +225,15 @@ def main() -> None:
     missing_picturepath = [item for item in picturepath_contracts if item not in app_js]
     if missing_picturepath:
         raise AssertionError(f"missing supervised PicturePath contracts: {missing_picturepath}")
-    for speech_contract in ("speechChunks", "stepSpeechText", "toggleDemoMute", "stopSpeaking"):
+    for speech_contract in (
+        "speechChunks", "stepSpeechText", "normalizeSpeechLocale", "chooseSpeechVoice",
+        "waitForSpeechVoice", "toggleDemoMute", "stopSpeaking", "tryDemoAdvance",
+        "minimumElapsed", "narrationDone",
+    ):
         if speech_contract not in app_js:
             raise AssertionError(f"missing complete narration contract: {speech_contract}")
+    if "About 90 seconds" not in index:
+        raise AssertionError("guided demo must not promise an exact duration by cutting narration")
     if "--public-small:12px" not in css or "--public-body:14px" not in css:
         raise AssertionError("missing readable public type scale")
     validate_readable_selectors(
