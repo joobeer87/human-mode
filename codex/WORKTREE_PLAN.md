@@ -1,42 +1,43 @@
-# Parallel Worktree Plan
+# Worktree Plan
 
-Use one task per worktree. Suggested names:
+## Why the extra folders exist
 
-```text
-codex/hm-041-extension-runtime
-codex/hm-042-privacy-fixtures
-codex/hm-043-graph-fidelity
-codex/hm-047-codesign-protocol
+The folders named `human-mode-hm041`, `human-mode-hm046`, `human-mode-hm051`, `human-mode-hm052`, and `human-mode-hm053` are Git worktrees. They share one Git object database but give each task branch its own working folder. They were created so earlier agents could work in parallel without overwriting each other.
+
+They are not separate products or separate installations.
+
+## Current audit
+
+- The active integration branch contains the task behavior through exact or component patch equivalence.
+- All five legacy worktrees are clean.
+- Their folders may still contain ignored virtual environments, caches, screenshots, results, or logs.
+- No Git remote is configured, so the active integration branch and legacy branches do not have an automatic off-machine backup.
+
+No worktree is removed during the unattended roadmap session. Cleanup is a separate operator-reviewed maintenance task.
+
+## Safe later cleanup
+
+1. Confirm the active branch is backed up or pushed.
+2. Review ignored files in each legacy folder and copy any evidence worth keeping.
+3. Recheck `git status --short` in every worktree.
+4. Remove each worktree with `git worktree remove` and no `--force`.
+5. Retain the task branches until one final integration audit.
+6. Run `git worktree prune` and confirm the remaining list.
+
+## New work posture
+
+The current foundation sequence is intentionally sequential:
+
+1. `HM-057` architecture and documentation.
+2. `HM-042` adversarial privacy and structure.
+3. `HM-043` stable identity and grouped controls.
+
+HM-042 and HM-043 both touch capture and semantic contracts. They must not run in parallel. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
+
+## Validation after each task
+
+```powershell
+.\.codex\validate_fast.ps1
 ```
 
-## Lane A — HM-041
-
-Owns real MV3 runtime proof. Avoid changing semantic models unless a runtime defect requires it. Capture objective evidence before polishing UI.
-
-## Lane B — HM-042
-
-Owns adversarial fixtures and privacy regression. It may harden capture/model validation, but must not change extension permissions.
-
-## Lane C — HM-043
-
-Owns stable IDs and related-control grouping. Rebase after Lane B if both touch `live_adapter.py`; preserve every privacy test.
-
-## Lane D — HM-047
-
-Documentation only. It can proceed independently and should not make product efficacy claims.
-
-## Merge order
-
-1. HM-042 privacy tests and hardening.
-2. HM-043 graph fidelity rebased onto HM-042.
-3. HM-041 runtime proof rebased only if extension changes were required.
-4. HM-047 at any point.
-
-After each merge:
-
-```bash
-bash .codex/validate_fast.sh
-python scripts/live_adapter_smoke.py
-```
-
-Run the true extension E2E after all extension-affecting merges.
+Also run `python scripts/live_adapter_smoke.py` and `python scripts/validate_extension.py` after extension or live-capture changes. Run the true unpacked-extension journey after the final extension-affecting merge, not continuously in the background.

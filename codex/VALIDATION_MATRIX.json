@@ -55,6 +55,12 @@
       "statement": "A tested public-page label is limited to the exact dated page that passed the read-only preflight.",
       "enforced_by": ["exact normalized page allowlist", "public robots allow check", "tested-by-Human-Mode no-website-approval note"],
       "tests": ["scripts/approved_live_demo_preflight.py", "scripts/approved_live_extension_e2e.py --check-evidence", "scripts/validate_extension.py", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-DOC-001",
+      "statement": "The human-readable task board mirrors the machine-readable task contracts.",
+      "enforced_by": ["scripts/validate_handoff.py task-board mirror check"],
+      "tests": ["scripts/validate_handoff.py", ".codex/validate_fast.ps1"]
     }
   ],
   "release_gates": {

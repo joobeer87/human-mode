@@ -53,3 +53,39 @@
 **Decision:** before creating a live snapshot, choose one clearly labelled form or smallest supported group inside visible main content. Stop on tied candidates, enabled page items without clear labels, source links that cannot be exact, or more than 40 selected controls.
 
 **Reason:** page-wide control capture mixes navigation and unrelated tasks, while guessing through ambiguous or unnamed markup can change meaning. Count-only scope evidence stays in the extension so the strict API snapshot does not gain a parallel source of authority.
+
+## ADR-010 — Extension is the production pilot; demo is the vision surface
+
+**Decision:** treat the browser extension as the canonical live product and the controlled synthetic demo as the clearest explanation of the product vision.
+
+**Reason:** the demo has stronger hierarchy and progression but also contains fixture-only decisions, guards, support previews, and receipts. Moving its transaction behavior into a live-page surface would violate the read-only boundary. Only presentation patterns may be shared.
+
+## ADR-011 — Public supported pages before arbitrary-web claims
+
+**Decision:** prioritize exact public, no-login supported pages and keep generic pages explicitly experimental candidates.
+
+**Reason:** visible page text can contain personal information even when field values are excluded. A supported profile can narrow capture and evidence while broader privacy and structure coverage matures.
+
+## ADR-012 — Loopback-first compiler boundary
+
+**Decision:** the normal extension pilot should send snapshots only to a loopback service. A hosted or remote compiler requires a new decision and consent model.
+
+**Reason:** page structure and visible labels can be sensitive. Accepting arbitrary remote service addresses creates an avoidable exfiltration path before authentication, retention, deployment, and user-consent questions are answered.
+
+## ADR-013 — Tested profile is not partner authority
+
+**Decision:** store Human Mode's dated exact-page evidence in versioned supported-site profiles. Keep profiles separate from website-authored manifests.
+
+**Reason:** a Human Mode test can support a dated trust label but cannot establish website approval or authoritative semantics. Partner manifests have different provenance and may still conflict with the current page.
+
+## ADR-014 — Presentation order is not semantic dependency
+
+**Decision:** represent the order used to explain steps separately from source-backed prerequisites.
+
+**Reason:** DOM order is useful for a candidate walkthrough but does not prove that one field depends on the previous field. Treating order as dependency overstates page evidence.
+
+## ADR-015 — Checkpointed unattended work
+
+**Decision:** autonomous work uses finite tasks, tests, commits, and stopped processes rather than keeping a browser, server, or job running for the duration of the operator's absence.
+
+**Reason:** checkpointed work is easier to review and roll back, prevents one failure from contaminating later tasks, and avoids unnecessary heat and resource use.

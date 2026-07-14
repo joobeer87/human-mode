@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "handoff_id": "human-mode-v0.4-codex-20260713T082904Z",
+  "handoff_id": "human-mode-v0.4-codex-20260714T064226Z",
   "product": "Human Mode",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
@@ -10,7 +10,10 @@
     "codex/CURRENT_STATE.json",
     "codex/KNOWN_LIMITATIONS.md",
     "codex/TASK_BOARD.json",
-    "codex/DEFINITION_OF_DONE.md"
+    "codex/DEFINITION_OF_DONE.md",
+    "codex/AUTONOMOUS_ROADMAP.md",
+    "docs/TARGET_ARCHITECTURE.md",
+    "docs/THREAT_MODEL.md"
   ],
   "setup": ".codex/setup.sh",
   "setup_windows": ".codex/setup.ps1",
@@ -31,6 +34,8 @@
     "ClearStep is the launch wedge; broader modes share one platform.",
     "Live adapter remains read-only.",
     "No field values are captured.",
+    "The extension is the live production pilot; the controlled demo is the product-vision surface.",
+    "The normal pilot is loopback-first and public-page focused.",
     "GPT-5.6 may adapt wording only.",
     "Do not claim automatic accessibility compliance."
   ],

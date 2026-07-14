@@ -1,49 +1,105 @@
 # Human Mode Roadmap
 
-## Current — v0.4
+This roadmap is dependency-ordered. Machine-readable task status, acceptance, tests, and rollback live in `codex/TASK_BOARD.json`.
 
-- Controlled ClearStep and PicturePath product journeys.
-- Focus and Trust renderings.
-- ActionGraph, semantic verifier, deterministic guard, scoped support, receipts, and Studio.
-- Read-only Chromium Manifest V3 adapter.
-- Redacted live snapshot and source-linked candidate graph.
-- Codex-ready handoff.
+## Delivered in v0.4
 
-## P0 — prove the live adapter in an unrestricted browser
+- controlled ClearStep, Focus, Trust, and supervised PicturePath concept;
+- read-only Manifest V3 extension with exact-origin permission on user action;
+- strict zero-field-value live snapshot and candidate ActionGraph;
+- one clearly labelled task-area selection with fail-closed ambiguity handling;
+- true unpacked-extension proof and one dated exact public-page proof;
+- reversible source highlighting and zero website actions;
+- plain-language public UI, complete narration lifecycle, and desktop/zoom reflow;
+- reproducible generated artifacts and index-bound publication checks.
 
-- Run and record a true unpacked-extension smoke in Chromium.
-- Validate permission prompts and active-origin access.
-- Test at least five structurally different synthetic pages.
-- Record browser/version and failures in `codex/CURRENT_STATE.json`.
+These proofs do not establish arbitrary-site reliability, accessibility compliance, partner approval, effectiveness, or child readiness.
 
-## P1 — improve graph fidelity
+## Foundation wave
 
-- Stable semantic IDs across recompiles.
-- Radio-group and fieldset grouping.
-- SPA mutation resilience.
-- Website-authored manifest discovery and signature/provenance status.
-- Accessibility-tree and rendered-visual evidence fusion.
-- Adversarial pages: hidden labels, duplicate IDs, shadow DOM, iframes, dynamic validation, ambiguous buttons.
+### HM-057 — architecture and contract foundation
 
-## P2 — co-design and measured usefulness
+- current versus target architecture;
+- threat model and permanent authority boundaries;
+- supported-site profile and read-only presentation contracts;
+- synchronized task board, worktree plan, product specification, and documentation map;
+- automated Markdown/JSON task-board drift check.
 
-- Co-design ClearStep with adults from the intended community.
-- Define comprehension, recovery, autonomy, and supporter-boundary measures.
-- Replace any language or control perceived as infantilizing or controlling.
-- Do not make efficacy claims before this work.
+### HM-042 — adversarial privacy and structure
 
-## P3 — partner pathway
+- malicious value and visible-text canaries;
+- duplicate IDs, ambiguous controls, shadow DOM, dynamic required state, and unsupported boundaries;
+- explicit stop or warning instead of guessed meaning;
+- redacted validation failures and retained evidence;
+- source-linked, read-only results only.
 
-- Human Mode Studio manifest authoring.
-- Source-level remediation suggestions.
-- Consent-based aggregate friction evidence.
-- Minimum cohort and privacy thresholds.
+### HM-043 — stable identity and grouped controls
+
+Starts after HM-042.
+
+- stable IDs across unchanged captures and modes;
+- fieldset/radio and related-checkbox grouping;
+- per-choice source evidence without values or checked state;
+- presentation order separate from semantic dependency.
+
+## Pilot hardening
+
+### HM-058 — isolated live runtime
+
+- loopback-first compiler address;
+- versioned extension-facing API;
+- read-only endpoints only;
+- typed failures without captured page content.
+
+### HM-059 — supported-site profiles
+
+- move tested-page data out of presentation code;
+- exact public origin/path and tested capture plan;
+- dated expiry and automatic drift fallback;
+- no website-approval claim.
+
+### HM-060 — extension presentation parity
+
+- one-step ClearStep presentation, progress, Back/Next, help, and complete narration;
+- clear Focus and Trust hierarchy;
+- source evidence and normal-Chrome reflow;
+- no answers or website actions.
+
+## Cooperative evidence
+
+### HM-045 — partner-manifest fusion
+
+After privacy, identity, and provenance foundations:
+
+- explicit `link rel=human-mode` discovery;
+- strict schema, same-origin and size/time controls;
+- separate page and manifest evidence;
+- visible conflicts;
+- no action authority.
+
+### HM-061 — runtime topology decision
+
+Compare extension-local compilation, a packaged local companion, and a hosted service. No hosted implementation begins without a new privacy and deployment decision.
+
+## Co-design and research readiness
+
+### HM-047 — ClearStep protocol
+
+Draft consent, withdrawal, compensation, privacy, supporter boundaries, comprehension, recovery, autonomy, burden, and infantilizing-language checks using synthetic tasks. Qualified ethics/accessibility review remains external and cannot be completed by unattended coding.
+
+## Authorization-blocked work
+
+### HM-044 — live GPT-5.6 evidence
+
+The deterministic wording guard is implemented. A live API smoke remains blocked until the operator explicitly authorizes the call and provides a key. Model output remains wording-only.
 
 ## Deliberately deferred
 
 - arbitrary external action execution;
-- account, payment, password, or identity custody;
-- autonomous browsing;
+- account, payment, password, identity, or child-data custody;
+- autonomous browsing or background capture;
 - automatic disability detection;
-- legal-compliance claims;
-- child purchasing authority.
+- legal or accessibility-compliance claims;
+- real child purchasing authority;
+- remote page processing without a separate architecture and consent decision;
+- public release attestation until source work is complete.

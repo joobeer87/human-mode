@@ -11,4 +11,5 @@
 - [ ] `bash .codex/validate_fast.sh` passed.
 - [ ] Browser context accurately labeled: true extension or harness.
 - [ ] Evidence and `codex/CURRENT_STATE.json` updated.
+- [ ] `codex/TASK_BOARD.md` matches task status and order in `TASK_BOARD.json`.
 - [ ] Rollback instructions included.

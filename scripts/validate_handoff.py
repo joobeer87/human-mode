@@ -7,6 +7,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+STATUS_LABELS = {
+    "ready": "Ready",
+    "in_progress": "In progress",
+    "planned": "Planned",
+    "blocked_dependency": "Blocked by dependency",
+    "blocked_authorization": "Authorization blocked",
+    "completed": "Completed",
+}
+TASK_TABLE_ROW = re.compile(
+    r"^\|\s*(HM-\d{3})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$"
+)
+
 
 def load(path: str) -> dict:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -15,6 +27,36 @@ def load(path: str) -> dict:
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
+
+
+def validate_task_board_markdown(board: dict) -> None:
+    rows: dict[str, dict[str, str]] = {}
+    markdown = (ROOT / "codex/TASK_BOARD.md").read_text(encoding="utf-8")
+    for line in markdown.splitlines():
+        match = TASK_TABLE_ROW.match(line)
+        if not match:
+            continue
+        task_id, priority, status, lane, outcome = (part.strip() for part in match.groups())
+        require(task_id not in rows, f"Duplicate Markdown task row: {task_id}")
+        rows[task_id] = {
+            "priority": priority,
+            "status": status,
+            "lane": lane,
+            "outcome": outcome,
+        }
+
+    tasks = board.get("tasks", [])
+    expected_ids = [task["id"] for task in tasks]
+    require(list(rows) == expected_ids, "Markdown task IDs/order must mirror TASK_BOARD.json")
+    for task in tasks:
+        task_id = task["id"]
+        status = task.get("status")
+        require(status in STATUS_LABELS, f"Unsupported task status: {task_id}={status}")
+        row = rows[task_id]
+        require(row["priority"] == task["priority"], f"Markdown priority drift: {task_id}")
+        require(row["status"] == STATUS_LABELS[status], f"Markdown status drift: {task_id}")
+        require(row["lane"] == task["lane"], f"Markdown lane drift: {task_id}")
+        require(row["outcome"] == task["title"], f"Markdown outcome drift: {task_id}")
 
 
 def main() -> None:
@@ -39,10 +81,17 @@ def main() -> None:
         "codex/REPO_MAP.md",
         "codex/ARCHITECTURE_DECISIONS.md",
         "codex/WORKTREE_PLAN.md",
+        "codex/AUTONOMOUS_ROADMAP.md",
         "codex/PROMPT_PACK.md",
         "codex/VALIDATION_MATRIX.json",
         "codex/HANDOFF_MANIFEST.json",
         "codex/PR_CHECKLIST.md",
+        "docs/TARGET_ARCHITECTURE.md",
+        "docs/THREAT_MODEL.md",
+        "docs/READ_ONLY_PRESENTATION.md",
+        "docs/SUPPORTED_SITE_PROFILE.md",
+        "docs/DOCUMENTATION_MAP.md",
+        "docs/ROADMAP.md",
     ]
     missing = [name for name in required if not (ROOT / name).is_file()]
     require(not missing, f"Missing Codex handoff files: {missing}")
@@ -60,6 +109,7 @@ def main() -> None:
     for task in tasks:
         require(task.get("acceptance") and task.get("tests") and task.get("rollback"), f"Incomplete task contract: {task['id']}")
         require(task.get("allowed_paths"), f"Task has no allowed_paths: {task['id']}")
+    validate_task_board_markdown(board)
     blocked = next(task for task in tasks if task["id"] == "HM-044")
     require(blocked["status"] == "blocked_authorization", "Live API task must remain authorization blocked")
 

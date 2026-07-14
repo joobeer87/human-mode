@@ -35,6 +35,17 @@
 - `evidence/screenshots/09_*`, `10_*` — live source and side-panel evidence.
 - `evidence/live_adapter_smoke.json` — browser-harness result.
 
+## Architecture and roadmap
+
+- `docs/ARCHITECTURE.md` — current implementation architecture.
+- `docs/TARGET_ARCHITECTURE.md` — target production-pilot boundaries and delivery phases.
+- `docs/THREAT_MODEL.md` — hostile-page, privacy, service, evidence, and model threats.
+- `docs/READ_ONLY_PRESENTATION.md` — extension UX boundary derived from the controlled demo.
+- `docs/SUPPORTED_SITE_PROFILE.md` — versioned tested-page evidence contract.
+- `docs/DOCUMENTATION_MAP.md` — source-of-truth routing for product and engineering documents.
+- `docs/ROADMAP.md` — dependency-ordered delivery roadmap.
+- `codex/AUTONOMOUS_ROADMAP.md` — finite unattended checkpoints and stop conditions.
+
 ## Validation
 
 - `scripts/validate_extension.py` — MV3, permission, asset, and forbidden-operation checks.

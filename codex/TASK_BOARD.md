@@ -1,29 +1,38 @@
 # Codex Task Board
 
+This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.py` checks ID, priority, status, and lane so the two views cannot silently drift.
+
 | ID | Priority | Status | Lane | Outcome |
 |---|---:|---|---|---|
-| HM-041 | P0 | Completed | Extension runtime | True unpacked MV3 end-to-end proof |
-| HM-042 | P0 | Ready | Privacy verification | Adversarial zero-value and ambiguity fixtures |
-| HM-043 | P0 | Ready | Graph fidelity | Stable IDs and grouped controls |
-| HM-044 | P0 | Authorization blocked | Model integration | Live GPT-5.6 wording proof with semantic diff |
-| HM-045 | P1 | Ready | Partner protocol | Manifest-backed provenance and conflict handling |
-| HM-046 | P1 | Completed | Product demo | Exact public-page toolbar, permission, read-only render, reversible highlight, and same-page mode proof |
-| HM-047 | P1 | Ready | Research readiness | ClearStep co-design protocol |
-| HM-048 | P0 | Completed | Repository readiness | Windows bootstrap and public/private publication boundary |
-| HM-049 | P0 | Completed | Public experience | Plain public language, draft trust labels, and generated-wording guard |
-| HM-050 | P0 | Completed | Publication safety | Index-bound scan, stable artifacts, and v2 build attestation |
-| HM-051 | P0 | Completed | Public experience | Readable text, route-specific controls, truthful copy, and complete narration |
-| HM-052 | P1 | Completed | PicturePath concept | Separate supervised child concept without readiness claims |
-| HM-053 | P0 | Completed | Live capture scope | One clearly labelled page region with fail-closed ambiguity handling |
+| HM-041 | P0 | Completed | extension-runtime | Run a true unpacked-extension end-to-end smoke |
+| HM-042 | P0 | Ready | privacy-verification | Add adversarial privacy and structure fixtures |
+| HM-043 | P0 | Blocked by dependency | graph-fidelity | Stabilize semantic IDs and group related controls |
+| HM-044 | P0 | Authorization blocked | model-integration | Smoke-test GPT-5.6 wording adaptation with semantic diff evidence |
+| HM-045 | P1 | Ready | partner-protocol | Implement authoritative website-manifest fusion |
+| HM-046 | P1 | Completed | product-demo | Create the competition live-adapter demo sequence |
+| HM-047 | P1 | Ready | research-readiness | Prepare a co-design protocol for ClearStep |
+| HM-048 | P0 | Completed | repository-readiness | Bootstrap the Windows Codex repository and publication boundary |
+| HM-049 | P0 | Completed | public-experience | Harden public language and candidate trust |
+| HM-050 | P0 | Completed | publication-safety | Make publication evidence reproducible and index-bound |
+| HM-051 | P0 | Completed | public-experience | Apply operator review corrections to the public experience |
+| HM-052 | P1 | Completed | picturepath-concept | Redesign PicturePath as a supervised concept |
+| HM-053 | P0 | Completed | live-capture-scope | Select one clearly labelled live-page task region |
+| HM-054 | P0 | Completed | public-experience | Make spoken instructions complete in real Chrome |
+| HM-055 | P0 | Completed | extension-delivery | Make normal-Chrome extension setup explicit and reviewable |
+| HM-056 | P1 | Completed | public-experience | Compact desktop pages without reducing text size |
+| HM-057 | P0 | Completed | architecture-foundation | Lock the long-term architecture and autonomous roadmap |
+| HM-058 | P0 | Planned | runtime-boundary | Isolate the extension-facing read-only runtime |
+| HM-059 | P1 | Planned | supported-site-profiles | Create a versioned supported-site profile registry |
+| HM-060 | P1 | Planned | extension-presentation | Bring demo clarity to the read-only extension |
+| HM-061 | P1 | Planned | architecture-spike | Decide the production runtime topology |
 
-The machine-readable source of truth is `TASK_BOARD.json`.
+## Current dependency order
 
-## Operator-approved parallel wave
+1. Complete HM-042 privacy and hostile-structure proof.
+2. Unblock and complete HM-043 stable identity and grouped controls.
+3. Choose HM-047 documentation or HM-058 runtime isolation based on remaining validation risk.
+4. Complete HM-059 and HM-060 after their dependencies.
+5. Start HM-045 manifest fusion only after privacy, identity, and provenance foundations are green.
+6. Keep HM-044 blocked until explicit API authorization.
 
-- Worktree A: HM-041 completed
-- Worktree B: HM-051 completed
-- Worktree C: HM-053 completed
-- After HM-053: HM-046 completed the dated public preflight and installed exact-page journey
-- After HM-051: HM-052 completed
-
-HM-050 must be used for every public release: source commit, full validation, receipt-only commit, then `--verify-receipt`. Do not start HM-044 without explicit API authorization. Merge privacy and graph changes only after both worktrees rebase and pass the full suite.
+Every public release uses HM-050's source commit, full validation, receipt-only commit, and receipt verification workflow.

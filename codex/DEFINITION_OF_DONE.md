@@ -26,6 +26,7 @@ A Codex task is done only when all applicable conditions hold.
 
 - Affected docs and schemas are updated through their generators.
 - `codex/CURRENT_STATE.json` and the selected task status are updated.
+- `codex/TASK_BOARD.md` mirrors the machine-readable task board and the drift validator passes.
 - Evidence includes commands, versions, screenshots/logs, and pass/fail.
 - Synthetic and live-model evidence are clearly distinguished.
 

@@ -197,6 +197,15 @@ On Windows, use `.\\.codex\\validate_fast.ps1`.
 
 The handoff includes machine-readable tasks, acceptance tests, worktree lanes, architecture decisions, known limitations, and copy-ready Codex prompts.
 
+Long-term technical direction is documented in:
+
+- [`docs/TARGET_ARCHITECTURE.md`](docs/TARGET_ARCHITECTURE.md) — current versus target product boundaries;
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — privacy, hostile-page, permission, service, and evidence risks;
+- [`docs/READ_ONLY_PRESENTATION.md`](docs/READ_ONLY_PRESENTATION.md) — how the extension can gain the demo's clarity without gaining transaction authority;
+- [`docs/SUPPORTED_SITE_PROFILE.md`](docs/SUPPORTED_SITE_PROFILE.md) — versioned exact-page test evidence;
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — dependency-ordered delivery plan;
+- [`docs/DOCUMENTATION_MAP.md`](docs/DOCUMENTATION_MAP.md) — source-of-truth routing.
+
 ## Repository map
 
 ```text

@@ -36,14 +36,15 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## P0 order
 
-1. `HM-041`: completed true unpacked-extension smoke in unrestricted Chromium.
-2. `HM-053`: completed one clear, labelled page task area with fail-closed browser fixtures.
-3. `HM-046`: completed the dated exact-page preflight and installed toolbar, permission, highlight, and same-page mode journey.
-4. `HM-042`: next adversarial privacy and page-structure fixtures.
-5. `HM-043`: stable semantic IDs and radio/fieldset grouping.
-6. `HM-044`: authorized GPT-5.6 wording smoke and evidence.
+1. `HM-057`: lock the target architecture, threat model, documentation map, and dependency-ordered autonomous roadmap.
+2. `HM-042`: adversarial privacy, redacted failures, and hostile page-structure fixtures.
+3. `HM-043`: stable semantic IDs and radio/fieldset grouping after HM-042.
+4. `HM-058`: isolate the loopback-first extension-facing read-only runtime.
+5. `HM-059` and `HM-060`: versioned supported-site profiles and clearer extension presentation.
+6. `HM-045`: manifest fusion after privacy, identity, and provenance foundations.
+7. `HM-044`: live GPT-5.6 evidence remains authorization-blocked.
 
-HM-050 now provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-041 passed against a mapped synthetic non-local origin; it does not establish arbitrary-site reliability. Task 043 may begin in a separate worktree after the baseline tests pass. Task 044 requires an explicitly authorized API key.
+HM-041, HM-046, and HM-053 already prove the unpacked extension, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-043 starts only after HM-042. HM-044 requires an explicitly authorized API key.
 
 ## What not to do
 

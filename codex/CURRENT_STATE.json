@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T05:03:15Z",
+  "updated_at": "2026-07-14T07:02:02Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -31,14 +31,19 @@
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
     "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
     "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_trust_and_badge_on_both_renders",
-    "normal_chrome_reviewer_setup": "pass_explicit_setup_health_gate_and_read_only_helper_manual_install_pending",
+    "normal_chrome_reviewer_setup": "pass_explicit_setup_health_gate_helper_and_operator_reported_extension_working",
+    "normal_chrome_operator_report": "pass_extension_working_reported_2026_07_14_exact_page_and_audible_review_not_reverified",
+    "architecture_foundation": "pass_current_target_threat_model_supported_profile_read_only_presentation_and_documentation_map",
+    "product_surface_boundary": "pass_extension_is_read_only_live_pilot_controlled_demo_is_synthetic_vision_surface",
+    "visible_text_privacy": "bounded_selected_area_not_field_values_public_no_login_pages_recommended_hm042_hm059_pending",
+    "service_address_policy": "current_http_https_configurable_target_loopback_only_hm058",
     "live_page_trust_labels": "pass_dated_exact_page_full_scope_fingerprint_expiry_untested_and_made_up_fallback",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_160_indexed_blobs_current_source",
+    "public_repository_scan": "pass_168_indexed_blobs_hm057_staged_source",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
@@ -104,8 +109,8 @@
       "helper": "scripts/open_extension_review.ps1",
       "main_app_status": "Demo ready",
       "side_panel_health_gate": "pass_before_permission_capture_or_compile",
-      "normal_chrome_installation": "pending_user_gesture",
-      "pending_reason": "Chrome requires the reviewer to enable Developer mode, choose Load unpacked, pin the extension, and approve the exact website visibly."
+      "normal_chrome_installation": "pass_operator_reported_extension_working_2026_07_14",
+      "pending_reason": "The operator reports that the extension now works in normal Chrome. Exact-page visual approval and audible narration quality remain user review items."
     },
     "true_unpacked_mv3_runtime": {
       "status": "pass_true_unpacked_mv3",
@@ -140,6 +145,20 @@
         "minimum_public_text_px": 12
       },
       "normal_chrome_review": "pending_reviewer_feedback"
+    },
+    "architecture_handoff": {
+      "status": "pass_hm057",
+      "task_contracts": 21,
+      "required_handoff_files": 31,
+      "task_board_markdown_drift_gate": "pass",
+      "documents": [
+        "docs/TARGET_ARCHITECTURE.md",
+        "docs/THREAT_MODEL.md",
+        "docs/READ_ONLY_PRESENTATION.md",
+        "docs/SUPPORTED_SITE_PROFILE.md",
+        "docs/DOCUMENTATION_MAP.md",
+        "codex/AUTONOMOUS_ROADMAP.md"
+      ]
     },
     "generated_artifact_freshness": {
       "status": "pass",

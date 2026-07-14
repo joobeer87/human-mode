@@ -3,10 +3,11 @@
 ## System overview
 
 ```text
-Source website / future live site
-DOM + accessibility tree + screenshot + documents + site manifest
-                              │
-                              ▼
+controlled synthetic sources          live page after user action
+graphs + synthetic documents          bounded DOM structure and labels
+                  │                                  │
+                  └──────────────┬───────────────────┘
+                                 ▼
                     source-specific extraction
                               │
                               ▼
@@ -34,6 +35,16 @@ DOM + accessibility tree + screenshot + documents + site manifest
                               ▼
                   receipt + consented feedback
 ```
+
+The controlled runtime can use synthetic graphs and documents. The v0.4 live adapter is DOM-only: it does not yet fuse a browser accessibility-tree snapshot, rendered screenshot, cross-origin frame, or external document. Future evidence sources must retain separate provenance rather than being blended into unexplained certainty.
+
+## Product surfaces
+
+- **Controlled demo:** synthetic product-vision surface with deterministic fixture guards and no real external action.
+- **Browser extension:** canonical live production pilot with zero action authority.
+- **Studio:** synthetic website-team concept, not a live analytics service.
+
+The current FastAPI application serves these surfaces together for local review. The target architecture narrows the extension-facing service to read-only endpoints and keeps demo transaction controls out of the live renderer. See `TARGET_ARCHITECTURE.md`.
 
 ## Authority model
 
@@ -107,7 +118,7 @@ Compilation is rejected when verification fails.
 
 ## Evidence synchronization
 
-The v0.3 UI maintains a source-evidence contract for every adapted step:
+The controlled UI maintains a source-evidence contract for every adapted step:
 
 ```text
 compiled step
@@ -164,7 +175,9 @@ It computes SHA-256 over that canonical payload. This is an integrity indicator 
 
 ## Website manifest
 
-The `.well-known/human-mode.json` surface lets a website declare authoritative task semantics:
+The planned live protocol discovers a manifest only through an explicit page declaration such as `<link rel="human-mode" href="...">`. The current `.well-known/human-mode.json` route is a controlled fixture surface; it is not generic discovery logic.
+
+A validated website-authored manifest may declare task semantics such as:
 
 - task goal;
 - required and optional fields;
@@ -174,7 +187,7 @@ The `.well-known/human-mode.json` surface lets a website declare authoritative t
 - privacy contract;
 - authority contract when relevant.
 
-This moves the platform from fragile inference toward cooperative infrastructure.
+Page evidence and manifest evidence remain separate. Conflicts must be shown for review, and a manifest can never grant website-action authority to the live adapter. See `SUPPORTED_SITE_PROFILE.md` for the separate Human Mode-authored tested-page profile contract.
 
 ## Cinematic presentation layer
 

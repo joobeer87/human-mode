@@ -1,4 +1,4 @@
-# Human Mode MVP — Product Specification v0.3
+# Human Mode MVP — Product Specification v0.4
 
 ## 1. Product thesis
 
@@ -14,6 +14,8 @@ Human Mode is a user-owned interaction runtime. It does not merely restyle, summ
 6. returns source evidence, a receipt, and consented friction signals.
 
 Internal code name: **MEAT Mode — Meaning, Evidence, Actions, Trust**.
+
+The v0.4 product has two deliberately different surfaces. The controlled synthetic demo explains the richer product vision. The browser extension is the live production pilot and remains strictly read-only. Visual clarity may move from the demo to the extension; simulated transaction controls, answer collection, support previews, receipts, and action dialogs may not.
 
 ## 2. Launch wedge and expansion
 
@@ -51,7 +53,7 @@ Surfaces optional fields, sponsorship, costs, data disclosure, authority, and co
 - **Read:** literacy, dyslexia, and second-language support.
 - **Access:** motor and alternative-control adaptation.
 - **Guide:** unfamiliar navigation conventions.
-- **QuickPath:** shortest verified route for experienced users.
+- **QuickPath:** shortest source-linked route for experienced users, once its semantics are supported by evidence.
 
 ## 3. Product hierarchy
 
@@ -132,7 +134,7 @@ As a participating website operator, I can:
 - test several interaction modes against one task;
 - inspect aggregate friction points;
 - receive source-level remediation proposals;
-- publish a verified task manifest;
+- publish a schema-valid website-authored task manifest with explicit provenance;
 - avoid receiving a disability profile.
 
 ## 6. Three-sided flywheel
@@ -147,9 +149,9 @@ Higher successful completion as a target, fewer repetitive support contacts, agg
 
 ### Platform win
 
-Verified task maps, corrected interpretations, reusable adaptive components, partner manifests, and outcome evidence improve later compilations.
+Source-backed task maps, corrected interpretations, reusable adaptive components, partner manifests, and consented outcome evidence may improve later compilations after validation.
 
-## 7. v0.3 controlled-runtime acceptance criteria
+## 7. Controlled-runtime acceptance criteria
 
 The release passes only when:
 

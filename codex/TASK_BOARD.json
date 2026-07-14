@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-14T05:03:15Z",
+  "updated_at": "2026-07-14T07:02:02Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -48,9 +48,13 @@
       "parallelizable": true,
       "dependencies": [],
       "allowed_paths": [
+        "browser_extension/**",
         "tests/**",
         "static/adversarial/**",
+        "static/live_scope/**",
         "scripts/live_adapter_smoke.py",
+        "scripts/validate_extension.py",
+        "human_mode/api.py",
         "human_mode/live_models.py",
         "human_mode/live_adapter.py",
         "human_mode/plain_language.py",
@@ -62,6 +66,8 @@
       "acceptance": [
         "Add fixtures for duplicate IDs, unlabeled controls, shadow DOM, dynamic required state, radio groups, ambiguous buttons, hidden controls, and malicious canary values.",
         "No canary value appears in snapshots, logs, ActionGraphs, API results, or screenshots.",
+        "Validation errors and browser evidence contain only safe locations, categories, counts, and messages; they never echo rejected request input or hostile console text.",
+        "Open-shadow task controls and duplicate enabled button labels stop before capture with a plain explicit reason instead of being silently omitted or treated as separate certain actions.",
         "Unsupported or ambiguous structures produce explicit warnings rather than invented certainty.",
         "Every generated live step remains read-only and source-linked.",
         "Add regression tests for each fixture class and update generated schemas only through scripts/generate_artifacts.py."
@@ -77,16 +83,21 @@
       "id": "HM-043",
       "title": "Stabilize semantic IDs and group related controls",
       "priority": "P0",
-      "status": "ready",
+      "status": "blocked_dependency",
       "lane": "graph-fidelity",
       "parallelizable": true,
-      "dependencies": [],
+      "dependencies": [
+        "HM-042"
+      ],
       "allowed_paths": [
+        "browser_extension/**",
         "human_mode/live_adapter.py",
         "human_mode/live_models.py",
         "tests/**",
         "schemas/**",
         "evidence/samples/**",
+        "scripts/live_adapter_smoke.py",
+        "scripts/validate_extension.py",
         "docs/ARCHITECTURE.md",
         "codex/**"
       ],
@@ -598,6 +609,181 @@
         "manual visual review at 1366x768 and 1920x1080"
       ],
       "rollback": "Revert HM-056 desktop-only spacing and sizing rules plus viewport assertions; retain the existing font-size and reflow safeguards."
+    },
+    {
+      "id": "HM-057",
+      "title": "Lock the long-term architecture and autonomous roadmap",
+      "priority": "P0",
+      "status": "completed",
+      "lane": "architecture-foundation",
+      "parallelizable": false,
+      "dependencies": [],
+      "allowed_paths": [
+        "README.md",
+        "docs/**",
+        "codex/**",
+        "scripts/validate_handoff.py"
+      ],
+      "goal": "Create a durable source-of-truth architecture, threat model, documentation map, and checkpointed roadmap before the next unattended coding waves.",
+      "acceptance": [
+        "Clearly separate the controlled visual demo from the read-only extension product and identify which surface is canonical for each purpose.",
+        "Document current and target boundaries, data flow, trust states, privacy risks, authority limits, and unresolved deployment choices.",
+        "Define a supported-site profile contract and an extension presentation contract without claiming partner approval or arbitrary-site reliability.",
+        "Reconcile the machine-readable and human-readable task boards, roadmap, worktree plan, architecture decisions, product specification, and current handoff state.",
+        "Register dependency-ordered future tasks with explicit acceptance, tests, rollback, and stop conditions while keeping GPT work authorization-blocked.",
+        "Add an automated handoff check that fails when the Markdown task table drifts from the JSON task board.",
+        "Explain the legacy worktree folders and retain them without deletion until ignored local evidence and branch backup are reviewed.",
+        "Use finite validation checkpoints and leave browsers and servers stopped between unattended waves."
+      ],
+      "tests": [
+        "python scripts/validate_handoff.py",
+        "python scripts/validate_publication.py",
+        ".\\.codex\\validate_fast.ps1",
+        "git diff --check"
+      ],
+      "rollback": "Revert the HM-057 documentation, task-contract, handoff-validator, and evidence commit; no runtime or schema migration is involved."
+    },
+    {
+      "id": "HM-058",
+      "title": "Isolate the extension-facing read-only runtime",
+      "priority": "P0",
+      "status": "planned",
+      "lane": "runtime-boundary",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-043"
+      ],
+      "allowed_paths": [
+        "human_mode/api.py",
+        "human_mode/live_*.py",
+        "browser_extension/**",
+        "tests/**",
+        "scripts/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Give the extension a versioned, loopback-first service surface that exposes only read-only live-page capabilities.",
+      "acceptance": [
+        "The extension-facing API exposes only health, capability negotiation, supported profiles, and read-only compilation.",
+        "The normal pilot accepts loopback service addresses only; remote page-structure delivery requires a later explicit architecture decision.",
+        "Controlled demo actions, support previews, receipts, and Studio routes are not part of the extension-facing contract.",
+        "Failures use typed internal codes and short public messages without leaking page content.",
+        "Extension permissions and the zero-action authority contract remain unchanged."
+      ],
+      "tests": [
+        "pytest -q",
+        "python scripts/validate_extension.py",
+        "python scripts/live_adapter_smoke.py",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Restore the combined local API and previous service-address handling; retain all privacy and authority tests."
+    },
+    {
+      "id": "HM-059",
+      "title": "Create a versioned supported-site profile registry",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "supported-site-profiles",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-058"
+      ],
+      "allowed_paths": [
+        "human_mode/**",
+        "browser_extension/**",
+        "static/profiles/**",
+        "tests/**",
+        "scripts/**",
+        "schemas/**",
+        "evidence/samples/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Move tested-page evidence and minimal capture plans into versioned data instead of hardcoded presentation code.",
+      "acceptance": [
+        "Each profile declares an exact origin and path, public-page restriction, tested container and anchors, expected semantics, verifier version, checked date, and expiry.",
+        "Profile loading is strict, size-bounded, same-origin where applicable, and fail-closed on drift or ambiguity.",
+        "Tested-page evidence is removed from side-panel JavaScript and can be renewed without editing the renderer.",
+        "Profile-backed means Human Mode tested the profile; it never means website approval, endorsement, or manifest authority.",
+        "Generic pages remain clearly labelled untested candidates."
+      ],
+      "tests": [
+        "pytest -q",
+        "python scripts/validate_artifacts.py",
+        "python scripts/validate_extension.py",
+        "python scripts/live_adapter_smoke.py",
+        ".\\.codex\\validate_fast.ps1"
+      ],
+      "rollback": "Remove the profile registry and return to untested candidate labels; do not restore expired evidence as current proof."
+    },
+    {
+      "id": "HM-060",
+      "title": "Bring demo clarity to the read-only extension",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "extension-presentation",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-043",
+        "HM-058"
+      ],
+      "allowed_paths": [
+        "browser_extension/**",
+        "static/**",
+        "tests/**",
+        "scripts/e2e_smoke.py",
+        "scripts/live_adapter_smoke.py",
+        "scripts/validate_extension.py",
+        "scripts/validate_ui.py",
+        "evidence/**",
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Use the successful demo's hierarchy and step clarity in the production side panel without importing simulated transaction controls.",
+      "acceptance": [
+        "ClearStep presents one source-linked step at a time with progress, Back, Next, complete help, and user-requested source highlighting.",
+        "Focus and Trust retain distinct information hierarchy while using the same read-only presentation contract.",
+        "The extension never collects answers, fills controls, submits, navigates, or implies that the website task is complete.",
+        "Complete narration, keyboard operation, reduced motion, a 12 pixel meaningful-text floor, and narrow-panel reflow remain available.",
+        "Normal-Chrome visual approval remains an explicit operator review step."
+      ],
+      "tests": [
+        "python scripts/validate_extension.py",
+        "python scripts/live_adapter_smoke.py",
+        "python scripts/e2e_smoke.py",
+        ".\\.codex\\validate_fast.ps1",
+        "manual normal-Chrome visual review"
+      ],
+      "rollback": "Revert only the side-panel presentation layer and its tests; keep the read-only compiler and source evidence unchanged."
+    },
+    {
+      "id": "HM-061",
+      "title": "Decide the production runtime topology",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "architecture-spike",
+      "parallelizable": true,
+      "dependencies": [
+        "HM-058"
+      ],
+      "allowed_paths": [
+        "docs/**",
+        "codex/**"
+      ],
+      "goal": "Choose or explicitly defer the long-term compiler deployment model using privacy, security, update, support, and operating-cost evidence.",
+      "acceptance": [
+        "Compare extension-local deterministic compilation, a packaged local companion, and a hosted service.",
+        "Document page-data exposure, update and rollback, browser-store constraints, observability, offline use, and support burden for each option.",
+        "Reject any option that needs field values, broad browser permissions, background browsing, or hidden remote page capture.",
+        "Record a decision with migration consequences or a bounded evidence plan when no option is ready.",
+        "Do not implement a hosted topology during this planning task."
+      ],
+      "tests": [
+        "manual architecture and privacy review",
+        "python scripts/validate_handoff.py",
+        "python scripts/validate_publication.py"
+      ],
+      "rollback": "Revert the topology decision document and return the task to planned; no runtime code changes are allowed."
     }
   ]
 }
