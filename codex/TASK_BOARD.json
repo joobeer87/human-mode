@@ -731,7 +731,7 @@
       "id": "HM-060",
       "title": "Bring demo clarity to the read-only extension",
       "priority": "P1",
-      "status": "ready",
+      "status": "completed",
       "lane": "extension-presentation",
       "parallelizable": false,
       "dependencies": [
@@ -771,7 +771,7 @@
       "id": "HM-061",
       "title": "Decide the production runtime topology",
       "priority": "P1",
-      "status": "planned",
+      "status": "ready",
       "lane": "architecture-spike",
       "parallelizable": true,
       "dependencies": [

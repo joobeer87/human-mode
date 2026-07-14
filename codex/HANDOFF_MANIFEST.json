@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "handoff_id": "human-mode-v0.4-codex-20260714T121429Z",
+  "handoff_id": "human-mode-v0.4-codex-20260714T141538Z",
   "product": "Human Mode",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
@@ -15,7 +15,8 @@
     "docs/TARGET_ARCHITECTURE.md",
     "docs/THREAT_MODEL.md",
     "codex/HM-058_EVIDENCE.md",
-    "codex/HM-059_EVIDENCE.md"
+    "codex/HM-059_EVIDENCE.md",
+    "codex/HM-060_EVIDENCE.md"
   ],
   "setup": ".codex/setup.sh",
   "setup_windows": ".codex/setup.ps1",
@@ -43,9 +44,12 @@
     "The extension negotiates exact versions and zero-action authority against a separate four-route local service before page access.",
     "Supported-site profiles can only narrow an independently safe capture and never enter the compile request.",
     "The migrated Bank of Canada profile remains Untested until current profile-aware preflight and unpacked-extension evidence pass.",
+    "ClearStep Back and Next change local panel presentation only; they never navigate or act on the website.",
+    "Side-panel narration uses bounded completion-aware chunks, only a browser-provided local voice, a stall watchdog, complete visible wording, and no network fallback.",
+    "Focus and Trust may change information hierarchy, but every live step remains read-only and source linked.",
     "GPT-5.6 may adapt wording only.",
     "Do not claim automatic accessibility compliance."
   ],
-  "next_task": "HM-060",
+  "next_task": "HM-061",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

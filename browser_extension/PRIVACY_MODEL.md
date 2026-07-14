@@ -39,6 +39,10 @@ After compilation, the panel uses `HM_VERIFY_PROFILE_V2` to repeat the current f
 
 The toolbar action briefly stores the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. The separately versioned local setting stores only the normalized loopback service root; the older broad address key is ignored. After a live result is visibly rendered, the panel also stores a count-only receipt containing the tab ID, selected mode, rendered step count, and a monotonic render count. None of these records stores the page path, query, fragment, labels, field content, or website session storage. They connect the user-opened panel to the active page and let the installed journey verify a visible result without retaining page content.
 
+ClearStep's active index, the review-end state, Focus/Trust grouping, and speech lifecycle remain in the side-panel page only. Back and Next do not contact the website or compiler and do not update the count-only render receipt. When navigation would hide a card that owns a source highlight, the panel first asks the existing versioned content adapter to remove only that extension-owned highlight.
+
+Narration uses captured page wording only through a browser speech voice whose `localService` flag is exactly true. Human Mode does not silently send captured page text to a network-backed speech voice. The spoken instruction is assembled from text already visible in the current card and split into bounded, completion-aware chunks. A local timer stops a stalled owned utterance; it does not transmit text or telemetry. If no local voice exists or speech fails, the complete wording stays visible and the panel reports that spoken instructions are unavailable.
+
 ## Authority boundary
 
 The v0.4 live adapter has zero website action authority. Every compiled step has:

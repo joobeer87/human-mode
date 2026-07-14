@@ -167,6 +167,10 @@ def validate_public_language() -> None:
             "Draft — check page",
             "visible text and labels in one part of the page",
             "tries to find",
+            "ClearStep shows one page item at a time.",
+            "You reviewed this Human Mode draft.",
+            "Continue the task on the original website.",
+            "Nothing was sent or changed.",
         ),
         ROOT / "browser_extension" / "sidepanel.js": (
             "0 field values read",
@@ -175,6 +179,11 @@ def validate_public_language() -> None:
             "Not tested by Human Mode. Check this draft against the website.",
             "Human Mode tested this exact page on",
             "Not approved by this website.",
+            "One page item at a time. Use Back and Next to review the whole path.",
+            "Start with the main page items. Supporting details stay visible below.",
+            "See what needs attention, what the page asks for, and what could happen.",
+            "Spoken instructions are unavailable on this computer. All instructions remain visible.",
+            "This page asks for:",
         ),
     }
     for path, phrases in required_copy.items():
@@ -187,6 +196,7 @@ def validate_public_language() -> None:
 def main() -> None:
     for name in ("index.html", "transit.html", "toy.html"):
         validate_html(ROOT / "static" / name)
+    validate_html(ROOT / "browser_extension" / "sidepanel.html")
 
     index = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
     required = {
@@ -304,6 +314,48 @@ def main() -> None:
     extension_css = (ROOT / "browser_extension" / "sidepanel.css").read_text(encoding="utf-8")
     if "HM-051: the installed side panel must be readable" not in extension_css:
         raise AssertionError("missing installed side-panel readability contract")
+    extension_html = (ROOT / "browser_extension" / "sidepanel.html").read_text(encoding="utf-8")
+    review_ids = {
+        "modeDescription",
+        "stepProgress",
+        "stepAnnouncement",
+        "stepBackButton",
+        "stepNextButton",
+        "readStepButton",
+        "stopReadingButton",
+        "speechStatus",
+        "reviewCompletePanel",
+        "reviewCompleteTitle",
+    }
+    missing_review_ids = sorted(item for item in review_ids if f'id="{item}"' not in extension_html)
+    if missing_review_ids:
+        raise AssertionError(f"missing installed side-panel review ids: {missing_review_ids}")
+    for contract in (
+        "@media(max-width:430px)",
+        "@media(max-width:350px)",
+        "@media(max-width:320px)",
+        "@media(prefers-reduced-motion:reduce)",
+        "overflow-wrap:anywhere",
+        ".step-card.is-current",
+        ".focus-group",
+        ".trust-group",
+    ):
+        if contract not in extension_css:
+            raise AssertionError(f"missing installed side-panel HM-060 layout contract: {contract}")
+    validate_readable_selectors(
+        ROOT / "browser_extension" / "sidepanel.css",
+        (
+            ".mode-name",
+            ".mode-description",
+            ".step-progress",
+            ".speech-status",
+            ".focus-group-title",
+            ".trust-group-title",
+            ".complete-kicker",
+            ".review-complete-panel .complete-help",
+            ".review-complete-panel .complete-consequence",
+        ),
+    )
 
     for html_name in ("index.html", "transit.html", "toy.html"):
         text = (ROOT / "static" / html_name).read_text(encoding="utf-8")

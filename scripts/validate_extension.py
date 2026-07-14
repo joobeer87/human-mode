@@ -140,6 +140,36 @@ def main() -> None:
     panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
     panel_js = (EXT / "sidepanel.js").read_text(encoding="utf-8")
     panel_css = (EXT / "sidepanel.css").read_text(encoding="utf-8")
+    for control_id in (
+        "modeDescription",
+        "stepProgress",
+        "stepAnnouncement",
+        "stepBackButton",
+        "stepNextButton",
+        "readStepButton",
+        "stopReadingButton",
+        "speechStatus",
+        "reviewCompletePanel",
+        "reviewCompleteTitle",
+    ):
+        require(f'id="{control_id}"' in panel_html, f"Side panel is missing HM-060 control: {control_id}")
+    for accessibility_contract in (
+        'id="stepAnnouncement" role="status" aria-live="polite" aria-atomic="true"',
+        'id="speechStatus" role="status" aria-live="polite" aria-atomic="true"',
+        'id="reviewCompletePanel" aria-labelledby="reviewCompleteTitle" hidden',
+        'id="stepList" aria-label="Steps from this page"',
+    ):
+        require(accessibility_contract in panel_html, f"Side panel is missing accessible review markup: {accessibility_contract}")
+    require('id="stepList" aria-live=' not in panel_html, "The whole step list must not repeatedly announce on navigation")
+    for review_copy in (
+        "ClearStep shows one page item at a time.",
+        "Human Mode review complete",
+        "You reviewed this Human Mode draft.",
+        "Continue the task on the original website.",
+        "Nothing was sent or changed.",
+        "Human Mode did not use any website buttons.",
+    ):
+        require(review_copy in panel_html, f"Side panel is missing safe review copy: {review_copy}")
     for phrase in (
         "Make my view",
         "Draft — check page",
@@ -247,6 +277,50 @@ def main() -> None:
     require("choice-source-button" in panel_js and "choice-source-button" in panel_css, "Each grouped choice needs an explicit source-only control")
     require("ambiguous_control_identity" in panel_js, "Stable identity collisions need a plain fail-closed message")
     require("ambiguous_control_group" in panel_js, "Ambiguous radio groups need a plain fail-closed message")
+    for phrase in (
+        'clearstep: "One page item at a time. Use Back and Next to review the whole path."',
+        'focus: "Start with the main page items. Supporting details stay visible below."',
+        'trust: "See what needs attention, what the page asks for, and what could happen."',
+        'elements.steps.append(makeStepCard(step, "is-current"))',
+        'text(elements.stepProgress, `Step ${index + 1} of ${total}`)',
+        'text(elements.stepNext, index === total - 1 ? "Finish review" : "Next")',
+        'elements.stepBack?.addEventListener("click", () => moveClearStep(-1))',
+        'elements.stepNext?.addEventListener("click", () => moveClearStep(1))',
+        "if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return",
+        'event.target?.closest?.("a, button, input, select, textarea, [contenteditable=\'true\']")',
+        "const highlightCleared = await clearOwnedHighlight()",
+        "voice?.localService === true",
+        "const speechChunks = (value, maxLength = 160)",
+        "state.speechQueue = [...chunks]",
+        "speakNextSpeechChunk(token, voice)",
+        'finishSpeech(token, "Reading complete.")',
+        "Math.max(12000, wordCount * 1000)",
+        'card.querySelector(".step-title")?.textContent',
+        'card.querySelector(".step-prompt")?.textContent',
+        'card.querySelector(".complete-help")?.textContent',
+        'card.querySelector(".complete-consequence")?.textContent',
+        '"Spoken instructions are unavailable on this computer. All instructions remain visible."',
+        'stopSpeech("Reading stopped. All instructions remain visible.")',
+        'appendStepGroup("focus-group", "Start here"',
+        'appendStepGroup("focus-group", "More from this page"',
+        'appendStepGroup("trust-group", "Check first"',
+        'appendStepGroup("trust-group", "What could happen"',
+        'appendStepGroup("trust-group", "Other page items"',
+        'const requestText = `This page asks for: ${item}.`',
+        "step.data_disclosed.length > 40",
+        "step.data_disclosed.every((item) => panelText(item, 500))",
+    ):
+        require(phrase in panel_js, f"HM-060 side-panel behavior is missing: {phrase}")
+    require(
+        "elements.reviewComplete.replaceChildren" not in panel_js,
+        "Review completion must preserve the labelled static panel instead of replacing its accessible title",
+    )
+    require("content:attr(data-step-position)" in panel_css, "Step badges must use the stable compiled step number")
+    require("counter-increment:steps" not in panel_css, "Reordered or single-card views must not renumber steps with a CSS counter")
+    require("audio_text" not in panel_js, "Narration must be derived from the complete visible step, not an alternate script")
+    trust_request_block = panel_js.split("const requestText =", maxsplit=1)[1].split("const source =", maxsplit=1)[0]
+    require("sent" not in trust_request_block.casefold(), "Trust request copy must not say information was sent")
+    require("shared" not in trust_request_block.casefold(), "Trust request copy must not say information was shared")
     profile_path = ROOT / "static" / "profiles" / "bank-of-canada-currency-converter.json"
     require(profile_path.is_file(), "The tested public page needs a versioned supported-site profile")
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -369,6 +443,28 @@ def main() -> None:
         and ".goal-field small{font-size:12px}" in panel_css,
         "The optional marker and visible stage numbers must be at least 12px at default zoom",
     )
+    for presentation_contract in (
+        "[hidden]{display:none!important}",
+        ".step-card.is-current",
+        ".focus-group",
+        ".focus-group-title",
+        ".supporting-context",
+        ".trust-group",
+        ".trust-group-title",
+        ".consequences",
+        ".optional",
+        ".complete-help",
+        ".complete-consequence",
+        "overflow-wrap:anywhere",
+        "min-height:44px",
+        ":focus-visible",
+        "@media(max-width:430px)",
+        "@media(max-width:350px)",
+        "@media(max-width:320px)",
+        "@media(prefers-reduced-motion:reduce)",
+        ".result-panel:not([data-mode=\"clearstep\"])",
+    ):
+        require(presentation_contract in panel_css, f"HM-060 presentation CSS is missing: {presentation_contract}")
 
     review_helper_path = ROOT / "scripts" / "open_extension_review.ps1"
     require(review_helper_path.is_file(), "Missing normal-Chrome review helper")
@@ -499,7 +595,7 @@ def main() -> None:
         'checkbox_step["metadata"]["selection_mode"] == "many"',
         'all(not node.dependencies for node in radio_mode_results[0].graph.nodes)',
         'radio_mode_results[0].graph.edges == []',
-        'choice_buttons = panel_flow.locator(".choice-source-button")',
+        'choice_buttons = visible_card.locator(".choice-source-button")',
         '"type": "HM_HIGHLIGHT_V2", "selector": expected_selector',
         "window.__HUMAN_MODE_LIVE_ADAPTER__ = true",
         "{type:'HM_STATUS_V2'}",
@@ -514,13 +610,24 @@ def main() -> None:
         "duplicated_highlight == replaced_highlight",
         "browser_error_counts",
         "assert_canaries_absent_from_files",
-        '"schema_version": "human-mode-live-adapter-smoke/1.3"',
-        '"task": "HM-059"',
+        '"schema_version": "human-mode-live-adapter-smoke/1.4"',
+        '"task": "HM-060"',
         '"profile_descendant_narrowing"',
         '"profile_option_fingerprint"',
         '"profile_pending_suppression"',
         '"profile_post_compile_recheck"',
         '"redirect_handling"',
+        '"clearstep_step_review"',
+        '"clearstep_keyboard_navigation"',
+        '"local_step_narration"',
+        '"focus_hierarchy"',
+        '"trust_hierarchy"',
+        '"panel_text_floor"',
+        '"panel_narrow_reflow"',
+        '"panel_reduced_motion"',
+        '"Spoken instructions are unavailable on this computer. All instructions remain visible."',
+        '"Reading stopped. All instructions remain visible."',
+        '"HM_CLEAR_HIGHLIGHT_V2"',
         "PROFILE_EXCLUDED_LIST_CANARY",
         "changed_label_recheck",
         "reordered_label_recheck",

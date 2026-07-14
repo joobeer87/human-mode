@@ -88,13 +88,15 @@ Deliver:
 
 Stop if grouping requires reading values, if a source selector cannot remain exact, or if existing privacy/authority tests regress.
 
-## Wave D — safe follow-on choice
+## Wave D — isolated runtime, profiles, and presentation
 
-Waves A–C and HM-058 are green. Continue in this order:
+Waves A–C and this implementation wave are green:
 
 1. Completed `HM-058`: isolated the extension-facing runtime, negotiated contract versions and zero-action authority, and made the normal compiler address loopback-only.
-2. Next `HM-059`: move exact-page evidence into supported-site profiles.
-3. Then `HM-060`: improve extension presentation after the runtime and live contract are stable.
+2. Completed `HM-059`: moved exact-page evidence into strict versioned supported-site profiles. The Bank profile remains migration pending and Untested.
+3. Completed `HM-060`: added one-step ClearStep, local Back and Next, complete visible help, local-only narration, distinct Focus and Trust hierarchy, a 12 px meaningful-text floor, narrow-panel reflow, and reduced motion without adding answers or website actions.
+
+The next task is `HM-061`: compare extension-local compilation, a packaged local companion, and a hosted service, then record a privacy-grounded topology decision or bounded evidence plan. Do not implement a hosted service during that task.
 
 `HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 
@@ -110,6 +112,8 @@ Waves A–C and HM-058 are green. Continue in this order:
 - new extension permissions;
 - real actions, child-readiness, effectiveness, compliance, or arbitrary-site claims;
 - final publication receipt until all source work is complete.
+
+The normal-Chrome review must reload the current HM-060 source. The earlier operator report that the extension worked does not verify the new presentation, local-voice behavior, or the migration-pending Bank profile.
 
 ## Legacy worktree folders
 

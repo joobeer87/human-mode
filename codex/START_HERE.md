@@ -32,18 +32,21 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 6. Show Find → Match → Check → Show.
 7. Show seven page checks, **0 field values read**, and **0 website actions used**.
 8. On the **To** field card, select **Show on original page** to reveal the matching page item.
-9. Switch views and show the same task in a different way.
+9. In ClearStep, show one complete source-linked instruction at a time. Back and Next change only the panel view; they do not navigate or act on the website.
+10. Switch to Focus or Trust and show the same read-only steps in a different information hierarchy.
+11. If a local browser voice is available, use **Read this step**. Keep the full instruction visible and explain that there is no network speech fallback.
 
 ## P0 order
 
 1. Completed foundation: `HM-057` architecture, `HM-042` adversarial privacy, and `HM-043` stable identity and grouped controls.
 2. Completed runtime boundary: `HM-058` isolates the loopback-only extension service and negotiates versions plus zero-action authority before page access.
 3. Completed profile boundary: `HM-059` moves page checks into strict versioned data, narrows only an independently safe task area, and requires exact ordered choice labels. The Bank profile remains migration pending and **Untested**.
-4. Next: `HM-060` brings the controlled demo's step clarity into the read-only side panel without importing simulated task actions.
-5. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
-6. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
+4. Completed presentation wave: `HM-060` brings one-step ClearStep, distinct Focus and Trust hierarchy, local-only narration, readable narrow-panel reflow, and a safe review end to the extension without importing simulated task actions.
+5. Next: `HM-061` decides or explicitly defers the production runtime topology. It is a documentation and privacy decision, not a hosted-service implementation.
+6. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
+7. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
-HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not attest the richer HM-059 profile fingerprint, establish arbitrary-site reliability, or verify the current extension source. The historical evidence remains unchanged; the migrated profile remains **Untested** until a current operator journey passes. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
+HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not attest the richer HM-059 profile fingerprint, establish arbitrary-site reliability, or verify the current HM-060 extension source. The HM-060 finite browser report proves the presentation contract against controlled fixtures, not installed normal-Chrome behavior or audible voice quality. The historical evidence remains unchanged; the migrated profile remains **Untested** until a current operator journey passes. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
 
 ## What not to do
 

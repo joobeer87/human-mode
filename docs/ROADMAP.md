@@ -12,7 +12,9 @@ This roadmap is dependency-ordered. Machine-readable task status, acceptance, te
 - reversible source highlighting and zero website actions;
 - plain-language public UI, complete narration lifecycle, and desktop/zoom reflow;
 - reproducible generated artifacts and index-bound publication checks.
-- isolated loopback extension runtime with pre-permission protocol and zero-action negotiation.
+- isolated loopback extension runtime with pre-permission protocol and zero-action negotiation;
+- versioned supported-site profiles that can only narrow an independently safe capture;
+- one-step ClearStep, distinct Focus and Trust hierarchy, local-only current-step narration, and readable narrow-panel reflow in the extension.
 
 These proofs do not establish arbitrary-site reliability, accessibility compliance, partner approval, effectiveness, or child readiness.
 
@@ -56,17 +58,25 @@ Delivered and retained as the runtime-boundary regression floor.
 
 ### HM-059 — supported-site profiles
 
+Delivered and retained as the profile and trust-label regression floor.
+
 - move tested-page data out of presentation code;
 - exact public origin/path and tested capture plan;
 - dated expiry and automatic drift fallback;
 - no website-approval claim.
 
+The first Bank of Canada profile remains `migration-pending` and displays **Untested page — draft to check** until current profile-aware evidence passes.
+
 ### HM-060 — extension presentation parity
+
+Delivered and retained as the read-only presentation regression floor.
 
 - one-step ClearStep presentation, progress, Back/Next, help, and complete narration;
 - clear Focus and Trust hierarchy;
-- source evidence and normal-Chrome reflow;
+- exact source evidence, 12 px meaningful text, narrow-panel reflow, keyboard focus, and reduced motion;
 - no answers or website actions.
+
+Normal-Chrome visual, keyboard, and audible review remains an operator step and is not claimed by the automated fixtures.
 
 ## Cooperative evidence
 
@@ -82,7 +92,7 @@ After privacy, identity, and provenance foundations:
 
 ### HM-061 — runtime topology decision
 
-Compare extension-local compilation, a packaged local companion, and a hosted service. No hosted implementation begins without a new privacy and deployment decision.
+Recommended next. Compare extension-local compilation, a packaged local companion, and a hosted service. No hosted implementation begins without a new privacy and deployment decision.
 
 ## Co-design and research readiness
 

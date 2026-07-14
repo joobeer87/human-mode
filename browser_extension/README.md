@@ -29,6 +29,14 @@ Human Mode reads visible text and labels from one task area at a time. It leaves
 
 The read stops before compilation when two task areas tie, an enabled page item has no clear label, or the chosen area has more than 40 controls. The public side panel says that one part of the page was checked, how many page items were included, and how many were left out. Selectors and candidate details remain outside that public summary, and scope evidence is not added to the API payload.
 
+## Clearer read-only views
+
+ClearStep shows one source-linked page item at a time with visible progress, Back, Next, complete help, and an end message that sends the user back to the original website to continue the real task. Back and Next change only the already-compiled panel view. They do not read the page again, collect an answer, use a website control, or imply that the website task is finished.
+
+Focus keeps every compiled step while placing required or higher-attention items under **Start here** and the remaining items under **More from this page**. Trust keeps every step while bringing important checks and consequences forward in separate plain-language groups. All three modes render the same read-only contract: every step remains source linked, `action_id` stays null, and `metadata.read_only` stays true.
+
+**Read this step** speaks the complete visible instruction only when Chrome exposes a local browser voice. The spoken text is built from the same visible title, prompt, help, choices, and consequence; no hidden speech-only wording is added. It reads short chunks one after another instead of sending one long instruction. A timer stops a stalled chunk while leaving the full text visible. Human Mode does not fall back to a possibly network-backed voice for captured page text. If no local voice is available, all wording remains visible and navigation continues normally. **Stop reading**, a step change, a mode change, or a new compile stops only Human Mode-owned speech.
+
 ## Supported-site profiles
 
 A supported-site profile is versioned Human Mode test data for one exact public HTTPS origin and path. It is not a website-authored declaration, a partner manifest, or permission to act. Each profile has a strict capture plan, expected page-derived semantics, verifier version, checked time, expiry, provenance, and explicit false approval, endorsement, and manifest-authority claims.
@@ -79,7 +87,7 @@ python scripts/approved_live_extension_e2e.py --check-evidence
 python scripts/extension_e2e.py --check-evidence
 ```
 
-The smoke harness executes the production task-area selection, capture, compile, proof, source-highlight, and side-panel rendering logic without granting real action authority. Its fixtures cover header search, navigation-heavy pages, tied forms, unlabelled controls, oversized areas, non-form groups, privacy canaries, and reversible highlighting.
+The smoke harness executes the production task-area selection, capture, compile, proof, source-highlight, one-step navigation, local narration, mode hierarchy, and side-panel rendering logic without granting real action authority. Its fixtures cover header search, navigation-heavy pages, tied forms, unlabelled controls, oversized areas, non-form groups, privacy canaries, reversible highlighting, reduced motion, and narrow-panel reflow.
 
 `python scripts/extension_e2e.py` launches a fresh headed Playwright Chromium profile, loads this directory as the real unpacked MV3 extension, and maps the synthetic `northstar.test` origin to the local runtime. An operator performs the browser-chrome toolbar, permission, highlight, and removal gestures while the runner verifies the request and result. It is a focused synthetic proof, not an arbitrary-website reliability claim. The retained local screenshots are privacy-safe crops: the highlighted action element and the installed side-panel content only.
 

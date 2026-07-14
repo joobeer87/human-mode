@@ -63,6 +63,12 @@
       "tests": ["tests/test_supported_profiles.py", "tests/test_live_service.py", "scripts/validate_extension.py", "scripts/live_adapter_smoke.py"]
     },
     {
+      "id": "INV-PRES-001",
+      "statement": "Extension views may reorganize verified read-only steps locally but cannot collect answers, act on the website, hide complete current-step instructions, or imply that the website task is complete.",
+      "enforced_by": ["one-card ClearStep renderer", "stable compiled-number badge", "local-only Back and Next", "all-step Focus and Trust groups", "explicit source-highlight control", "bounded completion-aware local-voice narration queue", "speech stall watchdog", "safe review-end copy"],
+      "tests": ["scripts/validate_extension.py", "scripts/validate_ui.py", "scripts/live_adapter_smoke.py", "scripts/e2e_smoke.py"]
+    },
+    {
       "id": "INV-SCOPE-001",
       "statement": "A live read sends one clearly labelled main-content task area or stops before compilation.",
       "enforced_by": ["content.js deterministic task-region gate", "40-control limit", "explicit accessible names", "count-only extension scope"],
@@ -89,7 +95,8 @@
   ],
   "release_gates": {
     "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "26 generated artifacts current", "8 schemas", "234 tests"],
-    "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "stable recapture and cross-mode IDs", "one-decision radio and checkbox groups", "complete native radio cohort", "required and minimum-selection meaning", "exact reversible latest-captured-node source highlight", "replacement and duplicate-selector drift refusal", "identity and group ambiguity refusal", "strict loopback address parsing", "health capabilities and bounded profiles before page access", "descendant-only profile narrowing", "exact ordered choice-label drift", "migration-pending Tested suppression", "post-compile profile recheck", "redirect refusal", "isolated compile envelopes", "fixed mismatch and unsafe-result refusal", "stale-result cleanup", "count-only side-panel render"],
+    "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "stable recapture and cross-mode IDs", "one-decision radio and checkbox groups", "complete native radio cohort", "required and minimum-selection meaning", "exact reversible latest-captured-node source highlight", "replacement and duplicate-selector drift refusal", "identity and group ambiguity refusal", "strict loopback address parsing", "health capabilities and bounded profiles before page access", "descendant-only profile narrowing", "exact ordered choice-label drift", "migration-pending Tested suppression", "post-compile profile recheck", "redirect refusal", "isolated compile envelopes", "fixed mismatch and unsafe-result refusal", "stale-result cleanup", "exactly one ClearStep card with stable compiled number", "local Back and Next", "complete visible help", "bounded completion-aware local-only narration with stall watchdog", "all-step Focus and Trust hierarchy", "320 350 and 430 px reflow", "12 px meaningful-text floor", "reduced motion", "safe review end"],
+    "extension_presentation": ["HM-060 pass", "evidence/live_adapter_smoke.json schema 1.4", "evidence/e2e_result.json pass", "normal-Chrome visual keyboard and audible review pending"],
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
     "true_extension": ["HM-041 pass", "evidence/extension_e2e.json", "mapped synthetic non-local origin", "operator browser-chrome gestures with automated assertions"],

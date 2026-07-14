@@ -50,7 +50,7 @@
       <p>Human Mode tries to find the information, choices, and important warnings on the page, then shows them in a clearer order.</p>
     </section>
 
-    <section class="result-panel" id="resultPanel" hidden>
+    <section class="result-panel mode-clearstep" id="resultPanel" data-mode="clearstep" hidden>
       <div class="result-head">
         <p class="source-line"><span id="sourceHost">Original website</span><span class="verified-pill" id="verifiedPill">Draft — check page</span></p>
         <h2 id="resultGoal">Your goal</h2>
@@ -70,7 +70,39 @@
         <span>0/0 page checks</span><span>0 field values read</span><span>0 website actions used</span>
       </div>
 
-      <div class="step-list" id="stepList" aria-live="polite"></div>
+      <section class="step-review" aria-label="Review this clearer view" aria-describedby="modeDescription">
+        <div class="mode-guide">
+          <p class="mode-name">Your selected view</p>
+          <p class="mode-description" id="modeDescription">ClearStep shows one page item at a time.</p>
+        </div>
+
+        <div class="step-review-head">
+          <p class="step-progress" id="stepProgress">Step 1 of 1</p>
+          <p class="step-announcement visually-hidden" id="stepAnnouncement" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+
+        <div class="narration-panel" aria-label="Read this step aloud">
+          <div class="narration-controls">
+            <button class="secondary-button" id="readStepButton" type="button">Read this step</button>
+            <button class="quiet-button" id="stopReadingButton" type="button" disabled>Stop reading</button>
+          </div>
+          <p class="speech-status" id="speechStatus" role="status" aria-live="polite" aria-atomic="true">Ready to read this step.</p>
+        </div>
+
+        <div class="step-list" id="stepList" aria-label="Steps from this page"></div>
+
+        <nav class="step-navigation" aria-label="Move through this clearer view">
+          <button class="step-nav-button step-back-button" id="stepBackButton" type="button" disabled><span aria-hidden="true">←</span> Back</button>
+          <button class="step-nav-button step-next-button" id="stepNextButton" type="button">Next <span aria-hidden="true">→</span></button>
+        </nav>
+
+        <section class="review-complete-panel" id="reviewCompletePanel" aria-labelledby="reviewCompleteTitle" hidden>
+          <p class="complete-kicker">Human Mode review complete</p>
+          <h3 id="reviewCompleteTitle">You reviewed this Human Mode draft.</h3>
+          <p class="complete-help"><strong>Continue the task on the original website.</strong> You can also go back to check a step or show its matching item on the page.</p>
+          <p class="complete-consequence"><strong>Nothing was sent or changed.</strong> Human Mode did not use any website buttons.</p>
+        </section>
+      </section>
 
       <details class="warnings" id="warningBox">
         <summary>What to check</summary>

@@ -394,6 +394,23 @@ def main() -> None:
         assert result.extraction.consequential_actions_detected == 2
         assert all(step.action_id is None for step in result.steps)
         assert "This is a draft based on the page. Check every step against the original website." in result.warnings
+        presentation_results = {
+            presentation_mode.value: compile_live_page(
+                LiveCompileRequest(
+                    page=LivePageSnapshot.model_validate(snapshot),
+                    mode=presentation_mode,
+                    user_goal="Apply for a reduced-fee recreation pass",
+                    prefer_live_ai=False,
+                )
+            ).model_dump(mode="json")
+            for presentation_mode in (Mode.FOCUS, Mode.TRUST)
+        }
+        assert all(
+            compiled["read_only"] is True
+            and compiled["privacy"]["values_transmitted"] is False
+            and all(step["action_id"] is None for step in compiled["steps"])
+            for compiled in presentation_results.values()
+        )
 
         profile_page = browser.new_page(viewport={"width": 1000, "height": 800}, device_scale_factor=1)
         watch_browser_errors(profile_page, browser_errors, "fixture")
@@ -1193,14 +1210,30 @@ def main() -> None:
         )
         panel.locator("#resultPanel").wait_for(state="visible")
         assert panel.locator("#resultGoal").inner_text() == "Apply for a reduced-fee recreation pass"
-        assert panel.locator(".step-card").count() == len(result.steps)
+        assert panel.locator(".step-card:visible").count() == 1
+        assert panel.locator("#stepProgress").inner_text() == f"Step 1 of {len(result.steps)}"
+        first_step_help = panel.locator(".step-card:visible").inner_text()
+        assert result.steps[0].title in first_step_help
+        assert result.steps[0].prompt in first_step_help
+        for choice in result.steps[0].choices:
+            assert choice.label in first_step_help
+        if result.steps[0].consequence:
+            assert result.steps[0].consequence in first_step_help
         trust_label = panel.locator("#verifiedPill").text_content()
         assert trust_label == "Made-up example — draft to check", f"unexpected live trust label: {trust_label!r}"
         assert panel.locator("#trustNote").text_content() == "Made-up example. It is not a public website test."
         proof = panel.locator("#proofStrip").inner_text()
         assert "0 field values read" in proof
         assert "0 website actions used" in proof
-        for tag_selector in (".goal-field small", ".compiler-rail b", ".kind-tag", ".required-tag", ".optional-tag", ".risk-tag"):
+        for tag_selector in (".goal-field small", ".compiler-rail b"):
+            assert panel.locator(tag_selector).count() > 0, f"missing meaningful tag: {tag_selector}"
+            tag_size = panel.locator(tag_selector).first.evaluate("element => parseFloat(getComputedStyle(element).fontSize)")
+            assert tag_size >= 12, f"meaningful tag is too small: {tag_selector}={tag_size}px"
+        panel.evaluate(
+            "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+            {"result": presentation_results["focus"], "scope": capture["scope"]},
+        )
+        for tag_selector in (".kind-tag", ".required-tag", ".optional-tag", ".risk-tag"):
             assert panel.locator(tag_selector).count() > 0, f"missing meaningful tag: {tag_selector}"
             tag_size = panel.locator(tag_selector).first.evaluate("element => parseFloat(getComputedStyle(element).fontSize)")
             assert tag_size >= 12, f"meaningful tag is too small: {tag_selector}={tag_size}px"
@@ -1399,19 +1432,124 @@ def main() -> None:
         )
         assert panel.locator("#verifiedPill").text_content() == "Tested on July 14, 2026 — draft to check"
         assert panel.locator("#trustNote").text_content() == "Human Mode tested this exact page on July 14, 2026. Not approved by this website."
-        panel.set_viewport_size({"width": 360, "height": 980})
-        assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
-        panel.set_viewport_size({"width": 430, "height": 980})
         assert panel.evaluate("window.HumanModePanel.isCountOnlyScope({regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1})") is True
         assert panel.evaluate("window.HumanModePanel.isCountOnlyScope({regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#private'})") is False
+
+        mode_descriptions: dict[str, str] = {}
+        for presentation_mode, presentation_result in presentation_results.items():
+            panel.evaluate(
+                "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+                {"result": presentation_result, "scope": capture["scope"]},
+            )
+            assert panel.locator("#resultPanel").get_attribute("data-mode") == presentation_mode
+            assert panel.locator(".step-card:visible").count() == len(presentation_result["steps"])
+            assert panel.locator("#stepProgress").is_hidden()
+            assert panel.locator("#readStepButton").is_hidden()
+            assert panel.locator("#stepBackButton").is_hidden()
+            visible_steps = panel.locator(".step-card:visible").evaluate_all(
+                """cards => cards.map(card => ({
+                  position: Number(card.dataset.stepPosition),
+                  title: card.querySelector('h3')?.textContent || '',
+                  badge: getComputedStyle(card, '::before').content
+                    .replace(/^["']/, '').replace(/["']$/, '')
+                })).sort((left, right) => left.position - right.position)"""
+            )
+            assert visible_steps == [
+                {"position": index + 1, "title": step["title"], "badge": str(index + 1)}
+                for index, step in enumerate(presentation_result["steps"])
+            ]
+            mode_descriptions[presentation_mode] = panel.locator("#modeDescription").inner_text()
+            if presentation_mode == "focus":
+                assert panel.locator(".focus-group").count() in (1, 2)
+                focus_group_titles = panel.locator(".focus-group-title").all_inner_texts()
+                assert focus_group_titles
+                assert set(focus_group_titles).issubset({"Start here", "More from this page"})
+                assert panel.locator(".trust-group").count() == 0
+            else:
+                assert panel.locator(".focus-group").count() == 0
+                assert panel.locator(".trust-group").count() in (1, 2, 3)
+                trust_group_titles = panel.locator(".trust-group-title").all_inner_texts()
+                assert trust_group_titles
+                assert set(trust_group_titles).issubset({"Check first", "What could happen", "Other page items"})
+                for index, step in enumerate(presentation_result["steps"]):
+                    if step["metadata"].get("source_kind") != "action":
+                        continue
+                    action_meta = panel.locator(f'.step-card[data-step-position="{index + 1}"] .step-meta').inner_text()
+                    action_meta_folded = action_meta.casefold()
+                    assert "optional" not in action_meta_folded
+                    assert "on original website" in action_meta_folded, (
+                        f"action step is missing its location label: {action_meta!r}"
+                    )
+        assert mode_descriptions == {
+            "focus": "Start with the main page items. Supporting details stay visible below.",
+            "trust": "See what needs attention, what the page asks for, and what could happen.",
+        }
+        trust_request_result = json.loads(json.dumps(presentation_results["trust"]))
+        trust_request_result["steps"][0]["data_disclosed"] = ["a bounded review detail"]
+        panel.evaluate(
+            "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+            {"result": trust_request_result, "scope": capture["scope"]},
+        )
+        first_trust_requests = panel.locator(
+            '.step-card[data-step-position="1"] .trust-page-request'
+        )
+        assert first_trust_requests.all_inner_texts() == [
+            "This page asks for: a bounded review detail."
+        ]
+        trust_request_copy = first_trust_requests.inner_text().casefold()
+        assert " sent" not in trust_request_copy
+        assert " shared" not in trust_request_copy
+
+        responsive_results = {
+            "clearstep": result.model_dump(mode="json"),
+            **presentation_results,
+        }
+        for presentation_mode, presentation_result in responsive_results.items():
+            panel.evaluate(
+                "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
+                {"result": presentation_result, "scope": capture["scope"]},
+            )
+            for panel_width in (430, 350, 320):
+                panel.set_viewport_size({"width": panel_width, "height": 980})
+                assert panel.evaluate(
+                    "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+                ), f"{presentation_mode} overflowed at {panel_width}px"
+                undersized_text = panel.evaluate(
+                    """() => [...document.querySelectorAll('body *')].filter((element) => {
+                      const style = getComputedStyle(element);
+                      if (style.display === 'none' || style.visibility === 'hidden') return false;
+                      return [...element.childNodes].some(
+                        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+                      );
+                    }).map((element) => ({
+                      tag: element.tagName,
+                      className: element.className,
+                      text: element.textContent.trim().slice(0, 80),
+                      size: parseFloat(getComputedStyle(element).fontSize)
+                    })).filter((item) => item.size < 12)"""
+                )
+                assert undersized_text == [], (
+                    f"{presentation_mode} has meaningful text below 12px at {panel_width}px: {undersized_text}"
+                )
+
         panel.evaluate(
             "payload => window.HumanModePanel.renderResult(payload.result, payload.scope)",
             {"result": result.model_dump(mode="json"), "scope": capture["scope"]},
         )
-        assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
-        panel.set_viewport_size({"width": 360, "height": 980})
-        assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        panel.emulate_media(reduced_motion="reduce")
+        reduced_motion = panel.evaluate(
+            """() => ({
+              resultAnimation: getComputedStyle(document.querySelector('#resultPanel')).animationName,
+              resultAnimationDuration: getComputedStyle(document.querySelector('#resultPanel')).animationDuration,
+              compileTransition: getComputedStyle(document.querySelector('#compileButton')).transitionDuration
+            })"""
+        )
+        assert reduced_motion["resultAnimation"] == "none"
+        assert set(reduced_motion["resultAnimationDuration"].split(", ")) == {"0s"}
+        assert set(reduced_motion["compileTransition"].split(", ")) == {"0s"}
+        panel.emulate_media(reduced_motion="no-preference")
         panel.set_viewport_size({"width": 430, "height": 980})
+        panel.wait_for_timeout(450)
         panel.screenshot(path=str(SCREENSHOTS / "10_live_adapter_panel.png"), full_page=True)
 
         panel_flow = browser.new_page(viewport={"width": 430, "height": 980}, device_scale_factor=1)
@@ -1445,6 +1583,51 @@ def main() -> None:
             window.__hmLastVerifyMessage = null;
             window.__hmLastCompileRequest = null;
             window.__hmFetchOptions = {};
+            window.__hmSpeechVoices = [{
+              name: 'Human Mode local test voice', lang: 'en-CA', localService: true,
+              default: true, voiceURI: 'human-mode-local-test'
+            }];
+            window.__hmSpeech = {spoken: [], cancelCount: 0, active: null, voiceListeners: []};
+            Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+              configurable: true,
+              value: class {
+                constructor(text = '') {
+                  this.text = String(text);
+                  this.lang = '';
+                  this.voice = null;
+                  this.rate = 1;
+                  this.pitch = 1;
+                  this.onstart = null;
+                  this.onend = null;
+                  this.onerror = null;
+                }
+              }
+            });
+            Object.defineProperty(window, 'speechSynthesis', {
+              configurable: true,
+              value: {
+                getVoices: () => window.__hmSpeechVoices,
+                speak: (utterance) => {
+                  window.__hmSpeech.spoken.push(utterance.text);
+                  window.__hmSpeech.active = utterance;
+                  utterance.onstart?.();
+                },
+                cancel: () => {
+                  window.__hmSpeech.cancelCount += 1;
+                  window.__hmSpeech.active = null;
+                },
+                addEventListener: (type, listener) => {
+                  if (type === 'voiceschanged') window.__hmSpeech.voiceListeners.push(listener);
+                },
+                removeEventListener: (type, listener) => {
+                  if (type === 'voiceschanged') {
+                    window.__hmSpeech.voiceListeners = window.__hmSpeech.voiceListeners.filter(
+                      (candidate) => candidate !== listener
+                    );
+                  }
+                },
+              }
+            });
             window.__hmVersions = {
               api: 'human-mode-extension-api/1',
               adapter: 'human-mode-live-adapter/0.4',
@@ -1671,37 +1854,237 @@ def main() -> None:
             "fingerprint": None,
         }
         assert panel_flow.evaluate("window.__hmSessionSets.length") == 1
+        assert panel_flow.locator("#resultPanel").get_attribute("data-mode") == "clearstep"
+        assert panel_flow.locator("#modeDescription").inner_text() == (
+            "One page item at a time. Use Back and Next to review the whole path."
+        )
+        assert panel_flow.locator(".step-card:visible").count() == 1
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Step 1 of {len(result.steps)}"
+        assert panel_flow.locator("#stepBackButton").is_disabled()
+        assert "Next" in panel_flow.locator("#stepNextButton").inner_text()
+
+        # Narration must use only the local browser voice, include every visible instruction, and remain optional.
+        first_visible_help = panel_flow.locator(".step-card:visible").inner_text()
+        speech_fetches_before = panel_flow.evaluate("window.__hmFetchUrls.length")
+        speech_messages_before = panel_flow.evaluate("window.__hmMessages.length")
+        speech_start = panel_flow.evaluate("window.__hmSpeech.spoken.length")
+        speech_cancel_before_completion = panel_flow.evaluate("window.__hmSpeech.cancelCount")
+        panel_flow.locator("#readStepButton").click()
+        assert panel_flow.evaluate("window.__hmSpeech.spoken.length") == speech_start + 1
+        assert panel_flow.evaluate("window.__hmSpeech.active.voice.localService") is True
+        completed_chunks = panel_flow.evaluate(
+            """() => {
+              let completed = 0;
+              while (window.__hmSpeech.active && completed < 100) {
+                const utterance = window.__hmSpeech.active;
+                window.__hmSpeech.active = null;
+                utterance.onend?.();
+                completed += 1;
+              }
+              return completed;
+            }"""
+        )
+        spoken_chunks = panel_flow.evaluate(
+            "start => window.__hmSpeech.spoken.slice(start)", speech_start
+        )
+        assert completed_chunks == len(spoken_chunks)
+        assert len(spoken_chunks) >= 2
+        assert all(0 < len(chunk) <= 160 for chunk in spoken_chunks)
+        spoken_step = " ".join(spoken_chunks)
+        assert result.steps[0].title in spoken_step
+        assert result.steps[0].prompt in spoken_step
+        if result.steps[0].help_text:
+            assert result.steps[0].help_text in spoken_step
+        for choice in result.steps[0].choices:
+            assert choice.label in spoken_step
+        if result.steps[0].consequence:
+            assert result.steps[0].consequence in spoken_step
+        assert "audio_text" not in spoken_step.casefold()
+        assert panel_flow.locator("#speechStatus").inner_text() == "Reading complete."
+        assert panel_flow.locator("#readStepButton").is_enabled()
+        assert panel_flow.locator("#stopReadingButton").is_disabled()
+        assert panel_flow.evaluate("window.__hmSpeech.cancelCount") == speech_cancel_before_completion
+        assert panel_flow.evaluate("window.__hmFetchUrls.length") == speech_fetches_before
+        assert panel_flow.evaluate("window.__hmMessages.length") == speech_messages_before
+        assert panel_flow.locator(".step-card:visible").inner_text() == first_visible_help
+        panel_flow.locator("#readStepButton").click()
+        assert panel_flow.locator("#stopReadingButton").is_enabled()
+        speech_cancel_before_stop = panel_flow.evaluate("window.__hmSpeech.cancelCount")
+        panel_flow.locator("#stopReadingButton").click()
+        assert panel_flow.evaluate("window.__hmSpeech.cancelCount") == speech_cancel_before_stop + 1
+        assert panel_flow.locator("#speechStatus").inner_text() == "Reading stopped. All instructions remain visible."
+        assert panel_flow.locator(".step-card:visible").inner_text() == first_visible_help
+        panel_flow.evaluate(
+            "() => { window.__hmSpeechVoices = [{name:'Remote test voice', lang:'en-CA', localService:false}]; }"
+        )
+        spoken_before_fallback = panel_flow.evaluate("window.__hmSpeech.spoken.length")
+        panel_flow.locator("#readStepButton").click()
+        assert panel_flow.evaluate("window.__hmSpeech.spoken.length") == spoken_before_fallback
+        assert panel_flow.locator("#speechStatus").inner_text() == (
+            "Spoken instructions are unavailable on this computer. All instructions remain visible."
+        )
+        assert panel_flow.locator(".step-card:visible").inner_text() == first_visible_help
+        panel_flow.evaluate(
+            """() => { window.__hmSpeechVoices = [{
+              name:'Human Mode local test voice', lang:'en-CA', localService:true,
+              default:true, voiceURI:'human-mode-local-test'
+            }]; window.__hmSpeech.voiceListeners.forEach((listener) => listener()); }"""
+        )
+
+        reached_titles: list[str] = []
+        reached_step_selectors: list[str] = []
         expected_choice_selectors = [
             choice.metadata["source_selector"]
             for step in result.steps
             for choice in step.choices
             if isinstance(choice.metadata.get("source_selector"), str)
         ]
-        choice_buttons = panel_flow.locator(".choice-source-button")
-        assert choice_buttons.count() == len(expected_choice_selectors)
-        choice_messages_before = panel_flow.evaluate("window.__hmMessages.length")
-        for index, expected_selector in enumerate(expected_choice_selectors):
-            choice_buttons.nth(index).click()
+        reached_choice_selectors: list[str] = []
+        navigation_message_types: list[list[str]] = []
+        for step_index, step in enumerate(result.steps):
+            visible_card = panel_flow.locator(".step-card:visible")
+            assert visible_card.count() == 1
+            assert panel_flow.locator("#stepProgress").inner_text() == f"Step {step_index + 1} of {len(result.steps)}"
+            assert visible_card.get_attribute("data-step-position") == str(step_index + 1)
+            visible_badge = visible_card.evaluate(
+                """card => getComputedStyle(card, '::before').content
+                  .replace(/^["']/, '').replace(/["']$/, '')"""
+            )
+            assert visible_badge == str(step_index + 1)
+            assert visible_card.locator("h3").inner_text() == step.title
+            visible_help = visible_card.inner_text()
+            assert step.prompt in visible_help
+            if step.help_text:
+                assert step.help_text in visible_help
+            for choice in step.choices:
+                assert choice.label in visible_help
+            if step.consequence:
+                assert step.consequence in visible_help
+            reached_titles.append(step.title)
+
+            choice_buttons = visible_card.locator(".choice-source-button")
+            step_choice_selectors = [
+                choice.metadata["source_selector"]
+                for choice in step.choices
+                if isinstance(choice.metadata.get("source_selector"), str)
+            ]
+            assert choice_buttons.count() == len(step_choice_selectors)
+            for choice_index, expected_selector in enumerate(step_choice_selectors):
+                choice_message_index = panel_flow.evaluate("window.__hmMessages.length")
+                choice_buttons.nth(choice_index).click()
+                panel_flow.wait_for_function(
+                    "expected => window.__hmMessages.length > expected",
+                    arg=choice_message_index,
+                )
+                assert panel_flow.evaluate(
+                    "index => window.__hmMessages[index]", choice_message_index
+                ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V2", "selector": expected_selector}
+                choice_buttons.nth(choice_index).click()
+                panel_flow.wait_for_function(
+                    "expected => window.__hmMessages.length > expected + 1",
+                    arg=choice_message_index,
+                )
+                assert panel_flow.evaluate(
+                    "index => window.__hmMessages[index]", choice_message_index + 1
+                ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V2", "selector": None}
+                reached_choice_selectors.append(expected_selector)
+
+            expected_step_selector = step.metadata["source_selector"]
+            source_button = visible_card.locator(".source-button")
+            source_message_index = panel_flow.evaluate("window.__hmMessages.length")
+            source_button.click()
             panel_flow.wait_for_function(
-                "expected => window.__hmMessages.length >= expected",
-                arg=choice_messages_before + index + 1,
+                "expected => window.__hmMessages.length > expected",
+                arg=source_message_index,
             )
             assert panel_flow.evaluate(
-                "index => window.__hmMessages[index]",
-                choice_messages_before + index,
-            ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V2", "selector": expected_selector}
-        clear_choice_message_index = panel_flow.evaluate("window.__hmMessages.length")
-        choice_buttons.last.click()
-        panel_flow.wait_for_function(
-            "expected => window.__hmMessages.length > expected",
-            arg=clear_choice_message_index,
+                "index => window.__hmMessages[index]", source_message_index
+            ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V2", "selector": expected_step_selector}
+            reached_step_selectors.append(expected_step_selector)
+
+            if step_index == 0:
+                panel_flow.locator("#readStepButton").click()
+                navigation_cancel_before = panel_flow.evaluate("window.__hmSpeech.cancelCount")
+                navigation_start = panel_flow.evaluate("window.__hmMessages.length")
+                panel_flow.locator("#stepNextButton").click()
+                panel_flow.wait_for_function(
+                    "expected => window.__hmMessages.length > expected",
+                    arg=navigation_start,
+                )
+                navigation_messages = panel_flow.evaluate(
+                    "index => window.__hmMessages.slice(index)", navigation_start
+                )
+                assert navigation_messages == [
+                    {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V2", "selector": None}
+                ]
+                assert panel_flow.evaluate("window.__hmSpeech.cancelCount") > navigation_cancel_before
+                panel_flow.wait_for_function(
+                    "expected => document.querySelector('#stepProgress')?.textContent === expected",
+                    arg=f"Step 2 of {len(result.steps)}",
+                )
+                navigation_message_types.append([message["type"] for message in navigation_messages])
+                continue
+
+            source_button.click()
+            panel_flow.wait_for_function(
+                "expected => window.__hmMessages.length > expected + 1",
+                arg=source_message_index,
+            )
+            assert panel_flow.evaluate(
+                "index => window.__hmMessages[index]", source_message_index + 1
+            ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V2", "selector": None}
+            navigation_start = panel_flow.evaluate("window.__hmMessages.length")
+            panel_flow.locator("#stepNextButton").click()
+            if step_index + 1 < len(result.steps):
+                panel_flow.wait_for_function(
+                    "expected => document.querySelector('#stepProgress')?.textContent === expected",
+                    arg=f"Step {step_index + 2} of {len(result.steps)}",
+                )
+            else:
+                panel_flow.locator("#reviewCompletePanel").wait_for(state="visible")
+            assert panel_flow.evaluate("window.__hmMessages.length") == navigation_start
+            navigation_message_types.append([])
+
+        assert reached_titles == [step.title for step in result.steps]
+        assert reached_step_selectors == [step.metadata["source_selector"] for step in result.steps]
+        assert reached_choice_selectors == expected_choice_selectors
+        assert panel_flow.locator("#reviewCompletePanel").is_visible()
+        assert panel_flow.locator(".step-card:visible").count() == 0
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Review complete · {len(result.steps)} steps reviewed"
+        complete_copy = panel_flow.locator("#reviewCompletePanel").inner_text()
+        assert "You reviewed this Human Mode draft." in complete_copy
+        assert "Continue the task on the original website." in complete_copy
+        assert "Nothing was sent or changed." in complete_copy
+        assert panel_flow.locator("#reviewCompleteTitle").is_visible()
+        assert panel_flow.locator("#reviewCompletePanel").get_attribute("aria-labelledby") == "reviewCompleteTitle"
+        assert "website task is complete" not in complete_copy.casefold()
+        assert "0 website actions used" in panel_flow.locator("#proofStrip").inner_text()
+        assert all(types in ([], ["HM_CLEAR_HIGHLIGHT_V2"]) for types in navigation_message_types)
+        assert not any(
+            message["type"] in {"HM_CLICK", "HM_FILL", "HM_SUBMIT", "HM_NAVIGATE", "HM_PURCHASE"}
+            for message in panel_flow.evaluate("window.__hmMessages")
         )
-        assert panel_flow.evaluate(
-            "index => window.__hmMessages[index]",
-            clear_choice_message_index,
-        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V2", "selector": None}
-        assert choice_buttons.last.inner_text() == "Show on page"
-        panel_flow.locator(".source-button").first.click()
+
+        panel_flow.locator("#stepBackButton").click()
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Step {len(result.steps)} of {len(result.steps)}"
+        keyboard_message_start = panel_flow.evaluate("window.__hmMessages.length")
+        panel_flow.evaluate(
+            "() => { const target = document.querySelector('#resultPanel'); target.tabIndex = -1; target.focus(); }"
+        )
+        panel_flow.keyboard.press("ArrowLeft")
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Step {len(result.steps) - 1} of {len(result.steps)}"
+        panel_flow.keyboard.press("ArrowRight")
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Step {len(result.steps)} of {len(result.steps)}"
+        panel_flow.locator("#goalInput").focus()
+        panel_flow.keyboard.press("ArrowLeft")
+        assert panel_flow.locator("#stepProgress").inner_text() == f"Step {len(result.steps)} of {len(result.steps)}"
+        panel_flow.evaluate("document.querySelector('#resultPanel').focus()")
+        panel_flow.keyboard.press("ArrowRight")
+        assert panel_flow.locator("#reviewCompletePanel").is_visible()
+        assert panel_flow.evaluate("window.__hmMessages.length") == keyboard_message_start
+
+        panel_flow.locator("#stepBackButton").click()
+        panel_flow.locator(".source-button:visible").click()
         panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT_V2')")
         clear_messages_before_compile = panel_flow.evaluate(
             "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V2').length"
@@ -1976,6 +2359,9 @@ def main() -> None:
             "() => { window.__hmCompileResult.compiler = 'gpt-5.6-live'; }",
             "() => { window.__hmCompileResult.privacy.values_transmitted = true; }",
             "() => { delete window.__hmCompileResult.steps[0].prompt; }",
+            "() => { window.__hmCompileResult.steps[0].data_disclosed = new Array(41).fill('bounded item'); }",
+            "() => { window.__hmCompileResult.steps[0].data_disclosed = ['x'.repeat(501)]; }",
+            "() => { window.__hmCompileResult.steps[0].data_disclosed = [42]; }",
         ):
             panel_flow.evaluate(
                 """payload => {
@@ -2024,8 +2410,8 @@ def main() -> None:
     assert_canaries_absent_from_files(ADVERSARIAL_CANARIES, screenshot_paths)
     browser_error_total = sum(browser_errors.values())
     report = {
-        "schema_version": "human-mode-live-adapter-smoke/1.3",
-        "task": "HM-059",
+        "schema_version": "human-mode-live-adapter-smoke/1.4",
+        "task": "HM-060",
         "status": "pass" if browser_error_total == 0 else "fail",
         "adapter_version": "0.4.0",
         "browser": f"Chromium {browser_version}",
@@ -2043,6 +2429,16 @@ def main() -> None:
         "source_highlight_evidence": "privacy_safe_button_crop_only",
         "raw_page_values_retained_in_screenshots": False,
         "sidepanel_rendering": "pass",
+        "clearstep_step_review": "pass_exactly_one_visible_source_linked_step_back_next_and_safe_review_end",
+        "clearstep_keyboard_navigation": "pass_arrow_left_right_outside_interactive_controls",
+        "clearstep_visible_help": "pass_title_prompt_choices_consequence_and_original_page_control_remain_visible",
+        "clearstep_navigation_authority": "pass_navigation_uses_zero_website_actions_and_only_removes_an_owned_highlight_when_needed",
+        "local_step_narration": "pass_bounded_completion_aware_chunks_local_voice_only_explicit_stop_watchdog_and_visible_fallback",
+        "focus_hierarchy": "pass_distinct_ordered_groups_retain_every_read_only_step",
+        "trust_hierarchy": "pass_distinct_plain_language_groups_retain_every_read_only_step",
+        "panel_text_floor": "pass_12px_minimum_meaningful_text_in_all_modes_at_320_350_430",
+        "panel_narrow_reflow": "pass_no_horizontal_overflow_in_all_modes_at_320_350_430",
+        "panel_reduced_motion": "pass_result_animation_and_control_transitions_removed",
         "offline_backend_stops_before_permission_or_capture": "pass",
         "loopback_service_address": "pass_http_localhost_or_127_0_0_1_only_noncanonical_numeric_forms_port_zero_and_remote_addresses_rejected",
         "runtime_negotiation": "pass_health_capabilities_bounded_profiles_versions_capture_authority_and_selected_mode_before_permission_injection_or_capture",
@@ -2118,7 +2514,7 @@ def main() -> None:
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if browser_error_total:
         raise AssertionError("Browser errors were recorded by safe category and count.")
-    print("PASS: scoped live capture, supported-profile narrowing and drift gates, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
+    print("PASS: scoped capture, profile and privacy gates, read-only compilation, and HM-060 step, narration, hierarchy, reflow, and source-link review")
 
 
 if __name__ == "__main__":

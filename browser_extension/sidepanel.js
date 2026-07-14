@@ -46,6 +46,13 @@
     profiles: null,
     profileEvidence: null,
     highlightedSourceButton: null,
+    activeStepIndex: 0,
+    clearStepComplete: false,
+    stepTransitioning: false,
+    speechUtterance: null,
+    speechQueue: [],
+    speechWatchdog: null,
+    speechToken: 0,
   };
   const elements = {
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
@@ -53,6 +60,11 @@
     sourceHost: $("#sourceHost"), resultGoal: $("#resultGoal"), resultSummary: $("#resultSummary"), scopeSummary: $("#scopeSummary"),
     trustNote: $("#trustNote"),
     verified: $("#verifiedPill"), proof: $("#proofStrip"), steps: $("#stepList"),
+    modeDescription: $("#modeDescription"), stepProgress: $("#stepProgress"),
+    stepAnnouncement: $("#stepAnnouncement"), stepBack: $("#stepBackButton"),
+    stepNext: $("#stepNextButton"), readStep: $("#readStepButton"),
+    stopReading: $("#stopReadingButton"), speechStatus: $("#speechStatus"),
+    reviewComplete: $("#reviewCompletePanel"),
     warningBox: $("#warningBox"), warnings: $("#warningList"),
     runtime: $("#runtimeState"), runtimeText: $("#runtimeStateText"),
   };
@@ -640,7 +652,202 @@
     return "Made-up example. It is not a public website test.";
   };
 
+  const panelText = (value, max = 1000) => typeof value === "string"
+    && value.length > 0
+    && value.length <= max
+    && value === value.trim()
+    && !/[\u0000-\u001f\u007f]/.test(value);
+  const sourceSelector = (value) => panelText(value, 1000);
+  const stepKinds = new Set(["information", "decision", "document", "validation", "disclosure", "action", "support"]);
+  const stepRisks = new Set(["low", "medium", "high", "blocked"]);
+
+  const localSpeechVoice = () => {
+    try {
+      if (!globalThis.speechSynthesis || typeof globalThis.speechSynthesis.getVoices !== "function") return null;
+      const voices = globalThis.speechSynthesis.getVoices().filter((voice) => voice?.localService === true);
+      return voices.find((voice) => /^en(?:-|$)/i.test(voice.lang || "")) || voices[0] || null;
+    } catch { return null; }
+  };
+
+  const speechChunks = (value, maxLength = 160) => {
+    const normalized = String(value || "").replace(/\s+/g, " ").trim();
+    if (!normalized) return [];
+    const sentences = normalized.match(/[^.!?]+(?:[.!?]+|$)/g) || [normalized];
+    const chunks = [];
+    let current = "";
+    const flush = () => {
+      if (current) chunks.push(current);
+      current = "";
+    };
+    const appendWord = (rawWord) => {
+      let word = rawWord;
+      while (word.length > maxLength) {
+        flush();
+        chunks.push(word.slice(0, maxLength));
+        word = word.slice(maxLength);
+      }
+      if (!word) return;
+      const combined = current ? `${current} ${word}` : word;
+      if (combined.length <= maxLength) current = combined;
+      else {
+        flush();
+        current = word;
+      }
+    };
+    sentences.map((item) => item.trim()).filter(Boolean).forEach((sentence) => {
+      const combined = current ? `${current} ${sentence}` : sentence;
+      if (combined.length <= maxLength) {
+        current = combined;
+        return;
+      }
+      flush();
+      sentence.split(/\s+/).filter(Boolean).forEach(appendWord);
+      flush();
+    });
+    flush();
+    return chunks;
+  };
+
+  const clearSpeechWatchdog = () => {
+    if (state.speechWatchdog !== null) globalThis.clearTimeout?.(state.speechWatchdog);
+    state.speechWatchdog = null;
+  };
+
+  const ownsSpeech = () => Boolean(
+    state.speechUtterance || state.speechQueue.length || state.speechWatchdog !== null
+  );
+
+  const stopSpeech = (message = null) => {
+    const ownedUtterance = state.speechUtterance;
+    if (!ownsSpeech()) {
+      if (message) updateSpeechControls(message);
+      return false;
+    }
+    state.speechToken += 1;
+    state.speechQueue = [];
+    state.speechUtterance = null;
+    clearSpeechWatchdog();
+    if (ownedUtterance) {
+      try { globalThis.speechSynthesis?.cancel(); } catch { /* The visible instructions remain available. */ }
+    }
+    updateSpeechControls(message);
+    return true;
+  };
+
+  const clearOwnedHighlight = async () => {
+    if (!state.highlightedSourceButton) return true;
+    try {
+      const response = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
+      if (!response?.ok) throw new Error("highlight-clear-failed");
+      resetHighlightedSourceButton();
+      setStatus("The highlight was removed from the original page.");
+      return true;
+    } catch {
+      setStatus("Remove the page highlight before changing steps.", "error");
+      return false;
+    }
+  };
+
+  const speechReadyForVisibleStep = () => state.result?.mode === "clearstep"
+    && !state.clearStepComplete
+    && Boolean(elements.steps?.querySelector(".step-card"));
+
+  const updateSpeechControls = (statusMessage = null) => {
+    const isClearStep = state.result?.mode === "clearstep";
+    if (elements.readStep) elements.readStep.hidden = !isClearStep;
+    if (elements.stopReading) elements.stopReading.hidden = !isClearStep;
+    if (elements.speechStatus) elements.speechStatus.hidden = !isClearStep;
+    if (!isClearStep) return;
+    const voice = localSpeechVoice();
+    const speechAvailable = Boolean(voice) && typeof globalThis.SpeechSynthesisUtterance === "function";
+    const canRead = speechAvailable && speechReadyForVisibleStep();
+    const speechActive = ownsSpeech();
+    if (elements.readStep) elements.readStep.disabled = !canRead || speechActive;
+    if (elements.stopReading) elements.stopReading.disabled = !speechActive;
+    if (statusMessage) text(elements.speechStatus, statusMessage);
+    else if (!speechActive) {
+      text(elements.speechStatus, speechAvailable
+        ? (state.clearStepComplete ? "All steps were reviewed." : "Spoken instructions are ready.")
+        : "Spoken instructions are unavailable on this computer. All instructions remain visible.");
+    }
+  };
+
+  const narrationChunksForVisibleStep = () => {
+    const card = elements.steps?.querySelector(".step-card");
+    if (!card || state.result?.mode !== "clearstep" || state.clearStepComplete) return [];
+    const parts = [
+      card.querySelector(".step-title")?.textContent,
+      card.querySelector(".step-prompt")?.textContent,
+      card.querySelector(".complete-help")?.textContent,
+      ...[...card.querySelectorAll(".choice-label")].map((node) => node.textContent),
+      card.querySelector(".complete-consequence")?.textContent,
+    ].filter((part) => panelText(part, 1000));
+    return parts.flatMap((part) => speechChunks(part));
+  };
+
+  const finishSpeech = (token, message, cancelEngine = false) => {
+    if (state.speechToken !== token) return;
+    const ownedUtterance = state.speechUtterance;
+    state.speechToken += 1;
+    state.speechQueue = [];
+    state.speechUtterance = null;
+    clearSpeechWatchdog();
+    if (cancelEngine && ownedUtterance) {
+      try { globalThis.speechSynthesis?.cancel(); } catch { /* The complete wording remains visible. */ }
+    }
+    updateSpeechControls(message);
+  };
+
+  const speakNextSpeechChunk = (token, voice) => {
+    if (state.speechToken !== token) return;
+    const chunk = state.speechQueue.shift();
+    if (!chunk) {
+      finishSpeech(token, "Reading complete.");
+      return;
+    }
+    const utterance = new globalThis.SpeechSynthesisUtterance(chunk);
+    utterance.voice = voice;
+    if (panelText(voice.lang, 40)) utterance.lang = voice.lang;
+    utterance.rate = 0.95;
+    utterance.onend = () => {
+      if (state.speechToken !== token || state.speechUtterance !== utterance) return;
+      clearSpeechWatchdog();
+      state.speechUtterance = null;
+      speakNextSpeechChunk(token, voice);
+    };
+    utterance.onerror = () => {
+      if (state.speechToken !== token || state.speechUtterance !== utterance) return;
+      finishSpeech(token, "Spoken instructions stopped. All instructions remain visible.");
+    };
+    state.speechUtterance = utterance;
+    const wordCount = chunk.split(/\s+/).filter(Boolean).length;
+    state.speechWatchdog = globalThis.setTimeout?.(() => {
+      if (state.speechToken !== token || state.speechUtterance !== utterance) return;
+      finishSpeech(token, "Spoken instructions stopped. All instructions remain visible.", true);
+    }, Math.max(12000, wordCount * 1000)) ?? null;
+    try { globalThis.speechSynthesis.speak(utterance); }
+    catch {
+      finishSpeech(token, "Spoken instructions stopped. All instructions remain visible.");
+    }
+  };
+
+  const readVisibleStep = () => {
+    const voice = localSpeechVoice();
+    const chunks = narrationChunksForVisibleStep();
+    if (!voice || !chunks.length || typeof globalThis.SpeechSynthesisUtterance !== "function") {
+      updateSpeechControls("Spoken instructions are unavailable on this computer. All instructions remain visible.");
+      return;
+    }
+    stopSpeech();
+    const token = state.speechToken + 1;
+    state.speechToken = token;
+    state.speechQueue = [...chunks];
+    updateSpeechControls("Reading this step aloud.");
+    speakNextSpeechChunk(token, voice);
+  };
+
   const clearResult = async () => {
+    stopSpeech();
     if (state.highlightedSourceButton && state.tabId) {
       try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" }); } catch { /* The old page may no longer exist. */ }
     }
@@ -649,11 +856,30 @@
     state.profileEvidence = null;
     state.tabId = null;
     state.highlightedSourceButton = null;
+    state.activeStepIndex = 0;
+    state.clearStepComplete = false;
+    state.stepTransitioning = false;
     elements.steps.replaceChildren();
     elements.warnings.replaceChildren();
     elements.warningBox.hidden = true;
+    if (elements.reviewComplete) elements.reviewComplete.hidden = true;
+    for (const control of [elements.stepProgress, elements.stepAnnouncement, elements.stepBack, elements.stepNext,
+      elements.readStep, elements.stopReading, elements.speechStatus]) {
+      if (control) control.hidden = true;
+    }
     elements.result.hidden = true;
     elements.empty.hidden = false;
+  };
+
+  const visibleElement = (node) => {
+    if (!node || node.hidden) return false;
+    const style = getComputedStyle(node);
+    const bounds = node.getBoundingClientRect();
+    return style.display !== "none"
+      && style.visibility !== "hidden"
+      && style.opacity !== "0"
+      && bounds.width > 0
+      && bounds.height > 0;
   };
 
   const recordRenderReceipt = async (result) => {
@@ -663,25 +889,13 @@
       await Promise.allSettled(activeAnimations.map((animation) => animation.finished));
       const expectedStepCount = Array.isArray(result?.steps) ? result.steps.length : 0;
       const renderedCards = [...(elements.steps?.querySelectorAll(".step-card") || [])];
-      const renderedStepCount = renderedCards.length;
-      const allCardsVisible = renderedCards.every((card) => {
-        const style = getComputedStyle(card);
-        const bounds = card.getBoundingClientRect();
-        return style.display !== "none"
-          && style.visibility !== "hidden"
-          && style.opacity !== "0"
-          && bounds.width > 0
-          && bounds.height > 0;
-      });
-      const resultStyle = elements.result ? getComputedStyle(elements.result) : null;
-      const resultBounds = elements.result?.getBoundingClientRect();
-      const visibleResult = !elements.result?.hidden
-        && resultStyle?.display !== "none"
-        && resultStyle?.visibility !== "hidden"
-        && resultStyle?.opacity !== "0"
-        && Number(resultBounds?.width) > 0
-        && Number(resultBounds?.height) > 0;
-      if (!visibleResult || !allCardsVisible || renderedStepCount === 0 || renderedStepCount !== expectedStepCount) return;
+      const visibleCards = renderedCards.filter(visibleElement);
+      const completePanelVisible = visibleElement(elements.reviewComplete);
+      const presentationReady = result?.mode === "clearstep"
+        ? ((state.clearStepComplete && visibleCards.length === 0 && completePanelVisible)
+          || (!state.clearStepComplete && visibleCards.length === 1 && !completePanelVisible))
+        : visibleCards.length === expectedStepCount && !completePanelVisible;
+      if (!visibleElement(elements.result) || !presentationReady || expectedStepCount === 0) return;
       const key = "humanModeRenderReceipt";
       const stored = await chrome.storage.session.get(key);
       const previousCount = stored[key]?.renderCount;
@@ -689,7 +903,7 @@
         [key]: {
           tabId: state.tabId,
           mode: result?.mode,
-          stepCount: renderedStepCount,
+          stepCount: expectedStepCount,
           renderCount: Number.isInteger(previousCount) ? previousCount + 1 : 1,
           trustLabel: elements.verified?.textContent?.trim() || "",
           trustNote: elements.trustNote?.textContent?.trim() || "",
@@ -703,81 +917,198 @@
     } catch { /* A test receipt must never block a usable result. */ }
   };
 
+  const toggleSourceHighlight = async (button, selector, sourceLabel, choice = false) => {
+    try {
+      if (state.highlightedSourceButton === button) {
+        const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
+        if (cleared?.ok) {
+          resetHighlightedSourceButton();
+          setStatus("The highlight was removed from the original page.");
+          return;
+        }
+      }
+      const response = await sendToTab({ type: "HM_HIGHLIGHT_V2", selector });
+      if (response?.ok) {
+        resetHighlightedSourceButton();
+        text(button, "Remove highlight");
+        button.setAttribute("aria-label", `Remove the highlight from ${sourceLabel}`);
+        state.highlightedSourceButton = button;
+        setStatus(choice
+          ? "The matching choice is highlighted on the original page."
+          : "The matching item is highlighted on the original page.");
+      } else setStatus(response?.reason || `The matching ${choice ? "choice" : "item"} could not be highlighted.`);
+    } catch { setStatus(`The matching ${choice ? "choice" : "item"} could not be highlighted.`, "error"); }
+  };
+
+  const makeStepCard = (step, extraClass = "", showPageRequests = false) => {
+    const card = make("article", `step-card${extraClass ? ` ${extraClass}` : ""}`);
+    card.id = `human-mode-${step.id}`;
+    card.dataset.stepId = step.id;
+    card.dataset.stepPosition = String(step.step_number);
+    card.tabIndex = -1;
+    const meta = make("div", "step-meta");
+    meta.append(make("span", "step-position", `Step ${step.step_number}`));
+    meta.append(make("span", "kind-tag", kindLabel(step.metadata.source_kind)));
+    if (step.required) meta.append(make("span", "required-tag", "Required"));
+    if (step.metadata.source_kind === "action") {
+      meta.append(make("span", "kind-tag action-location-tag", "On original website"));
+    } else if (!step.required) meta.append(make("span", "optional-tag", "Optional"));
+    if (["medium", "high", "blocked"].includes(step.risk)) meta.append(make("span", "risk-tag", importanceLabel(step.risk)));
+    const title = make("h3", "step-title", step.title);
+    const prompt = make("p", "step-prompt", step.prompt);
+    card.append(meta, title, prompt);
+    if (step.help_text) card.append(make("p", "complete-help", step.help_text));
+    const displayedChoiceLabels = [];
+    if (step.choices.length) {
+      const choices = make("ul", "choice-list");
+      step.choices.forEach((choice) => {
+        const required = choice.metadata?.required === true ? " — required" : "";
+        const choiceLabel = `${choice.label}${required}`;
+        displayedChoiceLabels.push(choiceLabel);
+        const item = make("li", "choice-item");
+        item.append(make("span", "choice-label", choiceLabel));
+        const choiceSelector = choice.metadata?.source_selector;
+        if (choiceSelector) {
+          const showChoice = make("button", "choice-source-button", "Show on page");
+          showChoice.type = "button";
+          showChoice.dataset.defaultLabel = "Show on page";
+          showChoice.dataset.defaultAriaLabel = `Show ${choice.label} on original page`;
+          showChoice.setAttribute("aria-label", showChoice.dataset.defaultAriaLabel);
+          showChoice.addEventListener("click", () => toggleSourceHighlight(showChoice, choiceSelector, choice.label, true));
+          item.append(showChoice);
+        }
+        choices.append(item);
+      });
+      card.append(choices);
+    }
+    const alreadyVisible = new Set([step.title, step.prompt, step.help_text, ...displayedChoiceLabels].filter(Boolean));
+    if (step.consequence && !alreadyVisible.has(step.consequence)) {
+      card.append(make("p", "consequence complete-consequence", step.consequence));
+    }
+    if (showPageRequests) {
+      const seenRequests = new Set();
+      step.data_disclosed.forEach((item) => {
+        const requestText = `This page asks for: ${item}.`;
+        if (!alreadyVisible.has(item) && !seenRequests.has(requestText)) {
+          card.append(make("p", "trust-page-request", requestText));
+          seenRequests.add(requestText);
+        }
+      });
+    }
+    const source = make("button", "source-button", "Show on original page ↗");
+    source.type = "button";
+    source.dataset.defaultLabel = "Show on original page ↗";
+    source.dataset.defaultAriaLabel = `Show ${step.title} on original page`;
+    source.setAttribute("aria-label", source.dataset.defaultAriaLabel);
+    source.addEventListener("click", () => toggleSourceHighlight(
+      source, step.metadata.source_selector, step.title, false,
+    ));
+    card.append(source);
+    return card;
+  };
+
+  const appendStepGroup = (className, title, steps, modifier = "", cardClass = "", showPageRequests = false) => {
+    if (!steps.length) return;
+    const group = make("section", `${className}${modifier ? ` ${modifier}` : ""}`);
+    const heading = make("h3", `${className}-title`, title);
+    heading.id = `${className}-${title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}`;
+    group.setAttribute("aria-labelledby", heading.id);
+    group.append(heading);
+    steps.forEach((step) => group.append(makeStepCard(step, cardClass, showPageRequests)));
+    elements.steps.append(group);
+  };
+
+  const renderClearStep = (result) => {
+    const total = result.steps.length;
+    elements.steps.replaceChildren();
+    for (const control of [elements.stepProgress, elements.stepAnnouncement, elements.stepBack, elements.stepNext,
+      elements.readStep, elements.stopReading, elements.speechStatus]) {
+      if (control) control.hidden = false;
+    }
+    if (state.clearStepComplete) {
+      text(elements.stepProgress, `Review complete · ${total} ${total === 1 ? "step" : "steps"} reviewed`);
+      text(elements.stepAnnouncement, "Review complete. Continue on the original website.");
+      if (elements.reviewComplete) elements.reviewComplete.hidden = false;
+      if (elements.stepBack) elements.stepBack.disabled = false;
+      if (elements.stepNext) {
+        elements.stepNext.disabled = true;
+        text(elements.stepNext, "Review complete");
+      }
+      updateSpeechControls();
+      return;
+    }
+    if (elements.reviewComplete) elements.reviewComplete.hidden = true;
+    const index = Math.min(Math.max(state.activeStepIndex, 0), total - 1);
+    state.activeStepIndex = index;
+    const step = result.steps[index];
+    text(elements.stepProgress, `Step ${index + 1} of ${total}`);
+    text(elements.stepAnnouncement, `Step ${index + 1} of ${total}. ${step.title}`);
+    if (elements.stepBack) elements.stepBack.disabled = index === 0;
+    if (elements.stepNext) {
+      elements.stepNext.disabled = false;
+      text(elements.stepNext, index === total - 1 ? "Finish review" : "Next");
+    }
+    elements.steps.append(makeStepCard(step, "is-current"));
+    updateSpeechControls();
+  };
+
   const renderSteps = (result) => {
     elements.steps.replaceChildren();
-    result.steps.forEach((step) => {
-      const card = make("article", "step-card");
-      const meta = make("div", "step-meta");
-      meta.append(make("span", "kind-tag", kindLabel(step.metadata?.source_kind)));
-      meta.append(make("span", step.required ? "required-tag" : "optional-tag", step.required ? "Required" : "Optional"));
-      if (["medium", "high", "blocked"].includes(step.risk)) meta.append(make("span", "risk-tag", importanceLabel(step.risk)));
-      card.append(meta, make("h3", "", step.title), make("p", "", step.prompt));
-      if (Array.isArray(step.choices) && step.choices.length) {
-        const choices = make("ul", "choice-list");
-        step.choices.forEach((choice) => {
-          const required = choice?.metadata?.required === true ? " — required" : "";
-          const choiceLabel = `${choice?.label || "Choice"}${required}`;
-          const item = make("li", "choice-item");
-          item.append(make("span", "choice-label", choiceLabel));
-          const choiceSelector = choice?.metadata?.source_selector;
-          if (typeof choiceSelector === "string" && choiceSelector) {
-            const showChoice = make("button", "choice-source-button", "Show on page");
-            showChoice.type = "button";
-            showChoice.dataset.defaultLabel = "Show on page";
-            showChoice.dataset.defaultAriaLabel = `Show ${choice?.label || "choice"} on original page`;
-            showChoice.setAttribute("aria-label", showChoice.dataset.defaultAriaLabel);
-            showChoice.addEventListener("click", async () => {
-              try {
-                if (state.highlightedSourceButton === showChoice) {
-                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
-                  if (cleared?.ok) {
-                    resetHighlightedSourceButton();
-                    setStatus("The highlight was removed from the original page.");
-                    return;
-                  }
-                }
-                const response = await sendToTab({ type: "HM_HIGHLIGHT_V2", selector: choiceSelector });
-                if (response?.ok) {
-                  resetHighlightedSourceButton();
-                  text(showChoice, "Remove highlight");
-                  showChoice.setAttribute("aria-label", `Remove the highlight from ${choice?.label || "this choice"}`);
-                  state.highlightedSourceButton = showChoice;
-                  setStatus("The matching choice is highlighted on the original page.");
-                } else setStatus(response?.reason || "The matching choice could not be highlighted.");
-              } catch { setStatus("The matching choice could not be highlighted.", "error"); }
-            });
-            item.append(showChoice);
-          }
-          choices.append(item);
-        });
-        card.append(choices);
-      }
-      if (step.consequence) card.append(make("p", "consequence", step.consequence));
-      const source = make("button", "source-button", "Show on original page ↗");
-      source.type = "button";
-      source.dataset.defaultLabel = "Show on original page ↗";
-      source.addEventListener("click", async () => {
-        try {
-          if (state.highlightedSourceButton === source) {
-            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
-            if (cleared?.ok) {
-              resetHighlightedSourceButton();
-              setStatus("The highlight was removed from the original page.");
-              return;
-            }
-          }
-          const response = await sendToTab({ type: "HM_HIGHLIGHT_V2", selector: step.metadata?.source_selector });
-          if (response?.ok) {
-            resetHighlightedSourceButton();
-            text(source, "Remove highlight");
-            state.highlightedSourceButton = source;
-            setStatus("The matching item is highlighted on the original page.");
-          } else setStatus(response?.reason || "The matching item could not be highlighted.");
-        } catch { setStatus("The matching item could not be highlighted.", "error"); }
-      });
-      card.append(source);
-      elements.steps.append(card);
-    });
+    if (elements.reviewComplete) elements.reviewComplete.hidden = true;
+    if (result.mode === "clearstep") {
+      renderClearStep(result);
+      return;
+    }
+    for (const control of [elements.stepProgress, elements.stepAnnouncement, elements.stepBack, elements.stepNext,
+      elements.readStep, elements.stopReading, elements.speechStatus]) {
+      if (control) control.hidden = true;
+    }
+    if (result.mode === "focus") {
+      const startHere = result.steps.filter((step) => step.required
+        || step.risk !== "low"
+        || step.metadata.source_kind === "action");
+      const moreFromPage = result.steps.filter((step) => !startHere.includes(step));
+      appendStepGroup("focus-group", "Start here", startHere);
+      appendStepGroup("focus-group", "More from this page", moreFromPage, "supporting-context", "focus-context");
+      return;
+    }
+    const whatCouldHappen = result.steps.filter((step) => step.metadata.source_kind === "disclosure"
+      || (step.consequence && ![step.title, step.prompt, step.help_text, ...step.choices.map((choice) => choice.label)]
+        .filter(Boolean).includes(step.consequence)));
+    const checkFirst = result.steps.filter((step) => !whatCouldHappen.includes(step)
+      && (step.required || step.risk !== "low" || ["action", "document"].includes(step.metadata.source_kind)));
+    const other = result.steps.filter((step) => !whatCouldHappen.includes(step) && !checkFirst.includes(step));
+    appendStepGroup("trust-group", "Check first", checkFirst, "", "", true);
+    appendStepGroup("trust-group", "What could happen", whatCouldHappen, "consequences", "trust-consequence", true);
+    appendStepGroup("trust-group", "Other page items", other, "optional", "trust-optional", true);
+  };
+
+  const moveClearStep = async (direction) => {
+    if (state.stepTransitioning || state.result?.mode !== "clearstep" || ![-1, 1].includes(direction)) return;
+    if ((!state.clearStepComplete && direction < 0 && state.activeStepIndex === 0)
+      || (state.clearStepComplete && direction > 0)) return;
+    state.stepTransitioning = true;
+    if (elements.stepBack) elements.stepBack.disabled = true;
+    if (elements.stepNext) elements.stepNext.disabled = true;
+    stopSpeech();
+    const highlightCleared = await clearOwnedHighlight();
+    if (!highlightCleared) {
+      state.stepTransitioning = false;
+      renderClearStep(state.result);
+      return;
+    }
+    if (state.clearStepComplete) {
+      state.clearStepComplete = false;
+      state.activeStepIndex = state.result.steps.length - 1;
+    } else if (direction > 0 && state.activeStepIndex === state.result.steps.length - 1) {
+      state.clearStepComplete = true;
+    } else {
+      state.activeStepIndex += direction;
+    }
+    renderClearStep(state.result);
+    state.stepTransitioning = false;
+    const focusTarget = state.clearStepComplete ? elements.stepBack : elements.steps.querySelector(".step-card");
+    try { focusTarget?.focus({ preventScroll: true }); } catch { focusTarget?.focus?.(); }
   };
 
   const renderResult = (
@@ -787,11 +1118,29 @@
     profileEvidence = null,
     nowMs = Date.now(),
   ) => {
+    if (!isSafeReadOnlyResult(result, result?.mode, capturedPageUrl || result?.source_url)
+      || !(capturedPageUrl === null || (panelText(capturedPageUrl, 2000) && pageIdentity(capturedPageUrl)))) {
+      stopSpeech();
+      setStatus(UNSAFE_RESULT_MESSAGE, "error");
+      return false;
+    }
+    stopSpeech();
     state.result = result;
     state.scope = scope;
     state.profileEvidence = validProfileEvidence(profileEvidence) ? profileEvidence : null;
+    state.activeStepIndex = 0;
+    state.clearStepComplete = false;
+    state.stepTransitioning = false;
     elements.empty.hidden = true;
     elements.result.hidden = false;
+    elements.result.dataset.mode = result.mode;
+    elements.result.classList.remove("mode-clearstep", "mode-focus", "mode-trust");
+    elements.result.classList.add(`mode-${result.mode}`);
+    text(elements.modeDescription, ({
+      clearstep: "One page item at a time. Use Back and Next to review the whole path.",
+      focus: "Start with the main page items. Supporting details stay visible below.",
+      trust: "See what needs attention, what the page asks for, and what could happen.",
+    })[result.mode]);
     text(elements.sourceHost, hostFrom(capturedPageUrl || result.source_url));
     text(elements.resultGoal, result.goal);
     text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
@@ -820,6 +1169,7 @@
     (result.warnings || []).forEach((warning) => elements.warnings.append(make("li", "", warning)));
     elements.warningBox.hidden = !(result.warnings || []).length;
     setStatus("Your draft view is ready. Check it against the original page.", "success");
+    return true;
   };
 
   const activeTab = async () => {
@@ -908,40 +1258,98 @@
 
   const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0;
 
+  const validRenderedSourceRef = (reference) => reference
+    && typeof reference === "object"
+    && !Array.isArray(reference)
+    && panelText(reference.id, 240)
+    && panelText(reference.label, 500)
+    && reference.source_type === "page"
+    && sourceSelector(reference.locator)
+    && panelText(reference.excerpt, 1000);
+
+  const validRenderedChoice = (choice, sourceRefs) => {
+    if (!choice
+      || typeof choice !== "object"
+      || Array.isArray(choice)
+      || !panelText(choice.label, 500)
+      || !choice.metadata
+      || typeof choice.metadata !== "object"
+      || Array.isArray(choice.metadata)) return false;
+    if (Object.hasOwn(choice.metadata, "required") && typeof choice.metadata.required !== "boolean") return false;
+    if (!Object.hasOwn(choice.metadata, "source_selector")) return true;
+    return sourceSelector(choice.metadata.source_selector)
+      && choice.metadata.read_only === true
+      && sourceRefs.some((reference) => reference.locator === choice.metadata.source_selector);
+  };
+
+  const validRenderedStep = (step, index) => {
+    const readOnlyAuthority = step && step.action_id === null
+      && step.metadata?.read_only === true
+      && typeof step.metadata?.source_selector === "string";
+    if (!step
+      || typeof step !== "object"
+      || Array.isArray(step)
+      || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$/.test(step.id)
+      || step.step_number !== index + 1
+      || typeof step.title !== "string"
+      || !panelText(step.title, 500)
+      || typeof step.prompt !== "string"
+      || !panelText(step.prompt, 1000)
+      || !(step.help_text === null || panelText(step.help_text, 1000))
+      || !(step.consequence === null || panelText(step.consequence, 1000))
+      || typeof step.required !== "boolean"
+      || !stepRisks.has(step.risk)
+      || !Array.isArray(step.choices)
+      || step.choices.length > 80
+      || !Array.isArray(step.data_disclosed)
+      || step.data_disclosed.length > 40
+      || !step.data_disclosed.every((item) => panelText(item, 500))
+      || !readOnlyAuthority
+      || !sourceSelector(step.metadata.source_selector)
+      || !stepKinds.has(step.metadata.source_kind)
+      || step.metadata.presentation_order !== index + 1
+      || !Array.isArray(step.source_refs)
+      || step.source_refs.length < 1
+      || step.source_refs.length > 81
+      || !step.source_refs.every(validRenderedSourceRef)
+      || !step.source_refs.some((reference) => reference.locator === step.metadata.source_selector)
+      || !step.choices.every((choice) => validRenderedChoice(choice, step.source_refs))) return false;
+    return true;
+  };
+
   const isSafeReadOnlyResult = (result, selectedMode, sourceUrl) => result
     && typeof result === "object"
     && !Array.isArray(result)
     && typeof result.goal === "string"
-    && result.goal.trim().length > 0
+    && panelText(result.goal, 500)
+    && ["clearstep", "focus", "trust"].includes(selectedMode)
     && result.mode === selectedMode
     && result.source_url === sourceUrl
+    && panelText(result.source_url, 2000)
     && result.read_only === true
     && result.compiler === "deterministic-live"
     && result.privacy?.values_transmitted === false
     && result.verification?.passed === true
     && Array.isArray(result.verification?.checks)
     && result.verification.checks.length > 0
-    && result.verification.checks.every((check) => check?.passed === true)
+    && result.verification.checks.length <= 32
+    && result.verification.checks.every((check) => check
+      && typeof check === "object"
+      && !Array.isArray(check)
+      && check.passed === true)
     && isNonNegativeInteger(result.extraction?.required_controls)
     && isNonNegativeInteger(result.extraction?.optional_controls)
     && isNonNegativeInteger(result.extraction?.source_links)
     && Array.isArray(result.warnings)
-    && result.warnings.every((warning) => typeof warning === "string")
+    && result.warnings.length <= 32
+    && result.warnings.every((warning) => panelText(warning, 1000))
     && Array.isArray(result.steps)
     && result.steps.length > 0
-    && result.steps.every((step) => step
-      && typeof step === "object"
-      && typeof step.title === "string"
-      && step.title.trim().length > 0
-      && typeof step.prompt === "string"
-      && step.prompt.trim().length > 0
-      && typeof step.required === "boolean"
-      && typeof step.risk === "string"
-      && Array.isArray(step.choices)
-      && step.action_id === null
-      && step.metadata?.read_only === true
-      && typeof step.metadata?.source_selector === "string"
-      && step.metadata.source_selector.length > 0);
+    && result.steps.length <= 40
+    && result.steps.every(validRenderedStep)
+    && new Set(result.steps.map((step) => step.id)).size === result.steps.length
+    && result.extraction.required_controls + result.extraction.optional_controls === result.steps.length
+    && result.extraction.source_links === result.steps.reduce((count, step) => count + step.source_refs.length, 0);
 
   const compileSnapshot = async (snapshot, selectedMode, userGoal) => {
     const response = await fetch(`${state.serviceAddress}/api/extension/v1/compile`, {
@@ -1000,6 +1408,7 @@
   };
 
   const compile = async () => {
+    stopSpeech();
     elements.compile.disabled = true;
     try {
       if (!await checkBackend()) {
@@ -1051,9 +1460,28 @@
 
   elements.compile?.addEventListener("click", compile);
   elements.saveBackend?.addEventListener("click", saveBackend);
+  elements.stepBack?.addEventListener("click", () => moveClearStep(-1));
+  elements.stepNext?.addEventListener("click", () => moveClearStep(1));
+  elements.readStep?.addEventListener("click", readVisibleStep);
+  elements.stopReading?.addEventListener("click", () => {
+    stopSpeech("Reading stopped. All instructions remain visible.");
+    updateSpeechControls("Reading stopped. All instructions remain visible.");
+  });
   document.querySelectorAll("input[name='mode']").forEach((input) => input.addEventListener("change", () => {
+    stopSpeech();
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
+  document.addEventListener("keydown", (event) => {
+    if (state.result?.mode !== "clearstep" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.target?.closest?.("a, button, input, select, textarea, [contenteditable='true']")) return;
+    event.preventDefault();
+    void moveClearStep(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  if (typeof globalThis.speechSynthesis?.addEventListener === "function") {
+    globalThis.speechSynthesis.addEventListener("voiceschanged", updateSpeechControls);
+  }
+  globalThis.addEventListener?.("pagehide", () => stopSpeech());
 
   window.HumanModePanel = Object.freeze({
     renderResult,
@@ -1066,6 +1494,7 @@
     matchedTestedProfile,
     validProfileEnvelope,
     validProfileEvidence,
+    isSafeReadOnlyResult,
     normalizeLoopbackServiceAddress,
     versionsMatch,
   });

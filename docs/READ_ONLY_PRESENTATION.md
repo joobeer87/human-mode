@@ -1,6 +1,6 @@
 # Read-Only Extension Presentation Contract
 
-Status: target UX contract for `HM-060`. It documents approved direction; it is not a claim that the current side panel already implements every item.
+Status: implemented UX contract for `HM-060`. Automated browser evidence covers the presentation lifecycle; normal-Chrome visual and audible approval remains an operator review.
 
 ## Goal
 
@@ -53,6 +53,8 @@ The renderer must not infer missing semantics or rebuild the task from prose.
 - Provide Back and Next for the explanation only.
 - At the end say: **You have reviewed this Human Mode view. Continue on the original website.**
 - Never say submitted, finished, sent, purchased, or complete unless describing a synthetic demo.
+- Moving Back or Next changes only local presentation state. It never sends another compile request or uses the website.
+- Leaving a highlighted step removes the extension-owned highlight before hiding that card.
 
 ## Focus
 
@@ -60,6 +62,7 @@ The renderer must not infer missing semantics or rebuild the task from prose.
 - Keep optional and supporting material reachable.
 - Do not remove required information from the result.
 - Explain that Focus changes presentation, not the website task.
+- Use **Start here** for required or higher-attention items and **More from this page** for the remaining verified steps.
 
 ## Trust
 
@@ -67,6 +70,7 @@ The renderer must not infer missing semantics or rebuild the task from prose.
 - Use common words before internal classifications.
 - Keep uncertainty visible.
 - Never convert keyword inference into a legal, financial, medical, or eligibility conclusion.
+- Use plain groups such as **Check first**, **What could happen**, and **Other page items**. Every item still comes from the same verified read-only result.
 
 ## PicturePath
 
@@ -86,11 +90,16 @@ PicturePath remains a supervised concept and is not part of the normal live-page
 ## Narration
 
 - Speak the complete current instruction.
-- Use captions that contain the complete text.
-- Prefer the closest browser-provided language voice.
+- Build speech from the same visible title, prompt, help, choices, and non-duplicate consequence. Do not create speech-only wording.
+- Split long instructions into bounded chunks, wait for each chunk to finish before speaking the next one, and stop a stalled owned chunk without hiding any text.
+- Use only a browser voice that explicitly reports `localService=true`; never silently fall back to a possibly network-backed voice for captured page text.
 - Let the user stop speech.
 - Changing step or mode may interrupt owned speech once.
-- Missing or failed speech never blocks navigation or hides text.
+- Missing, unavailable, or failed local speech never blocks navigation or hides text. The panel says that spoken instructions are unavailable and keeps the complete wording visible.
+
+## Local presentation state
+
+The active step index, review-end state, Focus/Trust grouping, and owned speech state exist only inside the side panel. Back, Next, Read, and Stop do not enter the compile request and do not add website authority. The count-only installed-run receipt keeps the total compiled step count even when ClearStep shows one active card, and moving between already-rendered steps does not create a new render receipt.
 
 ## Trust labels
 

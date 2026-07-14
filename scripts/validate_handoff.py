@@ -88,6 +88,7 @@ def main() -> None:
         "codex/PR_CHECKLIST.md",
         "codex/HM-058_EVIDENCE.md",
         "codex/HM-059_EVIDENCE.md",
+        "codex/HM-060_EVIDENCE.md",
         "docs/TARGET_ARCHITECTURE.md",
         "docs/THREAT_MODEL.md",
         "docs/READ_ONLY_PRESENTATION.md",
@@ -137,13 +138,18 @@ def main() -> None:
     hm058 = tasks_by_id["HM-058"]
     hm059 = tasks_by_id["HM-059"]
     hm060 = tasks_by_id["HM-060"]
+    hm061 = tasks_by_id["HM-061"]
     if hm043["status"] == "completed":
         require(hm058["status"] in {"ready", "in_progress", "completed"}, "Completed HM-043 must unlock HM-058")
         if hm058["status"] == "completed":
             require(hm059["status"] in {"ready", "in_progress", "completed"}, "Completed HM-058 must unlock HM-059")
             if hm059["status"] == "completed":
                 require(hm060["status"] in {"ready", "in_progress", "completed"}, "Completed HM-059 must unlock HM-060")
-                require(state["recommended_next_task"] == "HM-060", "Completed HM-059 must recommend HM-060")
+                if hm060["status"] == "completed":
+                    require(hm061["status"] in {"ready", "in_progress", "completed"}, "Completed HM-060 must unlock HM-061")
+                    require(state["recommended_next_task"] == "HM-061", "Completed HM-060 must recommend HM-061")
+                else:
+                    require(state["recommended_next_task"] == "HM-060", "Active HM-060 must remain the recommended task")
             else:
                 require(state["recommended_next_task"] == "HM-059", "Active HM-059 must remain the recommended task")
         else:
@@ -162,10 +168,10 @@ def main() -> None:
         )
         hm043_evidence = load("evidence/live_adapter_smoke.json")
         require(
-            hm043_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.1", "human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3"},
+            hm043_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.1", "human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3", "human-mode-live-adapter-smoke/1.4"},
             "Live-adapter evidence schema mismatch",
         )
-        require(hm043_evidence.get("task") in {"HM-043", "HM-058", "HM-059"}, "Live-adapter evidence task mismatch")
+        require(hm043_evidence.get("task") in {"HM-043", "HM-058", "HM-059", "HM-060"}, "Live-adapter evidence task mismatch")
         require(hm043_evidence.get("status") == "pass", "Completed HM-043 requires passing browser evidence")
         require(hm043_evidence.get("browser_error_total") == 0, "Completed HM-043 requires zero browser errors")
         require(hm043_evidence.get("errors") == [], "Completed HM-043 evidence must have no errors")
@@ -194,8 +200,8 @@ def main() -> None:
             )
     if hm058["status"] == "completed":
         hm058_evidence = load("evidence/live_adapter_smoke.json")
-        require(hm058_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3"}, "HM-058 regression evidence schema mismatch")
-        require(hm058_evidence.get("task") in {"HM-058", "HM-059"}, "HM-058 regression evidence task mismatch")
+        require(hm058_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3", "human-mode-live-adapter-smoke/1.4"}, "HM-058 regression evidence schema mismatch")
+        require(hm058_evidence.get("task") in {"HM-058", "HM-059", "HM-060"}, "HM-058 regression evidence task mismatch")
         require(hm058_evidence.get("status") == "pass", "Completed HM-058 requires passing browser evidence")
         require(hm058_evidence.get("browser_error_total") == 0, "Completed HM-058 requires zero browser errors")
         for field in (
@@ -218,8 +224,8 @@ def main() -> None:
         require(runtime_state["manifest_permissions_changed"] is False, "HM-058 must not change extension permissions")
     if hm059["status"] == "completed":
         hm059_evidence = load("evidence/live_adapter_smoke.json")
-        require(hm059_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.3", "HM-059 evidence schema mismatch")
-        require(hm059_evidence.get("task") == "HM-059", "HM-059 evidence task mismatch")
+        require(hm059_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.3", "human-mode-live-adapter-smoke/1.4"}, "HM-059 evidence schema mismatch")
+        require(hm059_evidence.get("task") in {"HM-059", "HM-060"}, "HM-059 evidence task mismatch")
         require(hm059_evidence.get("status") == "pass", "Completed HM-059 requires passing browser evidence")
         require(hm059_evidence.get("browser_error_total") == 0, "Completed HM-059 requires zero browser errors")
         for field in (
@@ -247,6 +253,29 @@ def main() -> None:
         require(profile_state["verified_profiles"] == 0, "Migration must not invent a verified profile")
         require(profile_state["migration_pending_profiles"] == 1, "HM-059 pending-profile count mismatch")
         require(profile_state["profile_data_in_compile_request"] is False, "Profiles must remain outside compile requests")
+    if hm060["status"] == "completed":
+        hm060_evidence = load("evidence/live_adapter_smoke.json")
+        require(hm060_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.4", "HM-060 evidence schema mismatch")
+        require(hm060_evidence.get("task") == "HM-060", "HM-060 evidence task mismatch")
+        require(hm060_evidence.get("status") == "pass", "Completed HM-060 requires passing browser evidence")
+        require(hm060_evidence.get("browser_error_total") == 0, "Completed HM-060 requires zero browser errors")
+        for field in (
+            "clearstep_step_review",
+            "clearstep_keyboard_navigation",
+            "clearstep_visible_help",
+            "clearstep_navigation_authority",
+            "local_step_narration",
+            "focus_hierarchy",
+            "trust_hierarchy",
+            "panel_text_floor",
+            "panel_narrow_reflow",
+            "panel_reduced_motion",
+        ):
+            require(str(hm060_evidence.get(field, "")).startswith("pass"), f"HM-060 evidence missing passing {field}")
+        presentation_state = state["validation"]["extension_presentation"]
+        require(presentation_state["status"] == "pass_hm060_automated_normal_chrome_review_pending", "HM-060 state mismatch")
+        require(presentation_state["website_actions_used"] == 0, "HM-060 presentation must retain zero website actions")
+        require(presentation_state["normal_chrome_visual_and_audible_review"] == "pending", "HM-060 normal-Chrome review must remain pending")
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":
@@ -287,7 +316,9 @@ def main() -> None:
         handoff["next_task"] in selectable_ids,
         "Handoff next task must name the active task, or an existing ready task when none is active",
     )
-    if hm059["status"] == "completed":
+    if hm060["status"] == "completed":
+        require(handoff["next_task"] == "HM-061", "Completed HM-060 must hand off to HM-061")
+    elif hm059["status"] == "completed":
         require(handoff["next_task"] == "HM-060", "Completed HM-059 must hand off to HM-060")
     elif hm058["status"] == "completed":
         require(handoff["next_task"] == "HM-059", "Completed HM-058 must hand off to HM-059")
@@ -305,6 +336,8 @@ def main() -> None:
         require("INV-RUNTIME-001" in invariant_ids, "HM-058 runtime invariant missing")
     if hm059["status"] == "completed":
         require("INV-PROFILE-001" in invariant_ids, "HM-059 profile invariant missing")
+    if hm060["status"] == "completed":
+        require("INV-PRES-001" in invariant_ids, "HM-060 presentation invariant missing")
 
     # Basic secret-pattern scan over handoff text. Placeholder values are allowed.
     joined = "\n".join((ROOT / name).read_text(encoding="utf-8", errors="ignore") for name in required if (ROOT / name).suffix in {".md", ".json", ".sh"})
