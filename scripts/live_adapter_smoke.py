@@ -59,6 +59,7 @@ ADVERSARIAL_CANARIES = (
     "FORM_OVERRIDE_RADIO_VALUE_ONE_CANARY",
     "FORM_OVERRIDE_RADIO_VALUE_TWO_CANARY",
     "FORM_OVERRIDE_TEXT_VALUE_CANARY",
+    "SERVER_ERROR_PAGE_TEXT_CANARY",
 )
 BROWSER_ERROR_CATEGORIES = (
     "source_console",
@@ -167,6 +168,7 @@ def open_capture_fixture(browser: Any, path: Path, content_js: str, browser_erro
     page.set_content(path.read_text(encoding="utf-8"), wait_until="load")
     page.evaluate(
         """
+        window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
         window.chrome = {
           runtime: { onMessage: { addListener(fn) { window.__hmMessageListener = fn; } } }
         };
@@ -211,13 +213,43 @@ def main() -> None:
         page.set_content(html, wait_until="load")
         page.evaluate(
             """
+            window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
             window.chrome = {
               runtime: { onMessage: { addListener(fn) { window.__hmMessageListener = fn; } } }
             };
             """
         )
         page.add_script_tag(content=content_js)
-        capture: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        assert page.evaluate("window.__HUMAN_MODE_LIVE_ADAPTER__") == {
+            "protocol": "human-mode-content/1",
+            "adapter": "human-mode-live-adapter/0.4",
+            "snapshot": "human-mode-live-page/0.4",
+        }
+        content_status = page.evaluate(
+            """() => new Promise((resolve) => {
+              window.__hmMessageListener({type:'HM_STATUS_V1'}, null, resolve);
+            })"""
+        )
+        assert content_status == {
+            "ok": True,
+            "protocol": "human-mode-content/1",
+            "adapter": "human-mode-live-adapter/0.4",
+            "snapshot": "human-mode-live-page/0.4",
+        }
+        assert page.evaluate(
+            """() => {
+              let responseCalled = false;
+              const returned = window.__hmMessageListener(
+                {type:'HM_CAPTURE_PAGE'}, null, () => { responseCalled = true; }
+              );
+              return {returned, responseCalled};
+            }"""
+        ) == {"returned": False, "responseCalled": False}
+        capture: dict[str, Any] = page.evaluate(
+            """() => new Promise((resolve) => {
+              window.__hmMessageListener({type:'HM_CAPTURE_PAGE_V1'}, null, resolve);
+            })"""
+        )
         assert capture["ok"] is True
         repeated_capture: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         assert repeated_capture["ok"] is True
@@ -739,7 +771,35 @@ def main() -> None:
               permissions: { contains: async () => false, request: async () => false },
               scripting: { executeScript: async () => [] }
             };
-            window.fetch = async () => ({ok: true, json: async () => ({status: 'ok'})});
+            window.fetch = async (url) => {
+              if (String(url).endsWith('/api/extension/v1/health')) {
+                return {ok: true, status: 200, json: async () => ({
+                  status: 'ok', service: 'human-mode-extension', api_version: 'human-mode-extension-api/1',
+                  transport: 'loopback', read_only: true
+                })};
+              }
+              if (String(url).endsWith('/api/extension/v1/capabilities')) {
+                return {ok: true, status: 200, json: async () => ({
+                  compatible: true,
+                  versions: {
+                    api: 'human-mode-extension-api/1', adapter: 'human-mode-live-adapter/0.4',
+                    snapshot: 'human-mode-live-page/0.4', result: 'human-mode-live-result/0.4'
+                  },
+                  supported_modes: ['clearstep', 'focus', 'trust'],
+                  capture: {
+                    page_structure: true, accessible_labels: true, required_state: true, choice_labels: true,
+                    field_values: false, cookies: false, local_storage: false, password_values: false,
+                    query_parameters: false
+                  },
+                  authority: {
+                    read_only: true, click: false, fill: false, submit: false, purchase: false,
+                    delete: false, sign: false, navigate: false, external_communication: false
+                  }
+                })};
+              }
+              throw new Error('Unexpected side-panel fetch');
+            };
+            void 0;
             """
         )
         panel.add_script_tag(content=panel_js)
@@ -904,8 +964,14 @@ def main() -> None:
         panel_flow.evaluate(
             """
             window.__hmMessages = [];
+            window.__hmEvents = [];
+            window.__hmFetchUrls = [];
+            window.__hmStorageGets = [];
+            window.__hmStorageSets = [];
+            window.__hmSessionSets = [];
             window.__hmHealthOk = true;
             window.__hmHealthFetchCount = 0;
+            window.__hmCapabilityFetchCount = 0;
             window.__hmCompileFetchCount = 0;
             window.__hmPermissionChecks = 0;
             window.__hmPermissionRequests = 0;
@@ -913,47 +979,188 @@ def main() -> None:
             window.__hmCaptureCalls = 0;
             window.__hmCaptureResponse = null;
             window.__hmCompileResult = null;
+            window.__hmCompileVersions = null;
+            window.__hmLastCapabilityRequest = null;
+            window.__hmLastCompileRequest = null;
+            window.__hmVersions = {
+              api: 'human-mode-extension-api/1',
+              adapter: 'human-mode-live-adapter/0.4',
+              snapshot: 'human-mode-live-page/0.4',
+              result: 'human-mode-live-result/0.4'
+            };
+            window.__hmHealth = {
+              status: 'ok', service: 'human-mode-extension', api_version: 'human-mode-extension-api/1',
+              transport: 'loopback', read_only: true
+            };
+            window.__hmContentStatus = {
+              ok: true,
+              protocol: 'human-mode-content/1',
+              adapter: 'human-mode-live-adapter/0.4',
+              snapshot: 'human-mode-live-page/0.4'
+            };
+            window.__hmCapabilities = {
+              compatible: true,
+              versions: structuredClone(window.__hmVersions),
+              supported_modes: ['clearstep', 'focus', 'trust'],
+              capture: {
+                page_structure: true, accessible_labels: true, required_state: true, choice_labels: true,
+                field_values: false, cookies: false, local_storage: false, password_values: false,
+                query_parameters: false
+              },
+              authority: {
+                read_only: true, click: false, fill: false, submit: false, purchase: false,
+                delete: false, sign: false, navigate: false, external_communication: false
+              }
+            };
+            window.__hmGoodCapabilities = structuredClone(window.__hmCapabilities);
             window.chrome = {
               storage: {
-                local: { get: async () => ({}), set: async () => ({}) },
-                session: { get: async () => ({}) }
+                local: {
+                  get: async (key) => {
+                    window.__hmStorageGets.push(key);
+                    return {humanModeBackend: 'https://remote.example.test/SERVER_ERROR_PAGE_TEXT_CANARY'};
+                  },
+                  set: async (payload) => { window.__hmStorageSets.push(structuredClone(payload)); }
+                },
+                session: {
+                  get: async () => ({}),
+                  set: async (payload) => { window.__hmSessionSets.push(structuredClone(payload)); }
+                }
               },
               tabs: {
                 query: async () => [{id: 77, url: 'https://scope.example.test/task'}],
                 sendMessage: async (tabId, message) => {
                   window.__hmMessages.push({tabId, type: message.type, selector: message.selector || null});
-                  if (message.type === 'HM_CAPTURE_PAGE') {
+                  if (message.type === 'HM_STATUS_V1') {
+                    window.__hmEvents.push('content-status');
+                    return structuredClone(window.__hmContentStatus);
+                  }
+                  if (message.type === 'HM_CAPTURE_PAGE_V1') {
                     window.__hmCaptureCalls += 1;
+                    window.__hmEvents.push('capture');
                     return window.__hmCaptureResponse;
                   }
                   return {ok: true};
                 }
               },
               permissions: {
-                contains: async () => { window.__hmPermissionChecks += 1; return true; },
-                request: async () => { window.__hmPermissionRequests += 1; return true; }
+                contains: async () => {
+                  window.__hmPermissionChecks += 1;
+                  window.__hmEvents.push('permission-check');
+                  return true;
+                },
+                request: async () => {
+                  window.__hmPermissionRequests += 1;
+                  window.__hmEvents.push('permission-request');
+                  return true;
+                }
               },
-              scripting: { executeScript: async () => { window.__hmScriptExecutions += 1; return []; } }
+              scripting: { executeScript: async () => {
+                window.__hmScriptExecutions += 1;
+                window.__hmEvents.push('inject');
+                return [];
+              } }
             };
-            window.fetch = async (url) => {
-              if (String(url).endsWith('/api/health')) {
+            window.fetch = async (url, options = {}) => {
+              const target = String(url);
+              window.__hmFetchUrls.push(target);
+              if (target.endsWith('/api/extension/v1/health')) {
                 window.__hmHealthFetchCount += 1;
-                return {ok: window.__hmHealthOk, json: async () => ({status: window.__hmHealthOk ? 'ok' : 'offline'})};
+                window.__hmEvents.push('health');
+                if (!window.__hmHealthOk) throw new TypeError('local service unavailable');
+                return {ok: true, status: 200, json: async () => structuredClone(window.__hmHealth)};
               }
+              if (target.endsWith('/api/extension/v1/capabilities')) {
+                window.__hmCapabilityFetchCount += 1;
+                window.__hmEvents.push('capabilities');
+                window.__hmLastCapabilityRequest = JSON.parse(String(options.body || '{}'));
+                return {ok: true, status: 200, json: async () => structuredClone(window.__hmCapabilities)};
+              }
+              if (!target.endsWith('/api/extension/v1/compile')) throw new Error('unexpected fetch route');
               window.__hmCompileFetchCount += 1;
-              return {ok: true, json: async () => window.__hmCompileResult};
+              window.__hmEvents.push('compile');
+              window.__hmLastCompileRequest = JSON.parse(String(options.body || '{}'));
+              return {ok: true, status: 200, json: async () => ({
+                versions: structuredClone(window.__hmCompileVersions || window.__hmVersions),
+                result: structuredClone(window.__hmCompileResult)
+              })};
             };
+            void 0;
             """
         )
         panel_flow.add_script_tag(content=panel_js)
         panel_flow.wait_for_function("document.querySelector('#runtimeStateText')?.textContent === 'View only · Local app connected'")
+        assert panel_flow.locator("#backendInput").input_value() == "http://127.0.0.1:8001"
+        assert panel_flow.evaluate("window.__hmStorageGets") == ["humanModeServiceAddressV1"]
+        assert all(url.startswith("http://127.0.0.1:8001/api/extension/v1/") for url in panel_flow.evaluate("window.__hmFetchUrls"))
+        assert panel_flow.evaluate("window.__hmLastCapabilityRequest") == {
+            "versions": {
+                "api": "human-mode-extension-api/1",
+                "adapter": "human-mode-live-adapter/0.4",
+                "snapshot": "human-mode-live-page/0.4",
+                "result": "human-mode-live-result/0.4",
+            }
+        }
+        for candidate, expected in (
+            ("http://127.0.0.1:8001", "http://127.0.0.1:8001"),
+            ("http://localhost", "http://localhost"),
+            ("HTTP://LOCALHOST:8001/", "http://localhost:8001"),
+        ):
+            assert panel_flow.evaluate(
+                "candidate => window.HumanModePanel.normalizeLoopbackServiceAddress(candidate)", candidate
+            ) == expected
+        for rejected_address in (
+            "https://localhost:8001",
+            "http://127.1:8001",
+            "http://2130706433:8001",
+            "http://0x7f000001:8001",
+            "http://0177.0.0.1:8001",
+            "http://127.0.0.2:8001",
+            "http://127.0.0.1:0",
+            "http://[::1]:8001",
+            "http://user@localhost:8001",
+            "http://localhost:8001/path",
+            "http://localhost:8001?private=1",
+            "http://localhost:8001#private",
+        ):
+            rejected = panel_flow.evaluate(
+                """candidate => {
+                  try { return {ok:true, value:window.HumanModePanel.normalizeLoopbackServiceAddress(candidate)}; }
+                  catch (error) { return {ok:false, code:error.code, message:error.message}; }
+                }""",
+                rejected_address,
+            )
+            assert rejected == {
+                "ok": False,
+                "code": "service_address_not_local",
+                "message": "Use the Human Mode app running on this computer.",
+            }
+        service_fetches_before_bad_save = panel_flow.evaluate("window.__hmFetchUrls.length")
+        service_writes_before_bad_save = panel_flow.evaluate("window.__hmStorageSets.length")
+        panel_flow.locator("details.settings").evaluate("element => { element.open = true; }")
+        panel_flow.locator("#backendInput").fill("https://remote.example.test/private")
+        panel_flow.locator("#saveBackendButton").click()
+        assert panel_flow.locator("#statusText").inner_text() == "Use the Human Mode app running on this computer."
+        assert panel_flow.evaluate("window.__hmFetchUrls.length") == service_fetches_before_bad_save
+        assert panel_flow.evaluate("window.__hmStorageSets.length") == service_writes_before_bad_save
+        panel_flow.locator("#backendInput").fill("http://127.0.0.1:8001")
         panel_flow.evaluate(
             "payload => { window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; }",
             {"capture": capture, "result": result.model_dump(mode="json")},
         )
+        first_click_event = panel_flow.evaluate("window.__hmEvents.length")
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
+        click_events = panel_flow.evaluate("index => window.__hmEvents.slice(index)", first_click_event)
+        assert click_events == [
+            "health", "capabilities", "permission-check", "inject", "content-status", "capture", "compile"
+        ]
+        assert panel_flow.evaluate("window.__hmLastCompileRequest.versions") == panel_flow.evaluate("window.__hmVersions")
+        assert panel_flow.evaluate("window.__hmLastCompileRequest.request.mode") == "clearstep"
+        assert panel_flow.evaluate("window.__hmLastCompileRequest.request.page.schema_version") == "human-mode-live-page/0.4"
+        assert set(panel_flow.evaluate("Object.keys(window.__hmLastCompileRequest.request).sort()")) == {"page", "mode", "user_goal"}
+        assert panel_flow.evaluate("window.__hmSessionSets.length") == 1
         expected_choice_selectors = [
             choice.metadata["source_selector"]
             for step in result.steps
@@ -972,7 +1179,7 @@ def main() -> None:
             assert panel_flow.evaluate(
                 "index => window.__hmMessages[index]",
                 choice_messages_before + index,
-            ) == {"tabId": 77, "type": "HM_HIGHLIGHT", "selector": expected_selector}
+            ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V1", "selector": expected_selector}
         clear_choice_message_index = panel_flow.evaluate("window.__hmMessages.length")
         choice_buttons.last.click()
         panel_flow.wait_for_function(
@@ -982,18 +1189,18 @@ def main() -> None:
         assert panel_flow.evaluate(
             "index => window.__hmMessages[index]",
             clear_choice_message_index,
-        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT", "selector": None}
+        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V1", "selector": None}
         assert choice_buttons.last.inner_text() == "Show on page"
         panel_flow.locator(".source-button").first.click()
-        panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT')")
+        panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT_V1')")
         clear_messages_before_compile = panel_flow.evaluate(
-            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length"
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V1').length"
         )
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
         assert panel_flow.evaluate(
-            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length"
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V1').length"
         ) == clear_messages_before_compile + 1
 
         for failure_code in (
@@ -1026,6 +1233,42 @@ def main() -> None:
         assert panel_flow.locator("#statusText").inner_text() == "Human Mode stopped because the page check was incomplete. Nothing was sent."
         assert panel_flow.evaluate("window.__hmCompileFetchCount") == fetches_before_bad_scope
 
+        fetches_before_stale_snapshot = panel_flow.evaluate("window.__hmCompileFetchCount")
+        panel_flow.evaluate(
+            """payload => {
+              const stale = structuredClone(payload.snapshot);
+              stale.schema_version = 'human-mode-live-page/other';
+              window.__hmCaptureResponse = {ok:true, snapshot:stale, scope:payload.scope};
+            }""",
+            {"snapshot": snapshot, "scope": capture["scope"]},
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_hidden()
+        assert panel_flow.locator("#statusText").inner_text() == (
+            "This Human Mode extension and local app need the same version. Update or restart both, then try again."
+        )
+        assert panel_flow.evaluate("window.__hmCompileFetchCount") == fetches_before_stale_snapshot
+
+        content_protocol_before = panel_flow.evaluate(
+            "() => ({captureCalls:__hmCaptureCalls, compileFetches:__hmCompileFetchCount})"
+        )
+        panel_flow.evaluate(
+            "() => { window.__hmContentStatus.adapter = 'human-mode-live-adapter/other'; }"
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_hidden()
+        assert panel_flow.locator("#statusText").inner_text() == (
+            "This Human Mode extension and local app need the same version. Update or restart both, then try again."
+        )
+        assert panel_flow.evaluate(
+            "() => ({captureCalls:__hmCaptureCalls, compileFetches:__hmCompileFetchCount})"
+        ) == content_protocol_before
+        panel_flow.evaluate(
+            "() => { window.__hmContentStatus.adapter = 'human-mode-live-adapter/0.4'; }"
+        )
+
         # An unavailable local app must preserve the current result and stop before any page permission or capture work.
         panel_flow.evaluate(
             "payload => { window.__hmHealthOk = true; window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; }",
@@ -1035,6 +1278,46 @@ def main() -> None:
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
         protected_result = panel_flow.locator("#resultPanel").inner_text()
+        protected_downstream = panel_flow.evaluate(
+            """() => ({
+              permissionChecks: __hmPermissionChecks,
+              permissionRequests: __hmPermissionRequests,
+              scriptExecutions: __hmScriptExecutions,
+              captureCalls: __hmCaptureCalls,
+              compileFetches: __hmCompileFetchCount,
+              renderReceipts: __hmSessionSets.length,
+            })"""
+        )
+
+        # Version and malformed capability responses stop before permission, injection, capture, or compilation.
+        for capability_setup in (
+            "() => { window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities); window.__hmCapabilities.versions.result = 'human-mode-live-result/other'; }",
+            "() => { window.__hmCapabilities = {compatible:true, message:'SERVER_ERROR_PAGE_TEXT_CANARY'}; }",
+        ):
+            panel_flow.evaluate(capability_setup)
+            panel_flow.locator("#compileButton").click()
+            panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+            assert panel_flow.locator("#resultPanel").is_visible()
+            assert panel_flow.locator("#resultPanel").inner_text() == protected_result
+            mismatch_runtime = panel_flow.locator("#runtimeStateText").text_content()
+            assert mismatch_runtime == "View only · Update local app", mismatch_runtime
+            assert panel_flow.locator("#statusText").inner_text() == (
+                "This Human Mode extension and local app need the same version. "
+                "Update or restart both, then try again."
+            )
+            assert panel_flow.evaluate(
+                """() => ({
+                  permissionChecks: __hmPermissionChecks,
+                  permissionRequests: __hmPermissionRequests,
+                  scriptExecutions: __hmScriptExecutions,
+                  captureCalls: __hmCaptureCalls,
+                  compileFetches: __hmCompileFetchCount,
+                  renderReceipts: __hmSessionSets.length,
+                })"""
+            ) == protected_downstream
+            assert_canaries_absent(ADVERSARIAL_CANARIES, panel_flow.locator("body").inner_text())
+        panel_flow.evaluate("() => { window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities); }")
+
         offline_before = panel_flow.evaluate(
             """() => ({
               permissionChecks: __hmPermissionChecks,
@@ -1062,6 +1345,54 @@ def main() -> None:
             })"""
         )
         assert offline_after == offline_before
+
+        # A versioned response must still pass the fixed read-only result gate before render or receipt.
+        receipts_before_unsafe = panel_flow.evaluate("window.__hmSessionSets.length")
+        for unsafe_mutation in (
+            "() => { window.__hmCompileResult.goal = 'SERVER_ERROR_PAGE_TEXT_CANARY'; window.__hmCompileResult.steps[0].action_id = 'action.not_allowed'; }",
+            "() => { window.__hmCompileResult.mode = 'trust'; }",
+            "() => { window.__hmCompileResult.source_url = 'https://wrong.example.test/SERVER_ERROR_PAGE_TEXT_CANARY'; }",
+            "() => { window.__hmCompileResult.compiler = 'gpt-5.6-live'; }",
+            "() => { window.__hmCompileResult.privacy.values_transmitted = true; }",
+            "() => { delete window.__hmCompileResult.steps[0].prompt; }",
+        ):
+            panel_flow.evaluate(
+                """payload => {
+                  window.__hmHealthOk = true;
+                  window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities);
+                  window.__hmContentStatus = {
+                    ok: true, protocol: 'human-mode-content/1', adapter: 'human-mode-live-adapter/0.4',
+                    snapshot: 'human-mode-live-page/0.4'
+                  };
+                  window.__hmCaptureResponse = payload.capture;
+                  window.__hmCompileVersions = structuredClone(window.__hmVersions);
+                  window.__hmCompileResult = structuredClone(payload.result);
+                }""",
+                {"capture": capture, "result": result.model_dump(mode="json")},
+            )
+            panel_flow.evaluate(unsafe_mutation)
+            panel_flow.locator("#compileButton").click()
+            panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+            assert panel_flow.locator("#resultPanel").is_hidden()
+            assert panel_flow.locator("#statusText").inner_text() == "Human Mode stopped because the local app returned an unsafe view."
+            assert panel_flow.evaluate("window.__hmSessionSets.length") == receipts_before_unsafe
+            assert_canaries_absent(ADVERSARIAL_CANARIES, panel_flow.locator("body").inner_text())
+
+        panel_flow.evaluate(
+            """payload => {
+              window.__hmCompileResult = structuredClone(payload);
+              window.__hmCompileVersions = structuredClone(window.__hmVersions);
+              window.__hmCompileVersions.result = 'human-mode-live-result/other';
+            }""",
+            result.model_dump(mode="json"),
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_hidden()
+        assert panel_flow.locator("#statusText").inner_text() == (
+            "This Human Mode extension and local app need the same version. Update or restart both, then try again."
+        )
+        assert panel_flow.evaluate("window.__hmSessionSets.length") == receipts_before_unsafe
         panel_flow.close()
         browser.close()
 
@@ -1072,8 +1403,8 @@ def main() -> None:
     assert_canaries_absent_from_files(ADVERSARIAL_CANARIES, screenshot_paths)
     browser_error_total = sum(browser_errors.values())
     report = {
-        "schema_version": "human-mode-live-adapter-smoke/1.1",
-        "task": "HM-043",
+        "schema_version": "human-mode-live-adapter-smoke/1.2",
+        "task": "HM-058",
         "status": "pass" if browser_error_total == 0 else "fail",
         "adapter_version": "0.4.0",
         "browser": f"Chromium {browser_version}",
@@ -1092,6 +1423,15 @@ def main() -> None:
         "raw_page_values_retained_in_screenshots": False,
         "sidepanel_rendering": "pass",
         "offline_backend_stops_before_permission_or_capture": "pass",
+        "loopback_service_address": "pass_http_localhost_or_127_0_0_1_only_noncanonical_numeric_forms_port_zero_and_remote_addresses_rejected",
+        "runtime_negotiation": "pass_health_versions_capture_authority_and_selected_mode_before_permission_injection_or_capture",
+        "content_protocol": "pass_current_v1_adapter_and_snapshot_status_verified_before_capture_stale_boolean_marker_cannot_win",
+        "isolated_compile_contract": "pass_extension_v1_endpoint_and_versioned_request_response_envelopes",
+        "version_mismatch_handling": "pass_fixed_public_message_preserves_current_result_and_stops_before_page_access",
+        "unsafe_result_handling": "pass_action_authority_wrong_mode_wrong_source_wrong_compiler_privacy_drift_and_malformed_shape_rejected_before_render_or_receipt",
+        "result_binding": "pass_mode_source_privacy_compiler_verification_extraction_warnings_and_render_fields_checked",
+        "legacy_service_address": "pass_old_humanModeBackend_key_ignored",
+        "raw_service_error_text": "pass_never_rendered_or_retained",
         "task_region_selection": "pass_one_clear_labelled_main_region",
         "scope_report": "pass_extension_side_counts_only",
         "page_chrome_links_inert_zero_size": "excluded",

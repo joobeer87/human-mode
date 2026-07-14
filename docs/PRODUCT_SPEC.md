@@ -220,7 +220,8 @@ The MVP does not provide:
 ### User ownership
 
 - Human Mode is launched from the browser toolbar or side panel, not a website-controlled disability bubble.
-- Arbitrary-site access is requested only after the user presses compile.
+- The exact loopback runtime contract is negotiated before arbitrary-site access is requested.
+- Arbitrary-site access is requested only after the user presses compile and the local runtime proves compatible zero-action authority.
 - The user states a goal or accepts a page-derived candidate goal.
 - Modes are selected by the user and never inferred from diagnosis.
 

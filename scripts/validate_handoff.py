@@ -86,6 +86,7 @@ def main() -> None:
         "codex/VALIDATION_MATRIX.json",
         "codex/HANDOFF_MANIFEST.json",
         "codex/PR_CHECKLIST.md",
+        "codex/HM-058_EVIDENCE.md",
         "docs/TARGET_ARCHITECTURE.md",
         "docs/THREAT_MODEL.md",
         "docs/READ_ONLY_PRESENTATION.md",
@@ -128,11 +129,16 @@ def main() -> None:
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 139, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 167, "Current-state test count mismatch")
     hm043 = tasks_by_id["HM-043"]
+    hm058 = tasks_by_id["HM-058"]
     if hm043["status"] == "completed":
-        require(tasks_by_id["HM-058"]["status"] == "ready", "Completed HM-043 must make HM-058 ready")
-        require(state["recommended_next_task"] == "HM-058", "Completed HM-043 must recommend HM-058")
+        require(hm058["status"] in {"ready", "in_progress", "completed"}, "Completed HM-043 must unlock HM-058")
+        if hm058["status"] == "completed":
+            require(tasks_by_id["HM-059"]["status"] == "ready", "Completed HM-058 must make HM-059 ready")
+            require(state["recommended_next_task"] == "HM-059", "Completed HM-058 must recommend HM-059")
+        else:
+            require(state["recommended_next_task"] == "HM-058", "Active HM-058 must remain the recommended task")
         require(
             state["validation"]["live_browser_harness"]["task_scope_cases"] == 32,
             "HM-043 browser-case count mismatch",
@@ -146,8 +152,11 @@ def main() -> None:
             "HM-043 must record its additive live schema change",
         )
         hm043_evidence = load("evidence/live_adapter_smoke.json")
-        require(hm043_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.1", "HM-043 evidence schema mismatch")
-        require(hm043_evidence.get("task") == "HM-043", "HM-043 evidence task mismatch")
+        require(
+            hm043_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.1", "human-mode-live-adapter-smoke/1.2"},
+            "Live-adapter evidence schema mismatch",
+        )
+        require(hm043_evidence.get("task") in {"HM-043", "HM-058"}, "Live-adapter evidence task mismatch")
         require(hm043_evidence.get("status") == "pass", "Completed HM-043 requires passing browser evidence")
         require(hm043_evidence.get("browser_error_total") == 0, "Completed HM-043 requires zero browser errors")
         require(hm043_evidence.get("errors") == [], "Completed HM-043 evidence must have no errors")
@@ -169,6 +178,30 @@ def main() -> None:
             }.issubset(hm043_cases),
             "HM-043 evidence is missing a required identity or grouping case",
         )
+    if hm058["status"] == "completed":
+        hm058_evidence = load("evidence/live_adapter_smoke.json")
+        require(hm058_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.2", "HM-058 evidence schema mismatch")
+        require(hm058_evidence.get("task") == "HM-058", "HM-058 evidence task mismatch")
+        require(hm058_evidence.get("status") == "pass", "Completed HM-058 requires passing browser evidence")
+        require(hm058_evidence.get("browser_error_total") == 0, "Completed HM-058 requires zero browser errors")
+        for field in (
+            "loopback_service_address",
+            "runtime_negotiation",
+            "content_protocol",
+            "isolated_compile_contract",
+            "version_mismatch_handling",
+            "unsafe_result_handling",
+            "result_binding",
+            "legacy_service_address",
+            "raw_service_error_text",
+        ):
+            require(str(hm058_evidence.get(field, "")).startswith("pass"), f"HM-058 evidence missing passing {field}")
+        runtime_state = state["validation"]["extension_runtime_boundary"]
+        require(runtime_state["status"] == "pass_hm058", "HM-058 runtime state mismatch")
+        require(runtime_state["product_route_count"] == 4, "HM-058 extension service must expose four product routes")
+        require(runtime_state["model_wording"] is False, "HM-058 extension service must disable model wording")
+        require(runtime_state["remote_addresses"] is False, "HM-058 extension service must reject remote addresses")
+        require(runtime_state["manifest_permissions_changed"] is False, "HM-058 must not change extension permissions")
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":
@@ -209,7 +242,9 @@ def main() -> None:
         handoff["next_task"] in selectable_ids,
         "Handoff next task must name the active task, or an existing ready task when none is active",
     )
-    if hm043["status"] == "completed":
+    if hm058["status"] == "completed":
+        require(handoff["next_task"] == "HM-059", "Completed HM-058 must hand off to HM-059")
+    elif hm043["status"] == "completed":
         require(handoff["next_task"] == "HM-058", "Completed HM-043 must hand off to HM-058")
     for path in handoff["required_reading"] + handoff["machine_contracts"]:
         require((ROOT / path).exists(), f"Handoff references missing path: {path}")
@@ -219,6 +254,8 @@ def main() -> None:
     require({"INV-PRIV-001", "INV-AUTH-001", "INV-SEM-001", "INV-EXT-001"}.issubset(invariant_ids), "Core validation invariants missing")
     if hm043["status"] == "completed":
         require({"INV-ID-001", "INV-GROUP-001"}.issubset(invariant_ids), "HM-043 identity/group invariants missing")
+    if hm058["status"] == "completed":
+        require("INV-RUNTIME-001" in invariant_ids, "HM-058 runtime invariant missing")
 
     # Basic secret-pattern scan over handoff text. Placeholder values are allowed.
     joined = "\n".join((ROOT / name).read_text(encoding="utf-8", errors="ignore") for name in required if (ROOT / name).suffix in {".md", ".json", ".sh"})

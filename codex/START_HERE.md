@@ -24,7 +24,7 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## Current strongest demo
 
-1. Re-run `python scripts/approved_live_demo_preflight.py`, then open the tested Bank of Canada currency-converter page in a fresh Chromium profile. Use `/demo/live` if the public preflight stops.
+1. Start the isolated extension service with `.\scripts\run_extension_service.ps1`, then re-run `python scripts/approved_live_demo_preflight.py` and open the tested Bank of Canada currency-converter page in a fresh Chromium profile. Use `/demo/live` if the public preflight stops.
 2. Open the real unpacked Human Mode side panel from the toolbar.
 3. Press **Make my view** and grant only the active origin.
 4. Show **Tested on July 13, 2026 — draft to check** and explain that the badge expires on July 27, 2026 or sooner if the page changes.
@@ -37,12 +37,12 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 ## P0 order
 
 1. Completed foundation: `HM-057` architecture, `HM-042` adversarial privacy, and `HM-043` stable identity and grouped controls.
-2. Next: `HM-058` isolates the loopback-first extension-facing read-only runtime and adds version negotiation.
-3. Then `HM-059` and `HM-060` add versioned supported-site profiles and clearer extension presentation.
+2. Completed runtime boundary: `HM-058` isolates the loopback-only extension service and negotiates versions plus zero-action authority before page access.
+3. Next: `HM-059` moves tested-page evidence into versioned supported-site profiles; `HM-060` follows with clearer extension presentation.
 4. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
 5. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
-HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability, and the unpacked journey has not been rerun on the current HM-043 capture code. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
+HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability, and the unpacked journey has not been rerun on the current HM-058 source. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
 
 ## What not to do
 

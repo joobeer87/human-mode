@@ -1,7 +1,34 @@
 (() => {
-  class UserMessage extends Error {}
+  class UserMessage extends Error {
+    constructor(message, code) {
+      super(message);
+      this.name = "UserMessage";
+      this.code = code;
+    }
+  }
+  const SERVICE_ADDRESS_KEY = "humanModeServiceAddressV1";
+  const DEFAULT_SERVICE_ADDRESS = "http://127.0.0.1:8001";
+  const VERSION_MISMATCH_MESSAGE = "This Human Mode extension and local app need the same version. Update or restart both, then try again.";
+  const LOCAL_ADDRESS_MESSAGE = "Use the Human Mode app running on this computer.";
+  const COMPILE_FAILURE_MESSAGE = "Human Mode could not make this view. Try again.";
+  const UNSAFE_RESULT_MESSAGE = "Human Mode stopped because the local app returned an unsafe view.";
+  const CONTENT_PROTOCOL = "human-mode-content/1";
+  const CONTRACT_VERSIONS = Object.freeze({
+    api: "human-mode-extension-api/1",
+    adapter: "human-mode-live-adapter/0.4",
+    snapshot: "human-mode-live-page/0.4",
+    result: "human-mode-live-result/0.4",
+  });
   const $ = (selector) => document.querySelector(selector);
-  const state = { result: null, scope: null, tabId: null, backend: "http://127.0.0.1:8000", backendConnected: null, highlightedSourceButton: null };
+  const state = {
+    result: null,
+    scope: null,
+    tabId: null,
+    serviceAddress: DEFAULT_SERVICE_ADDRESS,
+    serviceConnected: null,
+    capabilities: null,
+    highlightedSourceButton: null,
+  };
   const elements = {
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
     goal: $("#goalInput"), backend: $("#backendInput"), saveBackend: $("#saveBackendButton"),
@@ -23,23 +50,113 @@
       checking: "View only · Checking local app",
       connected: "View only · Local app connected",
       offline: "View only · Start local app",
+      incompatible: "View only · Update local app",
     };
-    state.backendConnected = connection === "connected" ? true : connection === "offline" ? false : null;
+    state.serviceConnected = connection === "connected" ? true : connection === "offline" ? false : null;
     if (elements.runtime) elements.runtime.dataset.connection = connection;
     text(elements.runtimeText, messages[connection] || messages.checking);
   };
+
+  const hasExactKeys = (candidate, expected) => {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
+    const actual = Object.keys(candidate).sort();
+    const wanted = [...expected].sort();
+    return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+  };
+
+  const normalizeLoopbackServiceAddress = (value) => {
+    try {
+      const raw = String(value || "").trim();
+      if (!/^http:\/\/(?:localhost|127\.0\.0\.1)(?::[1-9]\d{0,4})?\/?$/i.test(raw)) {
+        throw new Error("not-local");
+      }
+      const parsed = new URL(raw);
+      if (parsed.protocol !== "http:"
+        || !["localhost", "127.0.0.1"].includes(parsed.hostname)
+        || parsed.username
+        || parsed.password
+        || parsed.pathname !== "/"
+        || parsed.search
+        || parsed.hash) {
+        throw new Error("not-local");
+      }
+      return parsed.origin;
+    } catch {
+      throw new UserMessage(LOCAL_ADDRESS_MESSAGE, "service_address_not_local");
+    }
+  };
+
+  const versionsMatch = (candidate) => hasExactKeys(candidate, Object.keys(CONTRACT_VERSIONS))
+    && Object.entries(CONTRACT_VERSIONS).every(([key, value]) => candidate[key] === value);
+
+  const compatibleCapabilities = (candidate) => {
+    if (!hasExactKeys(candidate, ["compatible", "versions", "supported_modes", "capture", "authority"])) return false;
+    if (candidate.compatible !== true || !versionsMatch(candidate.versions)) return false;
+    if (!Array.isArray(candidate.supported_modes)
+      || !["clearstep", "focus", "trust"].every((item) => candidate.supported_modes.includes(item))) return false;
+    if (!hasExactKeys(candidate.capture, [
+      "page_structure", "accessible_labels", "required_state", "choice_labels", "field_values",
+      "cookies", "local_storage", "password_values", "query_parameters",
+    ])) return false;
+    if (!["page_structure", "accessible_labels", "required_state", "choice_labels"]
+      .every((key) => candidate.capture[key] === true)) return false;
+    if (!["field_values", "cookies", "local_storage", "password_values", "query_parameters"]
+      .every((key) => candidate.capture[key] === false)) return false;
+    if (!hasExactKeys(candidate.authority, [
+      "read_only", "click", "fill", "submit", "purchase", "delete", "sign", "navigate", "external_communication",
+    ])) return false;
+    return candidate.authority.read_only === true
+      && ["click", "fill", "submit", "purchase", "delete", "sign", "navigate", "external_communication"]
+        .every((key) => candidate.authority[key] === false);
+  };
+
+  const readContractJson = async (response) => {
+    try {
+      return await response.json();
+    } catch {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_contract_malformed");
+    }
+  };
+
   const checkBackend = async () => {
     setRuntimeState("checking");
+    state.capabilities = null;
     try {
-      const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/health`, {
+      state.serviceAddress = normalizeLoopbackServiceAddress(state.serviceAddress);
+      const healthResponse = await fetch(`${state.serviceAddress}/api/extension/v1/health`, {
         method: "GET",
         headers: { accept: "application/json" },
         cache: "no-store",
       });
-      if (!response.ok) throw new Error("Local app unavailable");
+      if (!healthResponse.ok) throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_health_mismatch");
+      const health = await readContractJson(healthResponse);
+      if (!hasExactKeys(health, ["status", "service", "api_version", "transport", "read_only"])
+        || health.status !== "ok"
+        || health.service !== "human-mode-extension"
+        || health.api_version !== CONTRACT_VERSIONS.api
+        || health.transport !== "loopback"
+        || health.read_only !== true) {
+        throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_health_mismatch");
+      }
+      const capabilityResponse = await fetch(`${state.serviceAddress}/api/extension/v1/capabilities`, {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ versions: CONTRACT_VERSIONS }),
+      });
+      if (!capabilityResponse.ok) throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_version_mismatch");
+      const capabilities = await readContractJson(capabilityResponse);
+      if (!compatibleCapabilities(capabilities)) {
+        throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_version_mismatch");
+      }
+      state.capabilities = capabilities;
       setRuntimeState("connected");
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UserMessage) {
+        setRuntimeState(error.code === "service_address_not_local" ? "offline" : "incompatible");
+        throw error;
+      }
       setRuntimeState("offline");
       return false;
     }
@@ -168,7 +285,7 @@
 
   const clearResult = async () => {
     if (state.highlightedSourceButton && state.tabId) {
-      try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" }); } catch { /* The old page may no longer exist. */ }
+      try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" }); } catch { /* The old page may no longer exist. */ }
     }
     state.result = null;
     state.scope = null;
@@ -254,14 +371,14 @@
             showChoice.addEventListener("click", async () => {
               try {
                 if (state.highlightedSourceButton === showChoice) {
-                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" });
+                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" });
                   if (cleared?.ok) {
                     resetHighlightedSourceButton();
                     setStatus("The highlight was removed from the original page.");
                     return;
                   }
                 }
-                const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: choiceSelector });
+                const response = await sendToTab({ type: "HM_HIGHLIGHT_V1", selector: choiceSelector });
                 if (response?.ok) {
                   resetHighlightedSourceButton();
                   text(showChoice, "Remove highlight");
@@ -284,14 +401,14 @@
       source.addEventListener("click", async () => {
         try {
           if (state.highlightedSourceButton === source) {
-            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" });
+            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" });
             if (cleared?.ok) {
               resetHighlightedSourceButton();
               setStatus("The highlight was removed from the original page.");
               return;
             }
           }
-          const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: step.metadata?.source_selector });
+          const response = await sendToTab({ type: "HM_HIGHLIGHT_V1", selector: step.metadata?.source_selector });
           if (response?.ok) {
             resetHighlightedSourceButton();
             text(source, "Remove highlight");
@@ -367,7 +484,20 @@
       if (!granted) throw new UserMessage("Page access was not allowed. Human Mode read nothing.");
     }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
-    const response = await chrome.tabs.sendMessage(tab.id, { type: "HM_CAPTURE_PAGE" });
+    let contentStatus;
+    try {
+      contentStatus = await chrome.tabs.sendMessage(tab.id, { type: "HM_STATUS_V1" });
+    } catch {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "content_protocol_mismatch");
+    }
+    if (!hasExactKeys(contentStatus, ["ok", "protocol", "adapter", "snapshot"])
+      || contentStatus.ok !== true
+      || contentStatus.protocol !== CONTENT_PROTOCOL
+      || contentStatus.adapter !== CONTRACT_VERSIONS.adapter
+      || contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot) {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "content_protocol_mismatch");
+    }
+    const response = await chrome.tabs.sendMessage(tab.id, { type: "HM_CAPTURE_PAGE_V1" });
     if (!response?.ok || !response.snapshot) {
       const message = ({
         no_main_task_region: "Human Mode could not find one clear task in the main part of this page. Nothing was sent.",
@@ -384,10 +514,74 @@
       })[response?.code] || "Human Mode could not read this page safely. Nothing was sent.";
       throw new UserMessage(message);
     }
+    if (response.snapshot.schema_version !== CONTRACT_VERSIONS.snapshot) {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "snapshot_version_mismatch");
+    }
     if (!isCountOnlyScope(response.scope)) {
       throw new UserMessage("Human Mode stopped because the page check was incomplete. Nothing was sent.");
     }
     return { snapshot: response.snapshot, scope: response.scope };
+  };
+
+  const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0;
+
+  const isSafeReadOnlyResult = (result, selectedMode, sourceUrl) => result
+    && typeof result === "object"
+    && !Array.isArray(result)
+    && typeof result.goal === "string"
+    && result.goal.trim().length > 0
+    && result.mode === selectedMode
+    && result.source_url === sourceUrl
+    && result.read_only === true
+    && result.compiler === "deterministic-live"
+    && result.privacy?.values_transmitted === false
+    && result.verification?.passed === true
+    && Array.isArray(result.verification?.checks)
+    && result.verification.checks.length > 0
+    && result.verification.checks.every((check) => check?.passed === true)
+    && isNonNegativeInteger(result.extraction?.required_controls)
+    && isNonNegativeInteger(result.extraction?.optional_controls)
+    && isNonNegativeInteger(result.extraction?.source_links)
+    && Array.isArray(result.warnings)
+    && result.warnings.every((warning) => typeof warning === "string")
+    && Array.isArray(result.steps)
+    && result.steps.length > 0
+    && result.steps.every((step) => step
+      && typeof step === "object"
+      && typeof step.title === "string"
+      && step.title.trim().length > 0
+      && typeof step.prompt === "string"
+      && step.prompt.trim().length > 0
+      && typeof step.required === "boolean"
+      && typeof step.risk === "string"
+      && Array.isArray(step.choices)
+      && step.action_id === null
+      && step.metadata?.read_only === true
+      && typeof step.metadata?.source_selector === "string"
+      && step.metadata.source_selector.length > 0);
+
+  const compileSnapshot = async (snapshot, selectedMode, userGoal) => {
+    const response = await fetch(`${state.serviceAddress}/api/extension/v1/compile`, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({
+        versions: CONTRACT_VERSIONS,
+        request: { page: snapshot, mode: selectedMode, user_goal: userGoal || null },
+      }),
+    });
+    if (response.status === 409) {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_version_mismatch");
+    }
+    if (!response.ok) throw new UserMessage(COMPILE_FAILURE_MESSAGE, "compile_rejected");
+    const envelope = await readContractJson(response);
+    if (!hasExactKeys(envelope, ["versions", "result"]) || !versionsMatch(envelope.versions)) {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "result_version_mismatch");
+    }
+    if (!isSafeReadOnlyResult(envelope.result, selectedMode, snapshot.url)) {
+      throw new UserMessage(UNSAFE_RESULT_MESSAGE, "unsafe_compile_result");
+    }
+    return envelope.result;
   };
 
   const compile = async () => {
@@ -397,58 +591,46 @@
         setStatus("Start the local Human Mode app before making this view. Nothing was read.", "error");
         return;
       }
+      const selectedMode = mode();
+      if (!state.capabilities?.supported_modes?.includes(selectedMode)) {
+        throw new UserMessage(VERSION_MISMATCH_MESSAGE, "unsupported_runtime_mode");
+      }
       await clearResult();
       setStatus("Reading visible text and labels in one part of the page…");
       const { snapshot, scope } = await captureCurrentPage();
       setStatus("Checking each item against the page…");
-      const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/live/compile`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ page: snapshot, mode: mode(), user_goal: elements.goal.value.trim() || null, prefer_live_ai: false }),
-      });
-      if (!response.ok) throw new UserMessage("Human Mode could not make this view. Try again or check the service address.");
-      const result = await response.json();
+      const result = await compileSnapshot(snapshot, selectedMode, elements.goal.value.trim());
       renderResult(result, scope, snapshot.url);
       await recordRenderReceipt(result);
     } catch (error) {
-      setStatus(error instanceof UserMessage ? error.message : "Human Mode could not make this view. Try again or check the service address.", "error");
+      setStatus(error instanceof UserMessage ? error.message : COMPILE_FAILURE_MESSAGE, "error");
     } finally { elements.compile.disabled = false; }
   };
 
   const loadBackend = async () => {
     try {
       if (globalThis.chrome?.storage?.local) {
-        const stored = await chrome.storage.local.get("humanModeBackend");
-        state.backend = stored.humanModeBackend || state.backend;
-      } else state.backend = localStorage.getItem("humanModeBackend") || state.backend;
+        const stored = await chrome.storage.local.get(SERVICE_ADDRESS_KEY);
+        state.serviceAddress = normalizeLoopbackServiceAddress(stored[SERVICE_ADDRESS_KEY] || DEFAULT_SERVICE_ADDRESS);
+      } else {
+        state.serviceAddress = normalizeLoopbackServiceAddress(localStorage.getItem(SERVICE_ADDRESS_KEY) || DEFAULT_SERVICE_ADDRESS);
+      }
     } catch { /* Keep deterministic localhost default. */ }
-    elements.backend.value = state.backend;
+    elements.backend.value = state.serviceAddress;
   };
 
   const saveBackend = async () => {
-    const candidate = elements.backend.value.trim().replace(/\/$/, "");
     try {
-      const parsed = new URL(candidate);
-      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
-      state.backend = candidate;
-      if (globalThis.chrome?.storage?.local) await chrome.storage.local.set({ humanModeBackend: candidate });
-      else localStorage.setItem("humanModeBackend", candidate);
+      const candidate = normalizeLoopbackServiceAddress(elements.backend.value);
+      state.serviceAddress = candidate;
+      elements.backend.value = candidate;
+      if (globalThis.chrome?.storage?.local) await chrome.storage.local.set({ [SERVICE_ADDRESS_KEY]: candidate });
+      else localStorage.setItem(SERVICE_ADDRESS_KEY, candidate);
       const connected = await checkBackend();
       setStatus(connected ? "Local app address saved and connected." : "Local app address saved, but the app is not available.", connected ? "success" : "error");
-    } catch { setStatus("Enter a valid http or https service address.", "error"); }
-  };
-
-  const preview = async () => {
-    if (!new URLSearchParams(location.search).has("preview")) return;
-    try {
-      setStatus("Loading the sample page view…");
-      const snapshot = await fetch("/api/live/sample").then((response) => response.json());
-      const result = await fetch("/api/live/compile", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ page: snapshot, mode: "clearstep", user_goal: "Apply for a reduced-fee recreation pass", prefer_live_ai: false }),
-      }).then((response) => response.json());
-      renderResult(result);
-    } catch { setStatus("The sample view could not be loaded.", "error"); }
+    } catch (error) {
+      setStatus(error instanceof UserMessage ? error.message : LOCAL_ADDRESS_MESSAGE, "error");
+    }
   };
 
   elements.compile?.addEventListener("click", compile);
@@ -457,6 +639,23 @@
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
-  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, checkBackend, isCountOnlyScope, trustLabelFor, trustNoteFor, matchesTestedPageFingerprint });
-  loadBackend().then(async () => { await checkBackend(); await preview(); });
+  window.HumanModePanel = Object.freeze({
+    renderResult,
+    setStatus,
+    clearResult,
+    checkBackend,
+    isCountOnlyScope,
+    trustLabelFor,
+    trustNoteFor,
+    matchesTestedPageFingerprint,
+    normalizeLoopbackServiceAddress,
+    versionsMatch,
+  });
+  loadBackend().then(async () => {
+    try {
+      await checkBackend();
+    } catch (error) {
+      setStatus(error instanceof UserMessage ? error.message : "The local Human Mode app is not available.", "error");
+    }
+  });
 })();

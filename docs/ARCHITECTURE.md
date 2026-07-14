@@ -44,7 +44,7 @@ The controlled runtime can use synthetic graphs and documents. The v0.4 live ada
 - **Browser extension:** canonical live production pilot with zero action authority.
 - **Studio:** synthetic website-team concept, not a live analytics service.
 
-The current FastAPI application serves these surfaces together for local review. The target architecture narrows the extension-facing service to read-only endpoints and keeps demo transaction controls out of the live renderer. See `TARGET_ARCHITECTURE.md`.
+The showcase FastAPI application serves the controlled demo and its synthetic routes. A separately exported loopback application serves the browser extension through four versioned read-only routes only. It has no demo, action, support, receipt, Studio, static-file, or API-documentation route. See `TARGET_ARCHITECTURE.md`.
 
 ## Authority model
 
@@ -266,6 +266,16 @@ Live node IDs combine a readable source identity with a deterministic source has
 Source order and mode-specific presentation order remain explicit, neutral step metadata. Candidate live graphs keep `edges=[]` and node `dependencies=[]`; adjacency never creates an inferred `requires` relation or prerequisite.
 
 Selection evidence remains in the extension as integer counts only: regions checked, candidates and main areas considered, controls checked, and controls left out. The API receives the strict `LivePageSnapshot`; no field values or checked state enter the group contract.
+
+### Extension runtime contract
+
+`human_mode/live_service.py` exports the extension runtime separately from `human_mode/api.py`. The side panel accepts only an exact HTTP `127.0.0.1` or `localhost` service root and uses the isolated runtime on port 8001 by default. It checks health, then negotiates exact API, adapter, snapshot, and result versions plus the zero-action authority contract before any Chrome origin permission request, content-script injection, page capture, or compilation.
+
+The compile request repeats those versions and carries only the strict page snapshot, selected mode, and optional goal. It cannot request model wording, pass a supporter passport, store answers, or name an action. The runtime constructs deterministic compilation with model use disabled. Validation, version, compile, route, and unexpected failures use allowlisted codes and fixed messages without echoing rejected input or captured page content.
+
+The panel renders only an exact-version response whose verification passed, whose result remains read-only, and whose steps all have `action_id=null` and `metadata.read_only=true`. A fresh negotiation runs for every **Make my view** action so a changed or stale service cannot reuse an earlier handshake.
+
+The injected adapter also has a versioned content protocol. After current `content.js` is injected, the panel sends a side-effect-free status message and checks the content protocol, adapter version, and snapshot version before sending the versioned capture message. Versioned capture and highlight message names prevent an older retained listener from winning after an extension reload. A future content-adapter contract change must bump this protocol.
 
 ### Live authority contract
 

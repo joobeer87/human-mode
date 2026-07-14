@@ -89,3 +89,9 @@
 **Decision:** autonomous work uses finite tasks, tests, commits, and stopped processes rather than keeping a browser, server, or job running for the duration of the operator's absence.
 
 **Reason:** checkpointed work is easier to review and roll back, prevents one failure from contaminating later tasks, and avoids unnecessary heat and resource use.
+
+## ADR-016 — Separate negotiated extension runtime
+
+**Decision:** export the read-only extension API as a separate four-route loopback application. Negotiate exact API, adapter, snapshot, and result versions plus zero-action authority before requesting website access. Keep deterministic compilation only on this surface.
+
+**Reason:** a server being reachable does not prove that it understands the extension contract or preserves the read-only boundary. A narrow service prevents controlled demo actions, support previews, receipts, Studio routes, and optional model processing from becoming part of the live pilot contract. The showcase remains a separate local application.

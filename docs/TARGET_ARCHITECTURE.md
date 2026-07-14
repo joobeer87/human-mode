@@ -16,7 +16,14 @@ The extension is the canonical production pilot. The demo is the clearest visual
 ## Current v0.4 flow
 
 ```text
-explicit toolbar action
+open extension side panel
+        │
+        ▼
+loopback health and protocol negotiation
+adapter · snapshot · result · read-only authority
+        │
+        ▼
+explicit Make my view action
         │
         ▼
 exact-origin permission request
@@ -29,7 +36,7 @@ strict LivePageSnapshot
 labels and bounded visible text; no field values
         │
         ▼
-local FastAPI live compile route
+isolated loopback extension runtime
         │
         ▼
 candidate ActionGraph and read-only steps
@@ -46,18 +53,18 @@ The original website remains the source of truth and the only place where the us
 ## Current risks to resolve
 
 1. Bounded paragraphs, list items, notices, and legends still create a visible-text privacy surface even though field values are never read.
-2. The side panel can currently save any HTTP or HTTPS compiler address. The normal pilot should be loopback-only until remote processing has a separate consent and security decision.
-3. The controlled demo routes and live read-only route share one FastAPI application. The extension-facing contract should be smaller than the showcase contract.
-4. Tested-page evidence is embedded in presentation JavaScript instead of a versioned profile.
-5. DOM order is currently used as a step sequence and can be mistaken for a real semantic dependency.
-6. Controls without durable source identity can change IDs when nearby markup changes.
-7. English keyword inference is useful for a candidate view but is not authoritative transaction meaning.
+2. The isolated runtime is still a developer-run Python process. Packaging, updates, authentication against other local callers, and a production topology remain an explicit `HM-061` decision.
+3. Tested-page evidence is embedded in presentation JavaScript instead of a versioned profile.
+4. English keyword inference is useful for a candidate view but is not authoritative transaction meaning.
 
 These are architecture risks, not permission to expand capture or authority.
 
 ## Target flow
 
 ```text
+loopback protocol and authority negotiation
+                  │
+                  ▼
 user gesture and exact-origin permission
                   │
                   ▼
@@ -129,14 +136,16 @@ Provides one canonical renderer contract for ClearStep, Focus, Trust, and future
 
 ### Extension-facing API
 
-The normal pilot should expose only:
+The normal pilot exports a separate FastAPI application with documentation routes disabled. It exposes only:
 
-- health and compatible API version;
-- read-only capabilities and supported modes;
-- supported-site profile metadata;
-- strict read-only compilation.
+- `GET /api/extension/v1/health`;
+- `POST /api/extension/v1/capabilities` for exact API, adapter, snapshot, and result version negotiation plus read-only authority;
+- `GET /api/extension/v1/profiles` for supported-site metadata;
+- `POST /api/extension/v1/compile` for strict deterministic read-only compilation.
 
 Controlled scenario actions, support previews, receipts, Studio analytics, and fixture manifests belong to the showcase application, not the extension-facing contract.
+
+The panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots. It negotiates on every **Make my view** action before asking Chrome for website access. The compile envelope omits model wording, passports, answers, and commands; the service constructs a deterministic `LiveCompileRequest` with model use disabled. A response is rendered only when versions match, verification passes, the result is read-only, and every step has no action ID.
 
 ## Trust states
 
@@ -153,13 +162,14 @@ Controlled scenario actions, support previews, receipts, Studio analytics, and f
 
 For the production pilot:
 
-1. Capture begins only after a visible user action and exact-origin permission.
-2. The extension builds one bounded snapshot in memory.
-3. The snapshot goes only to the configured loopback compiler.
-4. The compiler returns a read-only result without storing page contents.
-5. The side panel keeps only the current result needed for display.
-6. Closing or replacing the result removes its in-memory source mapping.
-7. Logs and evidence contain counts, status, fixture canaries, and test metadata, not captured page text.
+1. The panel validates the exact loopback service root and negotiates protocol versions and zero-action authority without page content.
+2. Capture begins only after a visible user action, a successful fresh negotiation, and exact-origin permission.
+3. The extension builds one bounded snapshot in memory.
+4. The snapshot goes only to the loopback extension runtime.
+5. The deterministic compiler returns a read-only result without storing page contents.
+6. The side panel keeps only the current result needed for display.
+7. Closing or replacing the result removes its in-memory source mapping.
+8. Logs and evidence contain counts, status, fixture canaries, and test metadata, not captured page text.
 
 Any remote service, persistence, telemetry, or aggregate reporting needs a new architecture decision, privacy review, public explanation, and tests before implementation.
 

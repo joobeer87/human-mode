@@ -62,6 +62,17 @@ An earlier temporary execution directory was cleared during a sandbox reset. Rel
 
 The optional live GPT-5.6 adapter is implemented but not live-smoke-tested because validation used no external API key. Deterministic compiler, verifier, action, API, desktop, mobile, evidence, cinematic, and capture paths are covered.
 
+## HM-058 — isolated read-only extension runtime
+
+- Exported a separate FastAPI application with four versioned read-only routes and no showcase, action, support, receipt, Studio, static, or documentation route.
+- Restricted saved service roots to exact HTTP `127.0.0.1` or `localhost` and moved the default isolated service to port 8001.
+- Added fresh health, version, capture, mode, and zero-action negotiation before origin permission, script injection, or capture.
+- Removed model wording, passport, answer, and command fields from the extension compile envelope and forced deterministic local compilation.
+- Added fixed typed error responses without rejected input, page content, or raw exception text.
+- Added service-side and panel-side gates for request-bound, privacy-safe, verified, read-only, action-free results.
+- Removed the production side-panel preview branch that depended on showcase routes.
+- Added fixed-loopback launchers, a stronger Windows readiness helper, 28 focused service tests, and serverless browser evidence for negotiation ordering and unsafe-result refusal.
+
 ## HM-052 — supervised PicturePath concept
 
 - Replaced the former five-step child transaction-style flow with three short steps: choose, understand **Ask only**, and ask a grown-up.

@@ -21,16 +21,16 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 | HM-055 | P0 | Completed | extension-delivery | Make normal-Chrome extension setup explicit and reviewable |
 | HM-056 | P1 | Completed | public-experience | Compact desktop pages without reducing text size |
 | HM-057 | P0 | Completed | architecture-foundation | Lock the long-term architecture and autonomous roadmap |
-| HM-058 | P0 | Ready | runtime-boundary | Isolate the extension-facing read-only runtime |
-| HM-059 | P1 | Planned | supported-site-profiles | Create a versioned supported-site profile registry |
+| HM-058 | P0 | Completed | runtime-boundary | Isolate the extension-facing read-only runtime |
+| HM-059 | P1 | Ready | supported-site-profiles | Create a versioned supported-site profile registry |
 | HM-060 | P1 | Planned | extension-presentation | Bring demo clarity to the read-only extension |
 | HM-061 | P1 | Planned | architecture-spike | Decide the production runtime topology |
 
 ## Current dependency order
 
 1. Use completed HM-042 privacy hardening and HM-043 stable identity/grouping as the regression floor.
-2. Complete HM-058 runtime isolation and version negotiation next.
-3. Complete HM-059 supported-site profiles, then HM-060 extension presentation.
+2. Keep completed HM-058 runtime isolation and version negotiation as the service regression floor.
+3. Complete HM-059 supported-site profiles next, then HM-060 extension presentation.
 4. Keep HM-047 available as a separate documentation lane that still needs qualified external review.
 5. Start HM-045 manifest fusion only while privacy, identity, and provenance foundations remain green.
 6. Keep HM-044 blocked until explicit API authorization.

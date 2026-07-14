@@ -57,7 +57,22 @@ def main() -> None:
     require(".submit(" not in content and "requestSubmit(" not in content, "Content adapter must not submit forms")
     require("cookies" in content and "local storage" in content, "Privacy boundary must be explicit in capture output")
     require("value:" not in content, "Captured element payload must not contain a value property")
-    require("HM_CAPTURE_PAGE" in content and "HM_HIGHLIGHT" in content, "Capture and source-highlight contracts are required")
+    for phrase in (
+        'const CONTENT_PROTOCOL = "human-mode-content/1"',
+        'const ADAPTER_VERSION = "human-mode-live-adapter/0.4"',
+        'const SNAPSHOT_VERSION = "human-mode-live-page/0.4"',
+        "installedAdapter?.protocol === CONTENT_PROTOCOL",
+        "installedAdapter?.adapter === ADAPTER_VERSION",
+        "installedAdapter?.snapshot === SNAPSHOT_VERSION",
+        'message?.type === "HM_STATUS_V1"',
+        'message?.type === "HM_CAPTURE_PAGE_V1"',
+        'message?.type === "HM_HIGHLIGHT_V1"',
+        'message?.type === "HM_CLEAR_HIGHLIGHT_V1"',
+        "schema_version: SNAPSHOT_VERSION",
+    ):
+        require(phrase in content, f"Versioned content protocol is missing: {phrase}")
+    for old_message in ('"HM_CAPTURE_PAGE"', '"HM_HIGHLIGHT"', '"HM_CLEAR_HIGHLIGHT"'):
+        require(old_message not in content, f"Old content message can race the versioned adapter: {old_message}")
     require("MAX = { headings: 40, textBlocks: 100, elements: 40 }" in content, "One task region must stop at 40 controls")
     for phrase in (
         "main, [role='main']",
@@ -112,6 +127,9 @@ def main() -> None:
         "visible text and labels in one part of the page",
         "tries to find",
         "View only · Checking local app",
+        "Local Human Mode app address",
+        "http://127.0.0.1:8001",
+        "This must be the Human Mode app running on this computer.",
     ):
         require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
     require("Human Mode finds the information" not in panel_html, "Draft wording must not claim that Human Mode always finds the right information")
@@ -127,9 +145,66 @@ def main() -> None:
         "0 website actions used",
         "View only · Local app connected",
         "View only · Start local app",
+        "View only · Update local app",
         "Start the local Human Mode app before making this view. Nothing was read.",
+        "Use the Human Mode app running on this computer.",
+        "This Human Mode extension and local app need the same version. Update or restart both, then try again.",
+        "Human Mode stopped because the local app returned an unsafe view.",
     ):
         require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
+    for phrase in (
+        'const SERVICE_ADDRESS_KEY = "humanModeServiceAddressV1"',
+        'const DEFAULT_SERVICE_ADDRESS = "http://127.0.0.1:8001"',
+        'api: "human-mode-extension-api/1"',
+        'adapter: "human-mode-live-adapter/0.4"',
+        'snapshot: "human-mode-live-page/0.4"',
+        'result: "human-mode-live-result/0.4"',
+        r"/^http:\/\/(?:localhost|127\.0\.0\.1)(?::[1-9]\d{0,4})?\/?$/i.test(raw)",
+        'parsed.protocol !== "http:"',
+        '["localhost", "127.0.0.1"].includes(parsed.hostname)',
+        "parsed.username",
+        "parsed.password",
+        'parsed.pathname !== "/"',
+        "parsed.search",
+        "parsed.hash",
+        "/api/extension/v1/health",
+        "/api/extension/v1/capabilities",
+        "/api/extension/v1/compile",
+        "body: JSON.stringify({ versions: CONTRACT_VERSIONS })",
+        "versions: CONTRACT_VERSIONS",
+        "request: { page: snapshot, mode: selectedMode, user_goal: userGoal || null }",
+        "candidate.authority.read_only === true",
+        "candidate.capture[key] === false",
+        "state.capabilities?.supported_modes?.includes(selectedMode)",
+        'const CONTENT_PROTOCOL = "human-mode-content/1"',
+        'type: "HM_STATUS_V1"',
+        'type: "HM_CAPTURE_PAGE_V1"',
+        'type: "HM_HIGHLIGHT_V1"',
+        'type: "HM_CLEAR_HIGHLIGHT_V1"',
+        "contentStatus.protocol !== CONTENT_PROTOCOL",
+        "contentStatus.adapter !== CONTRACT_VERSIONS.adapter",
+        "contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot",
+        "response.snapshot.schema_version !== CONTRACT_VERSIONS.snapshot",
+        "result.mode === selectedMode",
+        "result.source_url === sourceUrl",
+        "result.read_only === true",
+        'result.compiler === "deterministic-live"',
+        "result.privacy?.values_transmitted === false",
+        "result.verification?.passed === true",
+        "Array.isArray(result.verification?.checks)",
+        "isNonNegativeInteger(result.extraction?.required_controls)",
+        "isNonNegativeInteger(result.extraction?.optional_controls)",
+        "isNonNegativeInteger(result.extraction?.source_links)",
+        "Array.isArray(result.warnings)",
+        "result.steps.length > 0",
+        "step.action_id === null",
+        "step.metadata?.read_only === true",
+        'typeof step.metadata?.source_selector === "string"',
+    ):
+        require(phrase in panel_js, f"Extension runtime boundary is missing: {phrase}")
+    require("humanModeBackend" not in panel_js, "The extension must ignore the old broad service-address setting")
+    require("/api/live/compile" not in panel_js, "The extension must compile only through the isolated service contract")
+    require("/api/live/sample" not in panel_js, "The production side panel must not call the showcase sample route")
     require("choice-list" in panel_js and "choice-list" in panel_css, "Grouped choices must remain visible as a plain list")
     require("choice-source-button" in panel_js and "choice-source-button" in panel_css, "Each grouped choice needs an explicit source-only control")
     require("ambiguous_control_identity" in panel_js, "Stable identity collisions need a plain fail-closed message")
@@ -188,6 +263,34 @@ def main() -> None:
     stale_clear = panel_js.index("await clearResult()", health_gate)
     page_capture = panel_js.index("await captureCurrentPage()", stale_clear)
     require(health_gate < stale_clear < page_capture, "Local app health must be checked before clearing a result or requesting page access")
+    handshake = panel_js.split("const checkBackend = async () =>", maxsplit=1)[1].split("const hostFrom", maxsplit=1)[0]
+    health_fetch = handshake.index("/api/extension/v1/health")
+    capability_fetch = handshake.index("/api/extension/v1/capabilities")
+    capability_validation = handshake.index("compatibleCapabilities(capabilities)")
+    connected_state = handshake.index('setRuntimeState("connected")')
+    require(
+        health_fetch < capability_fetch < capability_validation < connected_state,
+        "Health and capability negotiation must finish before the runtime is treated as ready",
+    )
+    compile_flow = panel_js.split("const compile = async () =>", maxsplit=1)[1].split("const loadBackend", maxsplit=1)[0]
+    require(
+        compile_flow.index("await checkBackend()")
+        < compile_flow.index("state.capabilities?.supported_modes?.includes(selectedMode)")
+        < compile_flow.index("await clearResult()")
+        < compile_flow.index("await captureCurrentPage()")
+        < compile_flow.index("await compileSnapshot"),
+        "A fresh compatible handshake and selected-mode check must precede permission, capture, and compilation",
+    )
+    content_flow = panel_js.split("const captureCurrentPage = async () =>", maxsplit=1)[1].split(
+        "const isNonNegativeInteger", maxsplit=1
+    )[0]
+    require(
+        content_flow.index("chrome.scripting.executeScript")
+        < content_flow.index('type: "HM_STATUS_V1"')
+        < content_flow.index("contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot")
+        < content_flow.index('type: "HM_CAPTURE_PAGE_V1"'),
+        "The current injected content protocol must be verified before page capture",
+    )
     require(
         "const alreadyGranted = await chrome.permissions.contains" in panel_js
         and "if (!alreadyGranted)" in panel_js,
@@ -205,7 +308,13 @@ def main() -> None:
     for phrase in ("semantic checks", "Semantics verified", "Compile this page", "source-linked"):
         require(phrase.casefold() not in f"{panel_html}\n{panel_js}".casefold(), f"Side panel exposes internal wording: {phrase}")
     require("response.text()" not in panel_js, "Side panel must not expose raw service responses")
+    for forbidden_service_text in ("response.detail", "response.message", "envelope.detail", "envelope.message"):
+        require(forbidden_service_text not in panel_js, "Side panel must not expose service-provided error text")
     require("width:1px;height:1px" in panel_css, "Hidden mode controls must not create horizontal overflow")
+    require(
+        '.runtime-state[data-connection="incompatible"]' in panel_css,
+        "An incompatible local app must not look connected",
+    )
     require(
         ".kind-tag,.required-tag,.optional-tag,.risk-tag{font-size:12px}" in panel_css,
         "Meaningful step tags must be at least 12px at default zoom",
@@ -338,7 +447,16 @@ def main() -> None:
         'all(not node.dependencies for node in radio_mode_results[0].graph.nodes)',
         'radio_mode_results[0].graph.edges == []',
         'choice_buttons = panel_flow.locator(".choice-source-button")',
-        '"type": "HM_HIGHLIGHT", "selector": expected_selector',
+        '"type": "HM_HIGHLIGHT_V1", "selector": expected_selector',
+        "window.__HUMAN_MODE_LIVE_ADAPTER__ = true",
+        "{type:'HM_STATUS_V1'}",
+        "{type:'HM_CAPTURE_PAGE_V1'}",
+        "window.__hmContentStatus.adapter = 'human-mode-live-adapter/other'",
+        "window.__hmCompileResult.mode = 'trust'",
+        "window.__hmCompileResult.source_url = 'https://wrong.example.test/SERVER_ERROR_PAGE_TEXT_CANARY'",
+        "window.__hmCompileResult.compiler = 'gpt-5.6-live'",
+        "window.__hmCompileResult.privacy.values_transmitted = true",
+        "delete window.__hmCompileResult.steps[0].prompt",
         '"reason": "The matching page item changed. Make the view again."',
         "duplicated_highlight == replaced_highlight",
         "browser_error_counts",

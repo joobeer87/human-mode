@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T09:29:57Z",
+  "updated_at": "2026-07-14T10:15:52Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -28,7 +28,7 @@
     "index_bound_publication_scan": "pass",
     "byte_stable_generated_artifacts": "pass_24_files",
     "public_receipt_v2_workflow": "pass_two_commit_source_then_attestation_contract",
-    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm043_not_rerun",
+    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm058_not_rerun",
     "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
     "approved_public_extension_e2e": "pass_hm046_prior_source_exact_page_current_hm043_not_rerun",
     "normal_chrome_reviewer_setup": "pass_explicit_setup_health_gate_helper_and_operator_reported_extension_working",
@@ -41,22 +41,24 @@
     "grouped_live_controls": "pass_hm043_radio_and_checkbox_one_decision_required_minimum_and_exact_choice_sources",
     "choice_source_inspection": "pass_hm043_exact_latest_captured_node_highlight_drift_refusal_and_same_button_removal",
     "live_graph_dependency_policy": "pass_explicit_source_and_presentation_order_without_inferred_requires_edges",
-    "service_address_policy": "current_http_https_configurable_target_loopback_only_hm058",
+    "service_address_policy": "pass_exact_http_loopback_only_remote_alias_credential_path_query_fragment_https_and_ipv6_forms_rejected_before_request",
+    "extension_runtime_boundary": "pass_separate_four_route_versioned_service_without_demo_action_support_receipt_studio_static_or_docs_routes",
+    "extension_protocol_negotiation": "pass_fresh_service_health_api_adapter_snapshot_result_capture_and_zero_action_check_before_origin_permission_then_versioned_content_status_before_capture",
     "live_page_trust_labels": "pass_dated_exact_page_full_scope_fingerprint_expiry_untested_and_made_up_fallback",
-    "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
+    "optional_gpt56_wording_api": "implemented_showcase_only_not_live_smoke_tested_extension_runtime_forbids_model_option"
   },
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_185_indexed_blobs_hm043_staged_source",
+    "public_repository_scan": "pass_190_indexed_blobs_hm058_staged_source",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
-    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm043_not_rerun"
+    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm058_not_rerun"
   },
   "validation": {
     "unit_and_api_tests": {
       "status": "pass",
-      "count": 139
+      "count": 167
     },
     "json_schemas": {
       "status": "pass",
@@ -75,7 +77,7 @@
       "report": "evidence/live_adapter_smoke.json",
       "task_scope_cases": 32,
       "html_fixture_files": 29,
-      "evidence_schema": "human-mode-live-adapter-smoke/1.1",
+      "evidence_schema": "human-mode-live-adapter-smoke/1.2",
       "source_screenshot": "privacy_safe_button_crop_only"
     },
     "live_task_area_gate": {
@@ -108,19 +110,36 @@
       "tested_badge_expires_at": "2026-07-27T07:05:12Z"
     },
     "extension_static_contract": {
-      "status": "pass",
+      "status": "pass_hm058_loopback_version_authority_and_pre_permission_order",
       "script": "scripts/validate_extension.py"
+    },
+    "extension_runtime_boundary": {
+      "status": "pass_hm058",
+      "service_app": "human_mode.live_service:app",
+      "default_address": "http://127.0.0.1:8001",
+      "product_route_count": 4,
+      "protocol_versions": {
+        "api": "human-mode-extension-api/1",
+        "adapter": "human-mode-live-adapter/0.4",
+        "snapshot": "human-mode-live-page/0.4",
+        "result": "human-mode-live-result/0.4"
+      },
+      "content_protocol": "human-mode-content/1",
+      "model_wording": false,
+      "remote_addresses": false,
+      "manifest_permissions_changed": false,
+      "true_unpacked_extension_rerun": false
     },
     "normal_chrome_reviewer_setup": {
       "status": "pass_setup_ready",
       "helper": "scripts/open_extension_review.ps1",
       "main_app_status": "Demo ready",
-      "side_panel_health_gate": "pass_before_permission_capture_or_compile",
-      "normal_chrome_installation": "pass_operator_reported_extension_working_2026_07_14",
-      "pending_reason": "The operator reports that the extension now works in normal Chrome. Exact-page visual approval and audible narration quality remain user review items."
+      "side_panel_health_gate": "pass_hm058_health_version_and_zero_action_negotiation_before_permission_capture_or_compile",
+      "normal_chrome_installation": "pass_operator_reported_before_hm058_current_source_not_rerun",
+      "pending_reason": "The operator reported that the earlier extension worked in normal Chrome. HM-058 changes the local service and handshake, so the current source still needs a reviewer reload and exact-page visual check."
     },
     "true_unpacked_mv3_runtime": {
-      "status": "pass_hm041_prior_source_current_hm043_not_rerun",
+      "status": "pass_hm041_prior_source_current_hm058_not_rerun",
       "report": "evidence/extension_e2e.json",
       "browser": "Playwright Chromium 148",
       "interaction": "Operator performed toolbar, permission, highlight, and removal gestures; the runner asserted capture, privacy, authority, and visible state."
@@ -195,6 +214,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-058",
+  "recommended_next_task": "HM-059",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

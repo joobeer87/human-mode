@@ -1,6 +1,16 @@
 (() => {
-  if (window.__HUMAN_MODE_LIVE_ADAPTER__) return;
-  window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
+  const CONTENT_PROTOCOL = "human-mode-content/1";
+  const ADAPTER_VERSION = "human-mode-live-adapter/0.4";
+  const SNAPSHOT_VERSION = "human-mode-live-page/0.4";
+  const installedAdapter = window.__HUMAN_MODE_LIVE_ADAPTER__;
+  if (installedAdapter?.protocol === CONTENT_PROTOCOL
+    && installedAdapter?.adapter === ADAPTER_VERSION
+    && installedAdapter?.snapshot === SNAPSHOT_VERSION) return;
+  window.__HUMAN_MODE_LIVE_ADAPTER__ = Object.freeze({
+    protocol: CONTENT_PROTOCOL,
+    adapter: ADAPTER_VERSION,
+    snapshot: SNAPSHOT_VERSION,
+  });
 
   const MAX = { headings: 40, textBlocks: 100, elements: 40 };
   const ALL_CONTROL_QUERY = "input, select, textarea, button";
@@ -506,7 +516,7 @@
     const publicUrl = sanitizeUrl(location.href);
     const parsed = publicUrl ? new URL(publicUrl) : null;
     const snapshot = {
-      schema_version: "human-mode-live-page/0.4",
+      schema_version: SNAPSHOT_VERSION,
       page_id: `live-${stableHash(`${publicUrl || "local-page"}\n${regionIdentity}`)}`,
       url: publicUrl,
       origin: parsed?.origin || null,
@@ -618,16 +628,25 @@
   };
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message?.type === "HM_CAPTURE_PAGE") {
+    if (message?.type === "HM_STATUS_V1") {
+      sendResponse({
+        ok: true,
+        protocol: CONTENT_PROTOCOL,
+        adapter: ADAPTER_VERSION,
+        snapshot: SNAPSHOT_VERSION,
+      });
+      return false;
+    }
+    if (message?.type === "HM_CAPTURE_PAGE_V1") {
       try { sendResponse(buildCapture()); }
       catch { sendResponse({ ok: false, code: "page_read_failed" }); }
       return true;
     }
-    if (message?.type === "HM_HIGHLIGHT") {
+    if (message?.type === "HM_HIGHLIGHT_V1") {
       sendResponse(highlight(message.selector));
       return false;
     }
-    if (message?.type === "HM_CLEAR_HIGHLIGHT") {
+    if (message?.type === "HM_CLEAR_HIGHLIGHT_V1") {
       sendResponse(clearHighlight());
       return false;
     }

@@ -90,11 +90,11 @@ Stop if grouping requires reading values, if a source selector cannot remain exa
 
 ## Wave D — safe follow-on choice
 
-Waves A–C are green. Continue in this order:
+Waves A–C and HM-058 are green. Continue in this order:
 
-1. `HM-058`: isolate the extension-facing runtime, negotiate contract versions, and make the normal compiler address loopback-only.
-2. `HM-059`: move exact-page evidence into supported-site profiles.
-3. `HM-060`: improve extension presentation after the runtime and live contract are stable.
+1. Completed `HM-058`: isolated the extension-facing runtime, negotiated contract versions and zero-action authority, and made the normal compiler address loopback-only.
+2. Next `HM-059`: move exact-page evidence into supported-site profiles.
+3. Then `HM-060`: improve extension presentation after the runtime and live contract are stable.
 
 `HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 

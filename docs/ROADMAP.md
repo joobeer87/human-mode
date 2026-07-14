@@ -12,6 +12,7 @@ This roadmap is dependency-ordered. Machine-readable task status, acceptance, te
 - reversible source highlighting and zero website actions;
 - plain-language public UI, complete narration lifecycle, and desktop/zoom reflow;
 - reproducible generated artifacts and index-bound publication checks.
+- isolated loopback extension runtime with pre-permission protocol and zero-action negotiation.
 
 These proofs do not establish arbitrary-site reliability, accessibility compliance, partner approval, effectiveness, or child readiness.
 
@@ -45,6 +46,8 @@ Delivered after HM-042 and retained as the live-capture regression floor.
 ## Pilot hardening
 
 ### HM-058 — isolated live runtime
+
+Delivered and retained as the runtime-boundary regression floor.
 
 - loopback-first compiler address;
 - versioned extension-facing API and contract negotiation before permission or capture;

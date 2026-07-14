@@ -2,6 +2,8 @@
 
 ## Capture boundary
 
+Before Chrome asks for website access, the side panel validates an exact HTTP `127.0.0.1` or `localhost` service root, checks health, and negotiates exact API, adapter, snapshot, and result versions plus zero-action authority. This handshake contains no page URL, label, text, selector, value, or browsing information and runs freshly on every **Make my view** action. Offline, malformed, mismatched, remote, and authority-bearing services stop before permission, script injection, capture, or compilation. After permission and injection, a side-effect-free versioned content-status check must also pass before the versioned capture message is sent; stale injected listeners use different message names and cannot answer the current capture request.
+
 Captured on explicit user action from one clearly labelled task area inside the page's main content:
 
 - sanitized page origin and path;
@@ -23,7 +25,7 @@ Password controls are represented only as `sensitive-omitted`; hidden controls a
 
 Navigation, banners, footers, links, inert content, hidden content, and zero-size controls are outside the chosen task area. An input, select, or textarea needs an explicit page label. Option text, technical names and IDs, values, and checked state cannot become fallback labels. Ambiguous tied regions, unlabelled enabled controls, and regions over 40 controls stop before a snapshot is sent.
 
-The toolbar action briefly stores the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. After a live result is visibly rendered, the panel also stores a count-only receipt containing the tab ID, selected mode, rendered step count, and a monotonic render count. Neither record stores the page path, query, fragment, labels, field content, or website session storage. They connect the user-opened panel to the active page and let the installed journey verify a visible result without retaining page content.
+The toolbar action briefly stores the active tab ID and sanitized `http(s)` origin in the extension's `chrome.storage.session`. The separately versioned local setting stores only the normalized loopback service root; the older broad address key is ignored. After a live result is visibly rendered, the panel also stores a count-only receipt containing the tab ID, selected mode, rendered step count, and a monotonic render count. None of these records stores the page path, query, fragment, labels, field content, or website session storage. They connect the user-opened panel to the active page and let the installed journey verify a visible result without retaining page content.
 
 ## Authority boundary
 
@@ -34,6 +36,8 @@ The v0.4 live adapter has zero website action authority. Every compiled step has
 ```
 
 The extension contains no command that clicks, fills, submits, purchases, deletes, navigates, or sends external communication. Source highlighting is the only page mutation. Its style and class are extension-owned, visual only, added after the user presses **Show on original page**, and removed by the same side-panel control.
+
+The extension calls a separately exported four-route loopback service. Its strict compile envelope contains only negotiated versions, the redacted snapshot, the selected mode, and an optional goal. It cannot request model wording, provide a supporter passport, store an answer, or name a website command. The panel renders only a matched-version result whose verifier passed, whose result is read-only, and whose steps all keep `action_id=null` and `metadata.read_only=true`. Service errors are mapped to local fixed messages; rejected content and exception text are never shown.
 
 HM-041's installed-extension evidence uses privacy-safe crops only. The source crop contains the highlighted action element, and the second crop contains only the installed side panel below browser chrome. Raw page values are not retained in screenshot evidence.
 

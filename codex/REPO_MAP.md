@@ -7,10 +7,11 @@
 - `human_mode/scenarios.py` — deterministic transit and toy graphs.
 - `human_mode/compiler.py` — controlled scenario compilers and wording-only adapter application.
 - `human_mode/live_adapter.py` — live page candidate graph, steps, and seven-check verifier.
+- `human_mode/live_service.py` — isolated four-route loopback API, protocol negotiation, fixed errors, and deterministic extension compilation.
 - `human_mode/verifier.py` — controlled fixture semantic checks.
 - `human_mode/guard.py` — deterministic action and scoped-support policy.
 - `human_mode/openai_adapter.py` — optional GPT-5.6 Responses API wording plan.
-- `human_mode/api.py` — FastAPI routes, CORS, static product, extension preview.
+- `human_mode/api.py` — controlled showcase API, static product, and synthetic routes; not the extension runtime.
 
 ## Browser adapter
 
@@ -50,6 +51,8 @@
 
 - `scripts/validate_extension.py` — MV3, permission, asset, and forbidden-operation checks.
 - `scripts/live_adapter_smoke.py` — production script execution in serverless Chromium.
+- `scripts/run_extension_service.*` — fixed-loopback launcher for the isolated extension runtime.
+- `scripts/open_extension_review.ps1` — read-only Chrome, package, health, version, and zero-action readiness check.
 - `scripts/validate_artifacts.py` — schemas and semantic routes.
 - `scripts/e2e_smoke.py` — controlled desktop/mobile journeys.
 - `.codex/validate_fast.sh` — agent pre/post contract.

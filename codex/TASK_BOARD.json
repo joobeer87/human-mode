@@ -657,7 +657,7 @@
       "id": "HM-058",
       "title": "Isolate the extension-facing read-only runtime",
       "priority": "P0",
-      "status": "ready",
+      "status": "completed",
       "lane": "runtime-boundary",
       "parallelizable": false,
       "dependencies": [
@@ -693,7 +693,7 @@
       "id": "HM-059",
       "title": "Create a versioned supported-site profile registry",
       "priority": "P1",
-      "status": "planned",
+      "status": "ready",
       "lane": "supported-site-profiles",
       "parallelizable": false,
       "dependencies": [

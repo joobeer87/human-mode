@@ -93,7 +93,7 @@ DOM structure + accessible labels + required state
  source highlight only on user request
 ```
 
-## Run the application
+## Run Human Mode locally
 
 Python 3.11+ is required.
 
@@ -111,18 +111,31 @@ On Windows PowerShell:
 .\\.venv\\Scripts\\python.exe app.py
 ```
 
-Open:
+That starts the controlled showcase. Open:
 
 - Product: `http://127.0.0.1:8000/`
 - Synthetic live page: `http://127.0.0.1:8000/demo/live`
-- Side-panel preview: `http://127.0.0.1:8000/extension/sidepanel.html?preview=1`
 - API: `http://127.0.0.1:8000/docs`
+
+The browser extension uses a separate read-only runtime so demo actions and Studio routes are not exposed through its service. Start it in another terminal only when reviewing the extension:
+
+```powershell
+.\scripts\run_extension_service.ps1
+```
+
+On macOS or Linux:
+
+```bash
+bash scripts/run_extension_service.sh
+```
+
+The extension runtime listens on `http://127.0.0.1:8001` and exposes only health, version and capability negotiation, supported-profile metadata, and deterministic read-only compilation. It has no API documentation route. The extension accepts only exact local HTTP service roots using `127.0.0.1` or `localhost`.
 
 No API key is needed for deterministic operation.
 
 ### Optional GPT-5.6 wording pass
 
-GPT-5.6 may propose titles, prompts, and help text. It cannot add fields, alter optionality, change consequences, or grant action authority. A deterministic verifier rejects drift.
+The controlled showcase API can optionally let GPT-5.6 propose titles, prompts, and help text. It cannot add fields, alter optionality, change consequences, or grant action authority. A deterministic verifier rejects drift. The isolated browser-extension runtime never accepts this option and always compiles locally with deterministic code.
 
 ```bash
 export OPENAI_API_KEY='...'
@@ -135,7 +148,7 @@ python app.py
 
 Opening the local demo does not install the browser extension. Chrome keeps installation and website access under your control.
 
-1. Start the local Human Mode application.
+1. Start the isolated extension runtime with `.\scripts\run_extension_service.ps1` on Windows or `bash scripts/run_extension_service.sh` elsewhere.
 2. Open `chrome://extensions` in Google Chrome.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select `browser_extension/`.
@@ -144,9 +157,9 @@ Opening the local demo does not install the browser extension. Chrome keeps inst
 7. Select the Human Mode toolbar action and press **Make my view**.
 8. Approve access only to the website named by Chrome.
 
-On Windows, `.\scripts\open_extension_review.ps1` checks the local app, Chrome, and extension folder without changing anything. Add `-Open` to open Chrome's extensions page and the extension folder; the reviewer still performs every installation and permission step.
+On Windows, `.\scripts\open_extension_review.ps1` checks the compatible read-only runtime, Chrome, and extension folder without changing anything. Add `-Open` to open Chrome's extensions page and the extension folder; the reviewer still performs every installation and permission step.
 
-Arbitrary-site origin access is optional and requested only for the active site when the user presses compile. The fixed host permissions cover only the local compiler.
+Arbitrary-site origin access is optional and requested only for the active site when the user presses compile and a fresh local version and authority check passes. The fixed host permissions cover only the local runtime.
 
 ## Validate
 
@@ -160,8 +173,8 @@ The default suite checks:
 2. Existing UI structure and motion contracts.
 3. Manifest V3 assets and least-privilege permissions.
 4. Seven JSON Schemas and generated examples.
-5. Eight fixture scenario/mode routes plus one live route.
-6. One hundred fourteen unit, API, public-language, generated-artifact, and publication tests.
+5. Eight fixture scenario/mode routes, one showcase live route, and four isolated extension routes.
+6. One hundred sixty-seven unit, API, public-language, generated-artifact, and publication tests.
 7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
 8. The full inherited browser journey when the environment permits localhost navigation.
 

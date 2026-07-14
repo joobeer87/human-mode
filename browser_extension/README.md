@@ -5,11 +5,13 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 ## What it does
 
 1. The user opens the side panel from the browser toolbar.
-2. On **Make my view**, the extension requests access to that page's origin.
-3. It injects `content.js` into the active tab and chooses one clearly labelled task area inside the page's main content.
-4. It captures visible labelled controls from that area, reports count-only scope evidence in the side panel, and sends only the existing redacted snapshot to the local Human Mode API.
-5. It renders a source-linked, read-only path and can highlight the exact original element on request.
-6. The same control removes the extension-owned visual highlight; the source task is never used for the user.
+2. The panel checks the isolated local runtime without sending page content.
+3. On **Make my view**, it freshly negotiates exact API, adapter, snapshot, and result versions plus zero-action authority.
+4. Only after that check passes does the extension request access to that page's origin.
+5. It injects `content.js` into the active tab and chooses one clearly labelled task area inside the page's main content.
+6. It captures visible labelled controls from that area, reports count-only scope evidence in the side panel, and sends only the existing redacted snapshot to the local Human Mode runtime.
+7. It renders a source-linked, read-only path and can highlight the exact original element on request.
+8. The same control removes the extension-owned visual highlight; the source task is never used for the user.
 
 ## What it never does
 
@@ -17,7 +19,8 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 - Read cookies, local storage, browsing history, files, or passwords.
 - Click, fill, submit, purchase, delete, sign in, or message.
 - Infer or disclose a disability.
-- claim that the source website is accessible or compliant.
+- Claim that the source website is accessible or compliant.
+- Send captured page structure to a remote service or optional wording model through the extension runtime.
 
 ## Task-area safety gate
 
@@ -35,7 +38,7 @@ The tested label means only that Human Mode's read-only checks passed on the sho
 
 Opening the Human Mode demo does not install this extension. Chrome keeps installation and website access under the reviewer's control.
 
-1. Run Human Mode: `python app.py`.
+1. Run the isolated read-only service: `.\scripts\run_extension_service.ps1` on Windows or `bash scripts/run_extension_service.sh` elsewhere.
 2. Open `chrome://extensions` in Google Chrome.
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose this `browser_extension/` directory.
@@ -45,7 +48,7 @@ Opening the Human Mode demo does not install this extension. Chrome keeps instal
 
 On Windows, run `.\scripts\open_extension_review.ps1` from the repository root for read-only readiness checks. Use `-Open` only when you want the helper to open `chrome://extensions` and the extension folder. It does not load the extension, modify a Chrome profile, grant website access, or press browser controls.
 
-The backend defaults to `http://127.0.0.1:8000`. Change it under **Local runtime settings** in the side panel.
+The local service defaults to `http://127.0.0.1:8001`. The setting accepts only exact HTTP `127.0.0.1` or `localhost` roots with an optional port. Remote hosts, credentials, paths, queries, fragments, HTTPS, and alternate loopback spellings are rejected before any request.
 
 ## Developer checks
 

@@ -16,8 +16,14 @@ Status: design and test input for the v0.4 pilot. This document does not claim t
 ## Trust boundaries
 
 ```text
+loopback protocol and zero-action negotiation
+              │ no page content
+              ▼
+ explicit user action and exact-origin permission
+              │
+              ▼
 hostile or ambiguous website DOM
-              │ explicit origin permission
+              │ bounded snapshot
               ▼
        extension content adapter
               │ strict snapshot
@@ -127,7 +133,7 @@ Required controls:
 - no remote exception hidden behind a convenience setting;
 - a future hosted service requires informed consent, authentication, encryption, retention rules, abuse controls, and a new threat model.
 
-Current status: the UI accepts HTTP or HTTPS addresses. `HM-058` owns the loopback-first correction.
+Current status: the panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots, and validates stored settings before any request. HTTPS, credentials, paths, queries, fragments, other loopback spellings, LAN addresses, and remote hosts fail closed. IPv6 loopback is deferred because the unchanged extension host permissions do not include it. A future remote compiler remains prohibited without a new architecture decision.
 
 ### T8 — Model semantic or authority injection
 
@@ -176,6 +182,8 @@ Required controls:
 - extension renderer accepts a read-only presentation plan only;
 - tests assert no answer storage and no website command;
 - port visual hierarchy, help, narration, progress, and evidence—not simulated transaction behavior.
+
+Current status: the extension uses a separately exported four-route service with API documentation disabled. The strict compile envelope has no model switch, passport, answer, receipt, support, or command field. Controlled showcase routes remain in the demo application only.
 
 ### T12 — Evidence or logs leaking source data
 

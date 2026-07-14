@@ -32,7 +32,7 @@ The completed foundation sequence was intentionally sequential:
 2. `HM-042` adversarial privacy and structure.
 3. `HM-043` stable identity and grouped controls.
 
-HM-042 and HM-043 both touched capture and semantic contracts, so they were integrated one after the other. The next implementation task is HM-058 in the active worktree. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
+HM-042 and HM-043 both touched capture and semantic contracts, so they were integrated one after the other. HM-058 then isolated the live runtime in the active worktree. The next implementation task is HM-059 supported-site profiles. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
 
 ## Validation after each task
 
