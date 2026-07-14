@@ -24,10 +24,10 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## Current strongest demo
 
-1. Start the isolated extension service with `.\scripts\run_extension_service.ps1`, then re-run `python scripts/approved_live_demo_preflight.py` and open the tested Bank of Canada currency-converter page in a fresh Chromium profile. Use `/demo/live` if the public preflight stops.
+1. Use the controlled local demo for the polished product story. For the live read-only pilot, start the isolated extension service with `.\scripts\run_extension_service.ps1` and open the exact Bank of Canada currency-converter page in the reviewer's normal Chrome profile. Use `/demo/live` if the public page stops or drifts.
 2. Open the real unpacked Human Mode side panel from the toolbar.
 3. Press **Make my view** and grant only the active origin.
-4. Show **Tested on July 13, 2026 — draft to check** and explain that the badge expires on July 27, 2026 or sooner if the page changes.
+4. Show **Untested page — draft to check**. The versioned Bank of Canada profile is migration pending until a current profile-aware preflight and true unpacked-extension journey pass. Do not substitute the earlier dated badge.
 5. Show that one part of the page was checked, including how many page items were included and left out.
 6. Show Find → Match → Check → Show.
 7. Show seven page checks, **0 field values read**, and **0 website actions used**.
@@ -38,11 +38,12 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 1. Completed foundation: `HM-057` architecture, `HM-042` adversarial privacy, and `HM-043` stable identity and grouped controls.
 2. Completed runtime boundary: `HM-058` isolates the loopback-only extension service and negotiates versions plus zero-action authority before page access.
-3. Next: `HM-059` moves tested-page evidence into versioned supported-site profiles; `HM-060` follows with clearer extension presentation.
-4. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
-5. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
+3. Completed profile boundary: `HM-059` moves page checks into strict versioned data, narrows only an independently safe task area, and requires exact ordered choice labels. The Bank profile remains migration pending and **Untested**.
+4. Next: `HM-060` brings the controlled demo's step clarity into the read-only side panel without importing simulated task actions.
+5. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
+6. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
-HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability, and the unpacked journey has not been rerun on the current HM-058 source. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
+HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not attest the richer HM-059 profile fingerprint, establish arbitrary-site reliability, or verify the current extension source. The historical evidence remains unchanged; the migrated profile remains **Untested** until a current operator journey passes. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
 
 ## What not to do
 

@@ -155,8 +155,10 @@ Threat: an oversized, redirected, cross-origin, stale, or deceptive profile/mani
 Required controls:
 
 - explicit declaration only;
-- strict schema, byte and time limits, redirect policy, and provenance;
+- strict non-coercing schema, byte and interval limits, duplicate-key rejection, and local evidence provenance;
 - same-origin rules where applicable;
+- exact HTTPS origin and path matching without trailing-slash or case aliases;
+- a non-executable anchor grammar that can only narrow the ordinary safe task candidate;
 - page and manifest evidence kept separate;
 - conflicts shown instead of silently resolved;
 - no action authority fields accepted for the live adapter.
@@ -168,7 +170,8 @@ Threat: a page changes while the side panel still displays a tested label, or a 
 Required controls:
 
 - exact origin/path, anchors, counts, semantics, verifier version, check date, and expiry in a versioned profile;
-- automatic fallback to untested when any fingerprint changes;
+- capture-time and pre-render checks of page-derived controls, required state, exact ordered choice labels, scope, source links, and read-only steps;
+- automatic fallback to untested when any safe fingerprint changes, and a hard stop when generic capture is unsafe or ambiguous;
 - wording always says draft to check and not approved by the website;
 - evidence renewal outside presentation code.
 

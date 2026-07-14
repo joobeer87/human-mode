@@ -5,13 +5,14 @@ This extension is the v0.4 read-only bridge between a live website and the Human
 ## What it does
 
 1. The user opens the side panel from the browser toolbar.
-2. The panel checks the isolated local runtime without sending page content.
-3. On **Make my view**, it freshly negotiates exact API, adapter, snapshot, and result versions plus zero-action authority.
-4. Only after that check passes does the extension request access to that page's origin.
-5. It injects `content.js` into the active tab and chooses one clearly labelled task area inside the page's main content.
-6. It captures visible labelled controls from that area, reports count-only scope evidence in the side panel, and sends only the existing redacted snapshot to the local Human Mode runtime.
-7. It renders a source-linked, read-only path and can highlight the exact original element on request.
-8. The same control removes the extension-owned visual highlight; the source task is never used for the user.
+2. The panel checks the isolated local runtime without sending a page URL, page text, or browsing information.
+3. On **Make my view**, it freshly checks service health, negotiates the exact API, adapter, snapshot, result, and supported-profile-list versions plus zero-action authority, and then loads a fresh supported-site profile registry.
+4. Only after all three checks pass does the extension request access to the active page's origin.
+5. It injects `content.js` into the active tab, checks the `human-mode-content/2` protocol, and independently chooses one clearly labelled safe task area inside the page's main content.
+6. When an exact supported-site profile applies, it may narrow that already-safe area. It cannot broaden the area, bypass the ordinary safety gate, or provide page meaning.
+7. It captures visible labelled controls from the selected area, reports count-only scope evidence in the side panel, and sends only the redacted snapshot to the local Human Mode runtime.
+8. It renders a source-linked, read-only path. Before a dated tested label can appear, it asks the content adapter to repeat the no-value profile check after compilation.
+9. On request, it can highlight the exact original element. The same control removes the extension-owned visual highlight; the source task is never used for the user.
 
 ## What it never does
 
@@ -28,11 +29,29 @@ Human Mode reads visible text and labels from one task area at a time. It leaves
 
 The read stops before compilation when two task areas tie, an enabled page item has no clear label, or the chosen area has more than 40 controls. The public side panel says that one part of the page was checked, how many page items were included, and how many were left out. Selectors and candidate details remain outside that public summary, and scope evidence is not added to the API payload.
 
+## Supported-site profiles
+
+A supported-site profile is versioned Human Mode test data for one exact public HTTPS origin and path. It is not a website-authored declaration, a partner manifest, or permission to act. Each profile has a strict capture plan, expected page-derived semantics, verifier version, checked time, expiry, provenance, and explicit false approval, endorsement, and manifest-authority claims.
+
+Profile schema v1 accepts enabled, ungrouped input, select, textarea, and button controls only. It rejects disabled controls, grouped decisions, and links because the v1 tested-step fingerprint cannot yet represent those shapes without ambiguity. It also records exact ordered option labels so a same-count label change or reorder removes eligibility for a dated tested label.
+
+The content adapter always establishes an ordinary safe task candidate first. A profile may retain that candidate or name one safe descendant by a unique literal element ID, then check exact accessible-name anchors. The profile grammar accepts no CSS, XPath, JavaScript, or other raw selector language. A profile cannot include content that the generic gate excluded, increase the origin permission, read hidden or sensitive data, or add website authority. Current page evidence still supplies every label, selector, required state, choice, and compiled meaning; profile data never enters the compile request.
+
+The registry is fail-closed and independently bounded on both sides of the loopback boundary. The service accepts at most 16 profiles, at most 32 KiB per profile file, and at most 256 KiB of source registry data. The panel imposes a separate 320 KiB response ceiling, checks `Content-Length` when present, enforces the ceiling while streaming, parses strict UTF-8 JSON, and validates exact keys and supported versions. It never displays the raw response. An oversized, malformed, duplicate, or unsupported registry is an incompatible-runtime stop before origin permission, injection, capture, or compilation; it is not treated as an empty registry. Health, capability, profile, and compile requests also reject redirects instead of following them to another address.
+
+When there is no exact active profile, or when a profile is expired or drifts, Human Mode uses the generic **Untested page — draft to check** result if the ordinary capture remains safe. An unsafe or ambiguous ordinary capture still stops before anything is sent. A capture-time profile match is checked again after compilation with `HM_VERIFY_PROFILE_V2`; a failed or changed recheck can only remove the tested label.
+
 ## Draft and test labels
 
-Every result remains a draft to compare with the source page. The exact `https://www.bankofcanada.ca/rates/exchange/currency-converter/` page can show **Tested on July 13, 2026 — draft to check**, followed by **Human Mode tested this exact page on July 13, 2026. Not approved by this website.** The label appears only while the 14-day test window is open and the result still has the six exact step titles and all five scope counts recorded by the test. A changed title, changed inside or outside count, failed check, different path, or expired test falls back to **Untested page — draft to check**. Known local and made-up test hosts say **Made-up example — draft to check**.
+Every result remains a draft to compare with the source page. A dated **Tested on … — draft to check** label is available only for a `verified`, unexpired profile when the exact origin and path, current page fingerprint, ordered choice labels, count-only scope, source links, read-only compiled steps, and post-compile recheck all match. Any mismatch falls back to **Untested page — draft to check**. Known local and made-up test hosts say **Made-up example — draft to check**.
 
-The tested label means only that Human Mode's read-only checks passed on the shown date and the current page still matches that narrow result fingerprint. It is not website approval, a partnership, an accessibility result, or a claim that other pages work. Re-run `python scripts/approved_live_demo_preflight.py` and the installed journey before recording. Renewing an expired label requires a reviewed code update with new dated evidence and the new deterministic fingerprint.
+The checked-in Bank of Canada currency-converter profile is `migration-pending`. It may narrow capture and detect drift, but it must never show a dated tested label. Its earlier count-and-status evidence does not prove the richer profile-aware container, control semantics, source links, and current installed journey. It remains **Untested** until exactly one current passing profile-aware preflight record and one current passing true unpacked-extension record bind to the same semantic contract, exact source revision, page, run window, and profile with zero values, zero website actions, and zero browser errors.
+
+A tested label means only that Human Mode's own read-only checks passed on the shown date and the current page still matches that narrow profile. It never means website approval, endorsement, partnership, manifest authority, accessibility, compliance, or reliability on other pages. Renewal updates reviewed profile and evidence data rather than page-specific renderer code, and requires the exact-page preflight, current installed journey, full validation, and publication attestation.
+
+## Content-script protocol
+
+The current content protocol is `human-mode-content/2`. The side panel uses only `HM_STATUS_V2`, `HM_CAPTURE_PAGE_V2`, `HM_VERIFY_PROFILE_V2`, `HM_HIGHLIGHT_V2`, and `HM_CLEAR_HIGHLIGHT_V2`. Version 1 message names are not accepted, so a stale listener cannot answer a current capture or profile-verification request.
 
 ## Install locally
 

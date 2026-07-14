@@ -54,7 +54,7 @@ The original website remains the source of truth and the only place where the us
 
 1. Bounded paragraphs, list items, notices, and legends still create a visible-text privacy surface even though field values are never read.
 2. The isolated runtime is still a developer-run Python process. Packaging, updates, authentication against other local callers, and a production topology remain an explicit `HM-061` decision.
-3. Tested-page evidence is embedded in presentation JavaScript instead of a versioned profile.
+3. The first versioned public-page profile is migration pending because the retained historical evidence does not attest the richer container, control, and semantic fingerprint.
 4. English keyword inference is useful for a candidate view but is not authoritative transaction meaning.
 
 These are architecture risks, not permission to expand capture or authority.
@@ -139,7 +139,7 @@ Provides one canonical renderer contract for ClearStep, Focus, Trust, and future
 The normal pilot exports a separate FastAPI application with documentation routes disabled. It exposes only:
 
 - `GET /api/extension/v1/health`;
-- `POST /api/extension/v1/capabilities` for exact API, adapter, snapshot, and result version negotiation plus read-only authority;
+- `POST /api/extension/v1/capabilities` for exact API, adapter, snapshot, result, and profile-list version negotiation plus read-only authority;
 - `GET /api/extension/v1/profiles` for supported-site metadata;
 - `POST /api/extension/v1/compile` for strict deterministic read-only compilation.
 

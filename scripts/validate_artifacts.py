@@ -15,6 +15,7 @@ from human_mode.live_adapter import compile_live_page
 from human_mode.live_models import LiveCompileRequest, LivePageSnapshot
 from human_mode.models import CompileRequest, Mode
 from human_mode.scenarios import get_manifest
+from human_mode.supported_profiles import SupportedProfileList, load_supported_profiles
 
 
 def load(path: Path) -> object:
@@ -38,10 +39,18 @@ def main() -> None:
     validate_file(sample_dir / "sample_action_receipt.json", schema_dir / "action_receipt.schema.json")
     validate_file(sample_dir / "live_page_snapshot.json", schema_dir / "live_page_snapshot.schema.json")
     validate_file(sample_dir / "live_clearstep_compilation.json", schema_dir / "live_compilation_result.schema.json")
+    validate_file(sample_dir / "supported_site_profiles.json", schema_dir / "supported_site_profiles.schema.json")
     live_snapshot = LivePageSnapshot.model_validate(load(sample_dir / "live_page_snapshot.json"))
     live_result = compile_live_page(LiveCompileRequest(page=live_snapshot, mode=Mode.CLEARSTEP))
     if not live_result.verification.passed or not live_result.read_only:
         raise AssertionError("Live-page compilation failed its read-only semantic contract")
+    generated_profiles = SupportedProfileList.model_validate(
+        load(sample_dir / "supported_site_profiles.json"),
+        strict=True,
+    )
+    runtime_profiles = SupportedProfileList(profiles=list(load_supported_profiles()))
+    if generated_profiles != runtime_profiles:
+        raise AssertionError("Generated supported-site profiles differ from the runtime registry")
 
     for scenario in ("transit", "toy"):
         validate_file(sample_dir / f"{scenario}_human-mode.json", schema_dir / "human-mode.schema.json")
@@ -50,7 +59,7 @@ def main() -> None:
             result = compile_experience(CompileRequest(scenario_id=scenario, mode=mode))
             if not result.verification.passed:
                 raise AssertionError(f"Semantic verifier failed: {scenario}/{mode.value}")
-    print("PASS: 7 schemas, samples, 8 fixture routes, and the read-only live compilation route")
+    print("PASS: 8 schemas, samples, 8 fixture routes, the read-only live compilation route, and supported-site profiles")
 
 
 if __name__ == "__main__":

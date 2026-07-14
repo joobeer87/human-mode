@@ -693,7 +693,7 @@
       "id": "HM-059",
       "title": "Create a versioned supported-site profile registry",
       "priority": "P1",
-      "status": "ready",
+      "status": "completed",
       "lane": "supported-site-profiles",
       "parallelizable": false,
       "dependencies": [
@@ -731,7 +731,7 @@
       "id": "HM-060",
       "title": "Bring demo clarity to the read-only extension",
       "priority": "P1",
-      "status": "planned",
+      "status": "ready",
       "lane": "extension-presentation",
       "parallelizable": false,
       "dependencies": [

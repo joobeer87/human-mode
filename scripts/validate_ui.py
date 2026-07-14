@@ -108,9 +108,19 @@ def validate_public_language() -> None:
         "Loading website evidence",
         "JSON.stringify(data.manifest",
     )
+    internal_contract_exemptions = {
+        ROOT / "browser_extension" / "sidepanel.js": (
+            'const PROFILE_HISTORY_FIELD = "provenance";',
+        ),
+    }
     findings: list[str] = []
     for path in public_files:
-        content = path.read_text(encoding="utf-8").casefold()
+        content = path.read_text(encoding="utf-8")
+        for exact_identifier in internal_contract_exemptions.get(path, ()):
+            if content.count(exact_identifier) != 1:
+                findings.append(f"{path.relative_to(ROOT)}: missing exact internal identifier exemption")
+            content = content.replace(exact_identifier, "", 1)
+        content = content.casefold()
         for phrase in forbidden:
             if phrase.casefold() in content:
                 findings.append(f"{path.relative_to(ROOT)}: {phrase}")
@@ -161,7 +171,8 @@ def validate_public_language() -> None:
         ROOT / "browser_extension" / "sidepanel.js": (
             "0 field values read",
             "0 website actions used",
-            'testedOn: "2026-07-13"',
+            "Untested page — draft to check",
+            "Not tested by Human Mode. Check this draft against the website.",
             "Human Mode tested this exact page on",
             "Not approved by this website.",
         ),

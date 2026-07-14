@@ -115,17 +115,17 @@ Nothing is sent or bought. Do not use real child data.
 
 ## v0.4 public-page insert — 42 seconds
 
-Use the Bank of Canada currency converter only after `python scripts/approved_live_demo_preflight.py` passes on the recording day. Exchange rates shown by the page are indicative. Human Mode is not approved, affiliated with, or endorsed by the Bank of Canada.
+The Bank of Canada currency converter is currently a **migration-pending** supported page. Use it only to review the read-only pilot with the label **Untested page — draft to check**. Do not show a dated **Tested** label until a current profile-aware preflight and true unpacked-extension journey have passed. Exchange rates shown by the page are indicative. Human Mode is not approved, affiliated with, or endorsed by the Bank of Canada.
 
-The dated installed proof for this choreography is `evidence/approved_live_extension_e2e.json`. Check it with `python scripts/approved_live_extension_e2e.py --check-evidence`; re-run the full operator journey before recording if the page, browser, extension, or local service changed.
+`evidence/approved_live_extension_e2e.json` is retained historical evidence for the earlier choreography. It does not verify the richer supported-site profile or the current extension source. `python scripts/approved_live_extension_e2e.py --check-evidence` checks that historical file only; it does not renew the current profile.
 
 Before the recording, install the unpacked extension in the Chrome profile that will be shown. Opening the local demo does not install it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, select `browser_extension/`, then use Chrome's Extensions menu to pin Human Mode. These are visible reviewer actions; do not replace them with command-line extension-loading flags.
 
 1. **Public page, 0–5 s:** open `https://www.bankofcanada.ca/rates/exchange/currency-converter/`. Do not type, change a field, or press **Convert**.
 2. **User launch, 5–10 s:** open Human Mode from the browser toolbar. Say: “Human Mode belongs to the person using the browser.”
 3. **Exact permission, 10–17 s:** press **Make my view**. Pause on the browser request and verify it names `www.bankofcanada.ca` and no other website; then allow it.
-4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Tested on July 13, 2026 — draft to check**. Keep the note **Human Mode tested this exact page on July 13, 2026. Not approved by this website.** visible.
-5. **Proof, 24–31 s:** show seven page checks, **0 field values read**, and **0 website actions used**.
+4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Untested page — draft to check**. Explain that the migrated page check is not yet current verification.
+5. **Proof, 24–31 s:** show the page-check summary, **0 field values read**, and **0 website actions used**.
 6. **Original page, 31–36 s:** on the **To** field card, select **Show on original page** once to show that exact page match, then remove the highlight.
 7. **Same task, another view, 36–42 s:** choose **Trust**, then press **Make my view** again without leaving or changing the source page.
 
@@ -135,8 +135,8 @@ On-screen truth line:
 
 ### Recording guardrails
 
-- Re-run the preflight immediately before recording. Its evidence is `evidence/approved_live_demo_preflight.json`; it keeps public URLs, status codes, counts, browser version, and time only. It stores no page HTML, labels, field values, or screenshots.
-- The 2026-07-13 tested label expires at `2026-07-27T07:05:12Z`. Stop if the side panel says **Untested**, including when the date window has ended, an exact step title has changed, or any recorded inside/outside count has changed.
+- Treat `evidence/approved_live_demo_preflight.json` as historical count-only evidence. It keeps public URLs, status codes, counts, browser version, and time only; it stores no page HTML, labels, field values, or screenshots. It does not renew the current richer profile.
+- Do not record a dated **Tested** claim while the profile is `migration-pending`. A future renewal must verify the exact profile, current extension source, and current browser journey before changing the profile to `verified`.
 - Stop if the final origin or exact page changes, the page no longer yields one clear task, an expected public label is missing, a sensitive control appears, the Terms or robots checks do not return a successful status, or robots.txt does not allow the exact converter path.
 - Use only the **To** field card for source highlighting. Do not highlight or press **Convert**.
 - Do not type in the converter, change currency or date controls, or imply that Human Mode produced or verified an exchange rate.

@@ -15,6 +15,7 @@ VERSIONS = {
     "adapter": "human-mode-live-adapter/0.4",
     "snapshot": "human-mode-live-page/0.4",
     "result": "human-mode-live-result/0.4",
+    "profiles": "human-mode-supported-profiles/1",
 }
 VERSION_MISMATCH_MESSAGE = (
     "This Human Mode extension and local app need the same version. Update or restart both, then try again."
@@ -105,7 +106,7 @@ def test_matching_capabilities_are_explicitly_non_agentic() -> None:
     }
 
 
-@pytest.mark.parametrize("field", ["api", "adapter", "snapshot", "result"])
+@pytest.mark.parametrize("field", ["api", "adapter", "snapshot", "result", "profiles"])
 @pytest.mark.parametrize("path", ["capabilities", "compile"])
 def test_every_contract_version_mismatch_has_one_fixed_safe_error(field: str, path: str) -> None:
     payload = compile_payload() if path == "compile" else {"versions": dict(VERSIONS)}
@@ -121,13 +122,83 @@ def test_every_contract_version_mismatch_has_one_fixed_safe_error(field: str, pa
     assert "unsupported-private-canary-7d31" not in response.text
 
 
-def test_supported_profiles_are_empty_and_versioned_until_hm059() -> None:
+def test_supported_profiles_are_versioned_strict_public_page_data() -> None:
     response = client.get("/api/extension/v1/profiles")
     assert response.status_code == 200
-    assert response.json() == {
-        "schema_version": "human-mode-supported-profiles/1",
-        "profiles": [],
+    payload = response.json()
+    assert payload["schema_version"] == "human-mode-supported-profiles/1"
+    assert len(payload["profiles"]) == 1
+    profile = payload["profiles"][0]
+    assert profile["schema_version"] == "human-mode-supported-site-profile/1"
+    assert profile["verifier_version"] == "human-mode-supported-profile-verifier/1"
+    assert profile["verification_status"] == "migration-pending"
+    assert profile["page"] == {
+        "origin": "https://www.bankofcanada.ca",
+        "path": "/rates/exchange/currency-converter/",
+        "public_no_login": True,
     }
+    assert profile["capture_plan"]["container"] == {
+        "kind": "element-id",
+        "value": "lookupForm",
+        "within": "main",
+        "match": "exactly-one",
+    }
+    controls = {control["accessible_name"]: control for control in profile["expected"]["controls"]}
+    assert controls["To"]["option_labels"][:3] == [
+        "Australian dollar",
+        "Brazilian real",
+        "Chinese renminbi",
+    ]
+    assert controls["To"]["option_labels"][-1] == "Vietnamese dong"
+    assert controls["Select date range"]["option_labels"] == [
+        "1 week",
+        "2 weeks",
+        "1 month",
+        "3 months",
+        "6 months",
+        "1 year",
+        "Custom dates",
+    ]
+    assert profile["claims"] == {
+        "website_approved": False,
+        "website_endorsed": False,
+        "website_manifest_backed": False,
+    }
+    assert not ({"actions", "authority", "selector", "script"} & set(profile))
+
+
+def test_invalid_profile_registry_returns_one_fixed_safe_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    canary = "private-profile-canary-21dd"
+
+    def reject() -> tuple[object, ...]:
+        raise live_service.ProfileRegistryError(canary)
+
+    monkeypatch.setattr(live_service, "load_supported_profiles", reject)
+    response = client.get("/api/extension/v1/profiles")
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {
+            "code": "profile_registry_invalid",
+            "message": "Human Mode could not safely check this page against its saved test.",
+        }
+    }
+    assert canary not in response.text
+
+
+@pytest.mark.parametrize("change", ["missing_profiles_version", "unknown_version_field"])
+def test_old_or_unknown_profile_version_contract_stops_before_page_access(change: str) -> None:
+    versions = dict(VERSIONS)
+    if change == "missing_profiles_version":
+        versions.pop("profiles")
+    else:
+        versions["private_profile_version"] = "private-canary-558e"
+    response = client.post("/api/extension/v1/capabilities", json={"versions": versions})
+    assert response.status_code == 409
+    assert response.json()["error"] == {
+        "code": "version_mismatch",
+        "message": VERSION_MISMATCH_MESSAGE,
+    }
+    assert "private-canary-558e" not in response.text
 
 
 def test_compile_is_strict_deterministic_read_only_and_source_linked() -> None:

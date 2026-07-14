@@ -131,6 +131,8 @@ bash scripts/run_extension_service.sh
 
 The extension runtime listens on `http://127.0.0.1:8001` and exposes only health, version and capability negotiation, supported-profile metadata, and deterministic read-only compilation. It has no API documentation route. The extension accepts only exact local HTTP service roots using `127.0.0.1` or `localhost`.
 
+Supported-page checks live in strict versioned data under `static/profiles/`, not in the side-panel renderer. A profile can only narrow the ordinary safe capture and verify page-derived semantics, including exact ordered choice labels; it never grants permission, changes meaning, or adds website actions. Profile schema v1 deliberately rejects disabled and grouped-control profiles that it cannot prove at the compiled-step level. Promotion requires distinct typed preflight and true unpacked-extension proof bound to the same semantic contract and exact runtime-source digest. The current Bank of Canada migration profile remains **migration pending**, so it is shown as **Untested** until those current checks pass.
+
 No API key is needed for deterministic operation.
 
 ### Optional GPT-5.6 wording pass

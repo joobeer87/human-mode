@@ -1,0 +1,728 @@
+{
+  "$defs": {
+    "ProfileCapturePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "container": {
+          "$ref": "#/$defs/ProfileContainerAnchor"
+        },
+        "anchors": {
+          "items": {
+            "$ref": "#/$defs/ProfileSemanticAnchor"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Anchors",
+          "type": "array"
+        },
+        "allowed_text_kinds": {
+          "items": {
+            "enum": [
+              "paragraph",
+              "list-item",
+              "notice",
+              "legend",
+              "label"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Allowed Text Kinds",
+          "type": "array"
+        },
+        "max_controls": {
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Max Controls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "container",
+        "anchors",
+        "allowed_text_kinds",
+        "max_controls"
+      ],
+      "title": "ProfileCapturePlan",
+      "type": "object"
+    },
+    "ProfileClaimBoundaries": {
+      "additionalProperties": false,
+      "properties": {
+        "website_approved": {
+          "const": false,
+          "default": false,
+          "title": "Website Approved",
+          "type": "boolean"
+        },
+        "website_endorsed": {
+          "const": false,
+          "default": false,
+          "title": "Website Endorsed",
+          "type": "boolean"
+        },
+        "website_manifest_backed": {
+          "const": false,
+          "default": false,
+          "title": "Website Manifest Backed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "website_approved",
+        "website_endorsed",
+        "website_manifest_backed"
+      ],
+      "title": "ProfileClaimBoundaries",
+      "type": "object"
+    },
+    "ProfileContainerAnchor": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "element-id",
+          "default": "element-id",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "within": {
+          "const": "main",
+          "default": "main",
+          "title": "Within",
+          "type": "string"
+        },
+        "match": {
+          "const": "exactly-one",
+          "default": "exactly-one",
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "within",
+        "match"
+      ],
+      "title": "ProfileContainerAnchor",
+      "type": "object"
+    },
+    "ProfileExpectedControl": {
+      "additionalProperties": false,
+      "properties": {
+        "accessible_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Accessible Name",
+          "type": "string"
+        },
+        "tag": {
+          "enum": [
+            "input",
+            "select",
+            "textarea",
+            "button"
+          ],
+          "title": "Tag",
+          "type": "string"
+        },
+        "input_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "button",
+                "submit",
+                "reset",
+                "date",
+                "number",
+                "checkbox",
+                "radio",
+                "email",
+                "tel",
+                "url",
+                "search"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Type"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "disabled": {
+          "title": "Disabled",
+          "type": "boolean"
+        },
+        "option_count": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Option Count",
+          "type": "integer"
+        },
+        "option_labels": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Option Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "accessible_name",
+        "tag",
+        "input_type",
+        "required",
+        "disabled",
+        "option_count",
+        "option_labels"
+      ],
+      "title": "ProfileExpectedControl",
+      "type": "object"
+    },
+    "ProfileExpectedFingerprint": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_counts": {
+          "$ref": "#/$defs/ProfileScopeCounts"
+        },
+        "controls": {
+          "items": {
+            "$ref": "#/$defs/ProfileExpectedControl"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Controls",
+          "type": "array"
+        },
+        "grouped_decisions": {
+          "items": {
+            "$ref": "#/$defs/ProfileGroupedDecision"
+          },
+          "maxItems": 16,
+          "title": "Grouped Decisions",
+          "type": "array"
+        },
+        "step_semantics_by_mode": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/ProfileStepSemantic"
+            },
+            "type": "array"
+          },
+          "maxProperties": 4,
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "clearstep",
+              "focus",
+              "trust"
+            ]
+          },
+          "title": "Step Semantics By Mode",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scope_counts",
+        "controls",
+        "grouped_decisions",
+        "step_semantics_by_mode"
+      ],
+      "title": "ProfileExpectedFingerprint",
+      "type": "object"
+    },
+    "ProfileGroupedDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "accessible_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Accessible Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "radio",
+            "checkbox"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "choice_count": {
+          "maximum": 80,
+          "minimum": 2,
+          "title": "Choice Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accessible_name",
+        "kind",
+        "required",
+        "choice_count"
+      ],
+      "title": "ProfileGroupedDecision",
+      "type": "object"
+    },
+    "ProfileMigrationSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "repository-file",
+            "read-only-structure-inspection"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Reference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "title": "ProfileMigrationSource",
+      "type": "object"
+    },
+    "ProfilePage": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "maxLength": 253,
+          "minLength": 9,
+          "title": "Origin",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "public_no_login": {
+          "const": true,
+          "default": true,
+          "title": "Public No Login",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "origin",
+        "path",
+        "public_no_login"
+      ],
+      "title": "ProfilePage",
+      "type": "object"
+    },
+    "ProfileProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_task_id": {
+          "pattern": "^HM-[0-9]{3}$",
+          "title": "Evidence Task Id",
+          "type": "string"
+        },
+        "migration_task_id": {
+          "pattern": "^HM-[0-9]{3}$",
+          "title": "Migration Task Id",
+          "type": "string"
+        },
+        "retained_evidence": {
+          "const": "public-counts-and-status-only",
+          "default": "public-counts-and-status-only",
+          "title": "Retained Evidence",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "verification_evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Verification Evidence Refs",
+          "type": "array"
+        },
+        "migration_sources": {
+          "items": {
+            "$ref": "#/$defs/ProfileMigrationSource"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Migration Sources",
+          "type": "array"
+        },
+        "derivation": {
+          "enum": [
+            "historical-evidence-plus-unverified-structure-inspection",
+            "profile-aware-preflight-and-extension"
+          ],
+          "title": "Derivation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_task_id",
+        "migration_task_id",
+        "retained_evidence",
+        "evidence_refs",
+        "verification_evidence_refs",
+        "migration_sources",
+        "derivation"
+      ],
+      "title": "ProfileProvenance",
+      "type": "object"
+    },
+    "ProfileScopeCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "regions_checked": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Regions Checked",
+          "type": "integer"
+        },
+        "main_areas_seen": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Main Areas Seen",
+          "type": "integer"
+        },
+        "region_candidates_considered": {
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Region Candidates Considered",
+          "type": "integer"
+        },
+        "controls_checked": {
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Controls Checked",
+          "type": "integer"
+        },
+        "controls_left_out": {
+          "maximum": 160,
+          "minimum": 0,
+          "title": "Controls Left Out",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "regions_checked",
+        "main_areas_seen",
+        "region_candidates_considered",
+        "controls_checked",
+        "controls_left_out"
+      ],
+      "title": "ProfileScopeCounts",
+      "type": "object"
+    },
+    "ProfileSemanticAnchor": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "accessible-name",
+          "default": "accessible-name",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "match": {
+          "const": "exactly-one",
+          "default": "exactly-one",
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "match"
+      ],
+      "title": "ProfileSemanticAnchor",
+      "type": "object"
+    },
+    "ProfileStepSemantic": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "source_accessible_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Source Accessible Name",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "blocked"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "information",
+            "decision",
+            "document",
+            "validation",
+            "disclosure",
+            "action",
+            "support"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "choice_count": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Choice Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "title",
+        "source_accessible_name",
+        "required",
+        "risk",
+        "source_kind",
+        "choice_count"
+      ],
+      "title": "ProfileStepSemantic",
+      "type": "object"
+    },
+    "SupportedSiteProfile": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "properties": {
+              "provenance": {
+                "properties": {
+                  "derivation": {
+                    "const": "historical-evidence-plus-unverified-structure-inspection"
+                  },
+                  "verification_evidence_refs": {
+                    "maxItems": 0
+                  }
+                },
+                "required": [
+                  "derivation",
+                  "verification_evidence_refs"
+                ]
+              }
+            },
+            "required": [
+              "provenance"
+            ]
+          },
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "provenance": {
+                "properties": {
+                  "derivation": {
+                    "const": "profile-aware-preflight-and-extension"
+                  },
+                  "verification_evidence_refs": {
+                    "maxItems": 2,
+                    "minItems": 2
+                  }
+                },
+                "required": [
+                  "derivation",
+                  "verification_evidence_refs"
+                ]
+              }
+            },
+            "required": [
+              "provenance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "human-mode-supported-site-profile/1",
+          "default": "human-mode-supported-site-profile/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "profile_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maxLength": 32,
+          "minLength": 5,
+          "title": "Profile Version",
+          "type": "string"
+        },
+        "verifier_version": {
+          "const": "human-mode-supported-profile-verifier/1",
+          "default": "human-mode-supported-profile-verifier/1",
+          "title": "Verifier Version",
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "migration-pending"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/ProfilePage"
+        },
+        "capture_plan": {
+          "$ref": "#/$defs/ProfileCapturePlan"
+        },
+        "expected": {
+          "$ref": "#/$defs/ProfileExpectedFingerprint"
+        },
+        "supported_modes": {
+          "items": {
+            "enum": [
+              "clearstep",
+              "focus",
+              "trust"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Supported Modes",
+          "type": "array"
+        },
+        "checked_at": {
+          "title": "Checked At",
+          "type": "string"
+        },
+        "expires_at": {
+          "title": "Expires At",
+          "type": "string"
+        },
+        "fingerprint_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Fingerprint Id",
+          "type": "string"
+        },
+        "fallback_reason": {
+          "const": "This page changed or the test expired. Check the draft against the website.",
+          "title": "Fallback Reason",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProfileProvenance"
+        },
+        "claims": {
+          "$ref": "#/$defs/ProfileClaimBoundaries"
+        }
+      },
+      "required": [
+        "schema_version",
+        "profile_id",
+        "profile_version",
+        "verifier_version",
+        "verification_status",
+        "page",
+        "capture_plan",
+        "expected",
+        "supported_modes",
+        "checked_at",
+        "expires_at",
+        "fingerprint_id",
+        "fallback_reason",
+        "provenance",
+        "claims"
+      ],
+      "title": "SupportedSiteProfile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "human-mode-supported-profiles/1",
+      "default": "human-mode-supported-profiles/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/SupportedSiteProfile"
+      },
+      "maxItems": 16,
+      "title": "Profiles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "profiles"
+  ],
+  "title": "SupportedProfileList",
+  "type": "object"
+}

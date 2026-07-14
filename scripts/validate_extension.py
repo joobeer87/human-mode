@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,20 +57,24 @@ def main() -> None:
     require("cookies" in content and "local storage" in content, "Privacy boundary must be explicit in capture output")
     require("value:" not in content, "Captured element payload must not contain a value property")
     for phrase in (
-        'const CONTENT_PROTOCOL = "human-mode-content/1"',
+        'const CONTENT_PROTOCOL = "human-mode-content/2"',
         'const ADAPTER_VERSION = "human-mode-live-adapter/0.4"',
         'const SNAPSHOT_VERSION = "human-mode-live-page/0.4"',
         "installedAdapter?.protocol === CONTENT_PROTOCOL",
         "installedAdapter?.adapter === ADAPTER_VERSION",
         "installedAdapter?.snapshot === SNAPSHOT_VERSION",
-        'message?.type === "HM_STATUS_V1"',
-        'message?.type === "HM_CAPTURE_PAGE_V1"',
-        'message?.type === "HM_HIGHLIGHT_V1"',
-        'message?.type === "HM_CLEAR_HIGHLIGHT_V1"',
+        'message?.type === "HM_STATUS_V2"',
+        'message?.type === "HM_CAPTURE_PAGE_V2"',
+        'message?.type === "HM_VERIFY_PROFILE_V2"',
+        'message?.type === "HM_HIGHLIGHT_V2"',
+        'message?.type === "HM_CLEAR_HIGHLIGHT_V2"',
         "schema_version: SNAPSHOT_VERSION",
     ):
         require(phrase in content, f"Versioned content protocol is missing: {phrase}")
-    for old_message in ('"HM_CAPTURE_PAGE"', '"HM_HIGHLIGHT"', '"HM_CLEAR_HIGHLIGHT"'):
+    for old_message in (
+        '"HM_CAPTURE_PAGE"', '"HM_HIGHLIGHT"', '"HM_CLEAR_HIGHLIGHT"',
+        '"HM_STATUS_V1"', '"HM_CAPTURE_PAGE_V1"', '"HM_HIGHLIGHT_V1"', '"HM_CLEAR_HIGHLIGHT_V1"',
+    ):
         require(old_message not in content, f"Old content message can race the versioned adapter: {old_message}")
     require("MAX = { headings: 40, textBlocks: 100, elements: 40 }" in content, "One task region must stop at 40 controls")
     for phrase in (
@@ -100,10 +103,27 @@ def main() -> None:
         "capturedSourceNodes = new Map()",
         "currentMatches.length !== 1",
         "currentMatches[0] !== capturedTarget",
+        "validProfileRegistry",
+        "matchingProfileForPage",
+        "profileSelection",
+        "container !== genericRegion && !genericRegion.contains(container)",
+        "selected.controls.some((control) => !genericSelection.selected.controls.includes(control))",
+        "profileFingerprintFor",
+        "element.options.some((label, optionIndex) => label !== expected.option_labels[optionIndex])",
+        "buildCapture([], selectedMode)",
+        "verifyProfile",
+        'profile.verification_status',
+        "NON_PUBLIC_PROFILE_HOSTS",
+        "NON_PUBLIC_PROFILE_SUFFIXES",
+        "validUtcTimestamp",
+        "new Set(fingerprints).size === fingerprints.length",
+        "expected.grouped_decisions.length !== 0",
     ):
         require(phrase in content, f"Task-region gate is missing: {phrase}")
-    for forbidden_label_source in ('getAttribute("value")', ".checked"):
-        require(forbidden_label_source not in content, f"Source labels must not fall back to {forbidden_label_source}")
+    require('["input", "select", "textarea", "button"]' in content, "V1 profiles must not admit links")
+    require("control.disabled !== false" in content, "V1 profiles must not admit disabled controls")
+    require('getAttribute("value")' not in content, "Source labels must not fall back to a value attribute")
+    require(not re.search(r"\.checked\b", content), "Source labels must not read checked state")
     require(
         content.count('getAttribute("name")') == 1
         and 'radioNameFor = (element) => element.getAttribute("name")' in content,
@@ -115,6 +135,7 @@ def main() -> None:
         "Highlight drift must fail before any page mutation",
     )
     require("a[href]" not in content, "Page links must remain outside the live task-control capture")
+    require("querySelector(profile" not in content, "Profile data must never execute as a source selector")
 
     panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
     panel_js = (EXT / "sidepanel.js").read_text(encoding="utf-8")
@@ -159,6 +180,7 @@ def main() -> None:
         'adapter: "human-mode-live-adapter/0.4"',
         'snapshot: "human-mode-live-page/0.4"',
         'result: "human-mode-live-result/0.4"',
+        'profiles: PROFILE_LIST_VERSION',
         r"/^http:\/\/(?:localhost|127\.0\.0\.1)(?::[1-9]\d{0,4})?\/?$/i.test(raw)",
         'parsed.protocol !== "http:"',
         '["localhost", "127.0.0.1"].includes(parsed.hostname)',
@@ -169,6 +191,7 @@ def main() -> None:
         "parsed.hash",
         "/api/extension/v1/health",
         "/api/extension/v1/capabilities",
+        "/api/extension/v1/profiles",
         "/api/extension/v1/compile",
         "body: JSON.stringify({ versions: CONTRACT_VERSIONS })",
         "versions: CONTRACT_VERSIONS",
@@ -176,11 +199,12 @@ def main() -> None:
         "candidate.authority.read_only === true",
         "candidate.capture[key] === false",
         "state.capabilities?.supported_modes?.includes(selectedMode)",
-        'const CONTENT_PROTOCOL = "human-mode-content/1"',
-        'type: "HM_STATUS_V1"',
-        'type: "HM_CAPTURE_PAGE_V1"',
-        'type: "HM_HIGHLIGHT_V1"',
-        'type: "HM_CLEAR_HIGHLIGHT_V1"',
+        'const CONTENT_PROTOCOL = "human-mode-content/2"',
+        'type: "HM_STATUS_V2"',
+        'type: "HM_CAPTURE_PAGE_V2"',
+        'type: "HM_VERIFY_PROFILE_V2"',
+        'type: "HM_HIGHLIGHT_V2"',
+        'type: "HM_CLEAR_HIGHLIGHT_V2"',
         "contentStatus.protocol !== CONTENT_PROTOCOL",
         "contentStatus.adapter !== CONTRACT_VERSIONS.adapter",
         "contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot",
@@ -200,8 +224,22 @@ def main() -> None:
         "step.action_id === null",
         "step.metadata?.read_only === true",
         'typeof step.metadata?.source_selector === "string"',
+        "validProfileEnvelope(profileEnvelope)",
+        'profile.verification_status !== "verified"',
+        "recheckCapturedProfile",
+        "MAX_PROFILE_RESPONSE_BYTES",
+        'response.headers?.get?.("content-length")',
+        "response.body?.getReader",
+        "await reader.cancel()",
+        "reference?.locator === step?.metadata?.source_selector",
+        "choice?.label === expectedControl.option_labels[choiceIndex]",
     ):
         require(phrase in panel_js, f"Extension runtime boundary is missing: {phrase}")
+    require(panel_js.count('redirect: "error"') == 4, "Every loopback request must reject redirects")
+    require('["input", "select", "textarea", "button"]' in panel_js, "Panel profile validation must reject links")
+    require("control.disabled !== false" in panel_js, "Panel profile validation must reject disabled controls")
+    require("expected.grouped_decisions.length !== 0" in panel_js, "Panel must reject v1 grouped-decision profiles")
+    require("new Set(fingerprints).size === fingerprints.length" in panel_js, "Profile fingerprints must be unique")
     require("humanModeBackend" not in panel_js, "The extension must ignore the old broad service-address setting")
     require("/api/live/compile" not in panel_js, "The extension must compile only through the isolated service contract")
     require("/api/live/sample" not in panel_js, "The production side panel must not call the showcase sample route")
@@ -209,40 +247,43 @@ def main() -> None:
     require("choice-source-button" in panel_js and "choice-source-button" in panel_css, "Each grouped choice needs an explicit source-only control")
     require("ambiguous_control_identity" in panel_js, "Stable identity collisions need a plain fail-closed message")
     require("ambiguous_control_group" in panel_js, "Ambiguous radio groups need a plain fail-closed message")
+    profile_path = ROOT / "static" / "profiles" / "bank-of-canada-currency-converter.json"
+    require(profile_path.is_file(), "The tested public page needs a versioned supported-site profile")
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    require(profile.get("schema_version") == "human-mode-supported-site-profile/1", "Wrong profile schema")
+    require(profile.get("verification_status") == "migration-pending", "Migrated evidence must stay pending until a profile-aware installed run")
+    require(profile.get("expected", {}).get("grouped_decisions") == [], "V1 profiles cannot fingerprint grouped decisions")
     require(
-        'url: "https://www.bankofcanada.ca/rates/exchange/currency-converter/"' in panel_js,
-        "Only the exact preflighted public page may receive the tested-page label",
+        all(
+            control.get("disabled") is False
+            and isinstance(control.get("option_labels"), list)
+            and len(control["option_labels"]) == control.get("option_count")
+            for control in profile.get("expected", {}).get("controls", [])
+        ),
+        "The canonical profile must include exact ordered labels for enabled controls",
     )
-    tested_on = re.search(r'testedOn: "(\d{4}-\d{2}-\d{2})"', panel_js)
-    tested_on_display = re.search(r'testedOnDisplay: "([^"]+)"', panel_js)
-    checked_at = re.search(r'checkedAt: Date\.parse\("([^"]+)"\)', panel_js)
-    expires_at = re.search(r'expiresAt: Date\.parse\("([^"]+)"\)', panel_js)
-    require(bool(tested_on and tested_on_display and checked_at and expires_at), "The tested-page label needs dated start and expiry values")
-    assert tested_on and tested_on_display and checked_at and expires_at
-    checked_time = datetime.fromisoformat(checked_at.group(1).replace("Z", "+00:00"))
-    expires_time = datetime.fromisoformat(expires_at.group(1).replace("Z", "+00:00"))
-    require(tested_on.group(1) == checked_time.date().isoformat(), "The public label date must match the recorded test date")
-    require(tested_on_display.group(1) == "July 13, 2026", "The visible test date must use plain month-first wording")
-    require(timedelta(0) < expires_time - checked_time <= timedelta(days=14), "The tested-page label must expire within 14 days")
-    for phrase in (
-        "matchesTestedPageFingerprint",
-        "controlCount: 6",
-        "stepTitlesByMode",
-        "scopeCounts",
-        "Object.entries(TESTED_PUBLIC_PAGE.scopeCounts)",
-        "controls_left_out: 4",
-        "main_areas_seen: 1",
-        "region_candidates_considered: 1",
-        '["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]',
-        '["Review: Switch currencies", "Review: Convert", "Amount", "From", "To", "Select date range"]',
-        "scope?.controls_checked !== TESTED_PUBLIC_PAGE.controlCount",
-        "result.steps.every",
+    for page_specific_value in (
+        "https://www.bankofcanada.ca/rates/exchange/currency-converter/",
+        "2026-07-13T08:53:24Z",
+        "2026-07-27T07:05:12Z",
+        "lookupForm",
+        "Switch currencies.",
+        "bank-of-canada-currency-converter-2026-07-14-migration",
     ):
-        require(phrase in panel_js, f"Tested-page fingerprint gate is missing: {phrase}")
-    require(
-        "renderResult(result, scope, snapshot.url)" in panel_js,
-        "The tested-page label must be anchored to the captured browser page, not only the compiler response",
-    )
+        require(page_specific_value not in panel_js, f"Page-specific profile evidence remains in presentation code: {page_specific_value}")
+    for forbidden_profile_coupling in ("TESTED_PUBLIC_PAGE", "matchesTestedPageFingerprint", "stepTitlesByMode", "controlCount: 6"):
+        require(forbidden_profile_coupling not in panel_js, f"Legacy tested-page coupling remains: {forbidden_profile_coupling}")
+    for phrase in (
+        "matchedTestedProfile",
+        "profile.expected.step_semantics_by_mode",
+        "PROFILE_SCOPE_KEYS.every",
+        "profileFromEvidence",
+        'profile.verification_status !== "verified"',
+        "profileTestDate(profile)",
+        "checkedProfile = await recheckCapturedProfile",
+        "renderResult(result, scope, snapshot.url, checkedProfile)",
+    ):
+        require(phrase in panel_js, f"Profile-driven trust gate is missing: {phrase}")
     for phrase in ("One part of this page was checked", "other page items were left out"):
         require(phrase in f"{panel_html}\n{panel_js}", f"Side panel is missing the public scope summary: {phrase}")
     for phrase in (
@@ -261,34 +302,38 @@ def main() -> None:
     require("await clearResult()" in panel_js, "A new read must remove stale result and highlight state first")
     health_gate = panel_js.index("if (!await checkBackend())")
     stale_clear = panel_js.index("await clearResult()", health_gate)
-    page_capture = panel_js.index("await captureCurrentPage()", stale_clear)
+    page_capture = panel_js.index("await captureCurrentPage(selectedMode)", stale_clear)
     require(health_gate < stale_clear < page_capture, "Local app health must be checked before clearing a result or requesting page access")
     handshake = panel_js.split("const checkBackend = async () =>", maxsplit=1)[1].split("const hostFrom", maxsplit=1)[0]
     health_fetch = handshake.index("/api/extension/v1/health")
     capability_fetch = handshake.index("/api/extension/v1/capabilities")
     capability_validation = handshake.index("compatibleCapabilities(capabilities)")
+    profile_fetch = handshake.index("/api/extension/v1/profiles")
+    profile_validation = handshake.index("validProfileEnvelope(profileEnvelope)")
     connected_state = handshake.index('setRuntimeState("connected")')
     require(
-        health_fetch < capability_fetch < capability_validation < connected_state,
-        "Health and capability negotiation must finish before the runtime is treated as ready",
+        health_fetch < capability_fetch < capability_validation < profile_fetch < profile_validation < connected_state,
+        "Health, capability, and profile negotiation must finish before the runtime is treated as ready",
     )
     compile_flow = panel_js.split("const compile = async () =>", maxsplit=1)[1].split("const loadBackend", maxsplit=1)[0]
     require(
         compile_flow.index("await checkBackend()")
         < compile_flow.index("state.capabilities?.supported_modes?.includes(selectedMode)")
         < compile_flow.index("await clearResult()")
-        < compile_flow.index("await captureCurrentPage()")
-        < compile_flow.index("await compileSnapshot"),
+        < compile_flow.index("await captureCurrentPage(selectedMode)")
+        < compile_flow.index("await compileSnapshot")
+        < compile_flow.index("await recheckCapturedProfile")
+        < compile_flow.index("renderResult(result, scope, snapshot.url, checkedProfile)"),
         "A fresh compatible handshake and selected-mode check must precede permission, capture, and compilation",
     )
-    content_flow = panel_js.split("const captureCurrentPage = async () =>", maxsplit=1)[1].split(
+    content_flow = panel_js.split("const captureCurrentPage = async (selectedMode) =>", maxsplit=1)[1].split(
         "const isNonNegativeInteger", maxsplit=1
     )[0]
     require(
         content_flow.index("chrome.scripting.executeScript")
-        < content_flow.index('type: "HM_STATUS_V1"')
+        < content_flow.index('type: "HM_STATUS_V2"')
         < content_flow.index("contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot")
-        < content_flow.index('type: "HM_CAPTURE_PAGE_V1"'),
+        < content_flow.index('type: "HM_CAPTURE_PAGE_V2"'),
         "The current injected content protocol must be verified before page capture",
     )
     require(
@@ -365,9 +410,17 @@ def main() -> None:
         "radio_external_peer.html",
         "radio_form_override.html",
         "unrelated_shadow_control.html",
+        "profile_narrowing.html",
     }
     missing_scope_fixtures = sorted(name for name in required_scope_fixtures if not (scope_fixtures / name).is_file())
     require(not missing_scope_fixtures, f"Missing task-region fixtures: {missing_scope_fixtures}")
+    profile_fixture = (scope_fixtures / "profile_narrowing.html").read_text(encoding="utf-8")
+    require(
+        '<form id="genericTask"' in profile_fixture
+        and '<section id="profileTask"' in profile_fixture
+        and profile_fixture.index('<form id="genericTask"') < profile_fixture.index('<section id="profileTask"'),
+        "Profile fixture must prove descendant narrowing inside one independently safe outer task",
+    )
 
     live_harness = (ROOT / "scripts" / "live_adapter_smoke.py").read_text(encoding="utf-8")
     extension_harness = (ROOT / "scripts" / "extension_e2e.py").read_text(encoding="utf-8")
@@ -447,10 +500,10 @@ def main() -> None:
         'all(not node.dependencies for node in radio_mode_results[0].graph.nodes)',
         'radio_mode_results[0].graph.edges == []',
         'choice_buttons = panel_flow.locator(".choice-source-button")',
-        '"type": "HM_HIGHLIGHT_V1", "selector": expected_selector',
+        '"type": "HM_HIGHLIGHT_V2", "selector": expected_selector',
         "window.__HUMAN_MODE_LIVE_ADAPTER__ = true",
-        "{type:'HM_STATUS_V1'}",
-        "{type:'HM_CAPTURE_PAGE_V1'}",
+        "{type:'HM_STATUS_V2'}",
+        "{type:'HM_CAPTURE_PAGE_V2', profiles:[], mode:'clearstep'}",
         "window.__hmContentStatus.adapter = 'human-mode-live-adapter/other'",
         "window.__hmCompileResult.mode = 'trust'",
         "window.__hmCompileResult.source_url = 'https://wrong.example.test/SERVER_ERROR_PAGE_TEXT_CANARY'",
@@ -461,6 +514,19 @@ def main() -> None:
         "duplicated_highlight == replaced_highlight",
         "browser_error_counts",
         "assert_canaries_absent_from_files",
+        '"schema_version": "human-mode-live-adapter-smoke/1.3"',
+        '"task": "HM-059"',
+        '"profile_descendant_narrowing"',
+        '"profile_option_fingerprint"',
+        '"profile_pending_suppression"',
+        '"profile_post_compile_recheck"',
+        '"redirect_handling"',
+        "PROFILE_EXCLUDED_LIST_CANARY",
+        "changed_label_recheck",
+        "reordered_label_recheck",
+        '"profiles", "permission-check"',
+        '"compile", "profile-verify"',
+        'options.get("redirect") == "error"',
     ):
         require(phrase in live_harness, f"Live harness is missing HM-042 evidence gate: {phrase}")
     require("browser_error_counts" in extension_harness, "Extension harness must retain category/count-only browser errors")

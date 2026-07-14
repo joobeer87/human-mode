@@ -12,13 +12,29 @@
   const LOCAL_ADDRESS_MESSAGE = "Use the Human Mode app running on this computer.";
   const COMPILE_FAILURE_MESSAGE = "Human Mode could not make this view. Try again.";
   const UNSAFE_RESULT_MESSAGE = "Human Mode stopped because the local app returned an unsafe view.";
-  const CONTENT_PROTOCOL = "human-mode-content/1";
+  const CONTENT_PROTOCOL = "human-mode-content/2";
+  const PROFILE_LIST_VERSION = "human-mode-supported-profiles/1";
+  const PROFILE_SCHEMA_VERSION = "human-mode-supported-site-profile/1";
+  const PROFILE_VERIFIER_VERSION = "human-mode-supported-profile-verifier/1";
+  const MAX_PROFILE_RESPONSE_BYTES = 320 * 1024;
   const CONTRACT_VERSIONS = Object.freeze({
     api: "human-mode-extension-api/1",
     adapter: "human-mode-live-adapter/0.4",
     snapshot: "human-mode-live-page/0.4",
     result: "human-mode-live-result/0.4",
+    profiles: PROFILE_LIST_VERSION,
   });
+  const PROFILE_TEXT_KINDS = new Set(["paragraph", "list-item", "notice", "legend", "label"]);
+  const PROFILE_MODES = new Set(["clearstep", "focus", "trust"]);
+  const PROFILE_SCOPE_KEYS = ["controls_checked", "controls_left_out", "main_areas_seen", "region_candidates_considered", "regions_checked"];
+  const PROFILE_HISTORY_FIELD = "provenance";
+  const NON_PUBLIC_PROFILE_HOSTS = new Set([
+    "localhost", "example.com", "example.net", "example.org", "example.edu",
+  ]);
+  const NON_PUBLIC_PROFILE_SUFFIXES = [
+    ".localhost", ".local", ".test", ".example", ".invalid",
+    ".example.com", ".example.net", ".example.org", ".example.edu",
+  ];
   const $ = (selector) => document.querySelector(selector);
   const state = {
     result: null,
@@ -27,6 +43,8 @@
     serviceAddress: DEFAULT_SERVICE_ADDRESS,
     serviceConnected: null,
     capabilities: null,
+    profiles: null,
+    profileEvidence: null,
     highlightedSourceButton: null,
   };
   const elements = {
@@ -62,6 +80,222 @@
     const actual = Object.keys(candidate).sort();
     const wanted = [...expected].sort();
     return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+  };
+
+  const compactProfileText = (value, max) => typeof value === "string"
+    && value.length > 0
+    && value.length <= max
+    && value === value.trim().split(/\s+/).join(" ")
+    && ![...value].some((character) => character.codePointAt(0) < 32);
+  const profileInteger = (value, max = Number.MAX_SAFE_INTEGER, min = 0) => Number.isInteger(value)
+    && value >= min && value <= max;
+  const profileEvidenceRef = (value) => compactProfileText(value, 240)
+    && value.startsWith("evidence/")
+    && value.endsWith(".json")
+    && !/[\\?#%]/.test(value)
+    && !value.includes("//")
+    && !/\s/.test(value)
+    && !value.split("/").some((part) => ["", ".", ".."].includes(part));
+  const validProfileTimestamp = (value) => {
+    if (typeof value !== "string"
+      || value.startsWith("0000-")
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) return false;
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) && new Date(parsed).toISOString() === value.replace(/Z$/, ".000Z");
+  };
+  const validProfilePage = (page) => {
+    if (!hasExactKeys(page, ["origin", "path", "public_no_login"]) || page.public_no_login !== true) return false;
+    try {
+      if (!compactProfileText(page.origin, 253) || !compactProfileText(page.path, 500)) return false;
+      const origin = new URL(page.origin);
+      const combined = new URL(page.path, `${page.origin}/`);
+      const host = origin.hostname;
+      return origin.protocol === "https:"
+        && !origin.port
+        && origin.origin === page.origin
+        && origin.href === `${page.origin}/`
+        && /^[\x21-\x7e]+$/.test(page.origin)
+        && !page.origin.includes("%")
+        && !/\s/.test(page.origin)
+        && host.includes(".")
+        && !host.includes(":")
+        && !/^\d+(?:\.\d+){3}$/.test(host)
+        && !host.endsWith(".")
+        && !host.includes("..")
+        && !host.split(".").some((label) => !label || label.startsWith("-") || label.endsWith("-"))
+        && !NON_PUBLIC_PROFILE_HOSTS.has(host)
+        && !NON_PUBLIC_PROFILE_SUFFIXES.some((suffix) => host.endsWith(suffix))
+        && page.path.startsWith("/")
+        && /^[\x21-\x7e]+$/.test(page.path)
+        && !page.path.startsWith("//")
+        && !page.path.includes("//")
+        && !page.path.includes("\\")
+        && !page.path.includes("%")
+        && !/\s/.test(page.path)
+        && !page.path.split("/").some((part) => [".", ".."].includes(part))
+        && combined.origin === page.origin
+        && combined.pathname === page.path
+        && !combined.search
+        && !combined.hash;
+    } catch { return false; }
+  };
+  const validProfileControl = (control) => {
+    if (!hasExactKeys(control, [
+      "accessible_name", "tag", "input_type", "required", "disabled", "option_count", "option_labels",
+    ])
+      || !compactProfileText(control.accessible_name, 240)
+      || !["input", "select", "textarea", "button"].includes(control.tag)
+      || typeof control.required !== "boolean"
+      || control.disabled !== false
+      || !profileInteger(control.option_count, 80)
+      || !Array.isArray(control.option_labels)
+      || control.option_labels.length !== control.option_count
+      || !control.option_labels.every((label) => compactProfileText(label, 240))
+      || new Set(control.option_labels).size !== control.option_labels.length) return false;
+    const inputTypes = ["text", "button", "submit", "reset", "date", "number", "checkbox", "radio", "email", "tel", "url", "search"];
+    if (!(control.input_type === null || inputTypes.includes(control.input_type))) return false;
+    if (control.tag === "input" && control.input_type === null) return false;
+    if (["select", "textarea"].includes(control.tag) && control.input_type !== null) return false;
+    if (control.tag === "button" && !["button", "submit", "reset"].includes(control.input_type)) return false;
+    return control.tag === "select" || ["radio", "checkbox"].includes(control.input_type) || control.option_count === 0;
+  };
+  const validProfileStep = (step) => hasExactKeys(
+    step,
+    ["title", "source_accessible_name", "required", "risk", "source_kind", "choice_count"],
+  )
+    && compactProfileText(step.title, 240)
+    && compactProfileText(step.source_accessible_name, 240)
+    && typeof step.required === "boolean"
+    && ["low", "medium", "high", "blocked"].includes(step.risk)
+    && ["information", "decision", "document", "validation", "disclosure", "action", "support"].includes(step.source_kind)
+    && profileInteger(step.choice_count, 80);
+  const validSupportedProfile = (profile) => {
+    if (!hasExactKeys(profile, [
+      "schema_version", "profile_id", "profile_version", "verifier_version", "verification_status", "page",
+      "capture_plan", "expected", "supported_modes", "checked_at", "expires_at", "fingerprint_id",
+      "fallback_reason", PROFILE_HISTORY_FIELD, "claims",
+    ])
+      || profile.schema_version !== PROFILE_SCHEMA_VERSION
+      || !/^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/.test(profile.profile_id)
+      || !compactProfileText(profile.profile_version, 32)
+      || !/^[1-9]\d*\.\d+\.\d+$/.test(profile.profile_version)
+      || profile.verifier_version !== PROFILE_VERIFIER_VERSION
+      || !["verified", "migration-pending"].includes(profile.verification_status)
+      || !validProfilePage(profile.page)) return false;
+
+    const plan = profile.capture_plan;
+    if (!hasExactKeys(plan, ["container", "anchors", "allowed_text_kinds", "max_controls"])
+      || !hasExactKeys(plan.container, ["kind", "value", "within", "match"])
+      || plan.container.kind !== "element-id"
+      || !/^[A-Za-z][A-Za-z0-9_.:-]{0,119}$/.test(plan.container.value)
+      || plan.container.within !== "main"
+      || plan.container.match !== "exactly-one"
+      || !Array.isArray(plan.anchors)
+      || !profileInteger(plan.anchors.length, 16, 1)
+      || !plan.anchors.every((anchor) => hasExactKeys(anchor, ["kind", "value", "match"])
+        && anchor.kind === "accessible-name"
+        && compactProfileText(anchor.value, 240)
+        && anchor.match === "exactly-one")
+      || new Set(plan.anchors.map((anchor) => anchor.value)).size !== plan.anchors.length
+      || !Array.isArray(plan.allowed_text_kinds)
+      || !profileInteger(plan.allowed_text_kinds.length, PROFILE_TEXT_KINDS.size, 1)
+      || !plan.allowed_text_kinds.every((kind) => PROFILE_TEXT_KINDS.has(kind))
+      || new Set(plan.allowed_text_kinds).size !== plan.allowed_text_kinds.length
+      || !profileInteger(plan.max_controls, 40, 1)) return false;
+
+    const expected = profile.expected;
+    const scope = expected?.scope_counts;
+    if (!hasExactKeys(expected, ["scope_counts", "controls", "grouped_decisions", "step_semantics_by_mode"])
+      || !hasExactKeys(scope, PROFILE_SCOPE_KEYS)
+      || !PROFILE_SCOPE_KEYS.every((key) => profileInteger(scope[key], key === "controls_left_out" ? 160 : 40, key === "controls_left_out" ? 0 : 1))
+      || scope.regions_checked > 4
+      || scope.main_areas_seen > 20
+      || !Array.isArray(expected.controls)
+      || !profileInteger(expected.controls.length, 40, 1)
+      || !expected.controls.every(validProfileControl)
+      || scope.controls_checked !== expected.controls.length
+      || plan.max_controls !== scope.controls_checked) return false;
+    const controlNames = expected.controls.map((control) => control.accessible_name);
+    if (new Set(controlNames).size !== controlNames.length
+      || !plan.anchors.every((anchor) => controlNames.includes(anchor.value))) return false;
+    if (!Array.isArray(expected.grouped_decisions) || expected.grouped_decisions.length !== 0) return false;
+    if (!Array.isArray(profile.supported_modes)
+      || !profileInteger(profile.supported_modes.length, PROFILE_MODES.size, 1)
+      || !profile.supported_modes.every((item) => PROFILE_MODES.has(item))
+      || new Set(profile.supported_modes).size !== profile.supported_modes.length
+      || !hasExactKeys(expected.step_semantics_by_mode, profile.supported_modes)) return false;
+    const controlsByName = new Map(expected.controls.map((control) => [control.accessible_name, control]));
+    for (const modeName of profile.supported_modes) {
+      const steps = expected.step_semantics_by_mode[modeName];
+      if (!Array.isArray(steps)
+        || steps.length !== expected.controls.length
+        || !steps.every(validProfileStep)
+        || new Set(steps.map((step) => step.title)).size !== steps.length
+        || new Set(steps.map((step) => step.source_accessible_name)).size !== steps.length
+        || steps.some((step) => {
+          const source = controlsByName.get(step.source_accessible_name);
+          return !source || source.required !== step.required || source.option_count !== step.choice_count;
+        })) return false;
+    }
+
+    if (!validProfileTimestamp(profile.checked_at)
+      || !validProfileTimestamp(profile.expires_at)
+      || Date.parse(profile.expires_at) <= Date.parse(profile.checked_at)
+      || Date.parse(profile.expires_at) - Date.parse(profile.checked_at) > 14 * 24 * 60 * 60 * 1000
+      || !/^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/.test(profile.fingerprint_id)
+      || profile.fallback_reason !== "This page changed or the test expired. Check the draft against the website.") return false;
+    const historyRecord = profile[PROFILE_HISTORY_FIELD];
+    if (!hasExactKeys(historyRecord, [
+      "evidence_task_id", "migration_task_id", "retained_evidence", "evidence_refs",
+      "verification_evidence_refs", "migration_sources", "derivation",
+    ])
+      || !/^HM-\d{3}$/.test(historyRecord.evidence_task_id)
+      || !/^HM-\d{3}$/.test(historyRecord.migration_task_id)
+      || historyRecord.retained_evidence !== "public-counts-and-status-only"
+      || !Array.isArray(historyRecord.evidence_refs)
+      || !profileInteger(historyRecord.evidence_refs.length, 8, 1)
+      || !historyRecord.evidence_refs.every(profileEvidenceRef)
+      || new Set(historyRecord.evidence_refs).size !== historyRecord.evidence_refs.length
+      || !Array.isArray(historyRecord.verification_evidence_refs)
+      || historyRecord.verification_evidence_refs.length > 2
+      || !historyRecord.verification_evidence_refs.every(profileEvidenceRef)
+      || new Set(historyRecord.verification_evidence_refs).size !== historyRecord.verification_evidence_refs.length
+      || !Array.isArray(historyRecord.migration_sources)
+      || !profileInteger(historyRecord.migration_sources.length, 8, 1)
+      || !historyRecord.migration_sources.every((source) => hasExactKeys(source, ["kind", "reference"])
+        && ((source.kind === "read-only-structure-inspection" && /^\d{4}-\d{2}-\d{2}$/.test(source.reference))
+          || (source.kind === "repository-file"
+            && compactProfileText(source.reference, 240)
+            && /^(?:browser_extension|human_mode|scripts|static)\/.+\.(?:js|py|json)$/.test(source.reference)
+            && !/[\\?#%]/.test(source.reference)
+            && !source.reference.includes("//")
+            && !/\s/.test(source.reference)
+            && !source.reference.split("/").some((part) => ["", ".", ".."].includes(part)))))
+      || new Set(historyRecord.migration_sources.map((source) => `${source.kind}\n${source.reference}`)).size
+        !== historyRecord.migration_sources.length
+      || historyRecord.evidence_refs.some((reference) => historyRecord.verification_evidence_refs.includes(reference))
+      || !["historical-evidence-plus-unverified-structure-inspection", "profile-aware-preflight-and-extension"].includes(historyRecord.derivation)
+      || (profile.verification_status === "verified"
+        && (historyRecord.derivation !== "profile-aware-preflight-and-extension" || historyRecord.verification_evidence_refs.length !== 2))
+      || (profile.verification_status === "migration-pending"
+        && (historyRecord.derivation !== "historical-evidence-plus-unverified-structure-inspection" || historyRecord.verification_evidence_refs.length !== 0))
+      || !hasExactKeys(profile.claims, ["website_approved", "website_endorsed", "website_manifest_backed"])
+      || Object.values(profile.claims).some((claim) => claim !== false)) return false;
+    return true;
+  };
+  const validProfileEnvelope = (envelope) => {
+    if (!hasExactKeys(envelope, ["schema_version", "profiles"])
+      || envelope.schema_version !== PROFILE_LIST_VERSION
+      || !Array.isArray(envelope.profiles)
+      || envelope.profiles.length > 16
+      || !envelope.profiles.every(validSupportedProfile)
+      || new TextEncoder().encode(JSON.stringify(envelope)).length > 256 * 1024) return false;
+    const ids = envelope.profiles.map((profile) => profile.profile_id);
+    const targets = envelope.profiles.map((profile) => `${profile.page.origin}\n${profile.page.path}`);
+    const fingerprints = envelope.profiles.map((profile) => profile.fingerprint_id);
+    return new Set(ids).size === ids.length
+      && new Set(targets).size === targets.length
+      && new Set(fingerprints).size === fingerprints.length;
   };
 
   const normalizeLoopbackServiceAddress = (value) => {
@@ -118,15 +352,60 @@
     }
   };
 
+  const readBoundedProfileJson = async (response) => {
+    const fail = () => { throw new UserMessage(VERSION_MISMATCH_MESSAGE, "profile_registry_mismatch"); };
+    const lengthHeader = response.headers?.get?.("content-length");
+    if (lengthHeader !== null && lengthHeader !== undefined) {
+      const declared = Number(lengthHeader);
+      if (!Number.isInteger(declared) || declared < 0 || declared > MAX_PROFILE_RESPONSE_BYTES) fail();
+    }
+    if (response.body?.getReader) {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!(value instanceof Uint8Array)) fail();
+          total += value.byteLength;
+          if (total > MAX_PROFILE_RESPONSE_BYTES) {
+            await reader.cancel();
+            fail();
+          }
+          chunks.push(value);
+        }
+        const bytes = new Uint8Array(total);
+        let offset = 0;
+        chunks.forEach((chunk) => { bytes.set(chunk, offset); offset += chunk.byteLength; });
+        return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      } catch (error) {
+        if (error instanceof UserMessage) throw error;
+        fail();
+      }
+    }
+    try {
+      const payload = await response.json();
+      if (new TextEncoder().encode(JSON.stringify(payload)).length > MAX_PROFILE_RESPONSE_BYTES) fail();
+      return payload;
+    } catch (error) {
+      if (error instanceof UserMessage) throw error;
+      fail();
+    }
+    return null;
+  };
+
   const checkBackend = async () => {
     setRuntimeState("checking");
     state.capabilities = null;
+    state.profiles = null;
     try {
       state.serviceAddress = normalizeLoopbackServiceAddress(state.serviceAddress);
       const healthResponse = await fetch(`${state.serviceAddress}/api/extension/v1/health`, {
         method: "GET",
         headers: { accept: "application/json" },
         cache: "no-store",
+        redirect: "error",
       });
       if (!healthResponse.ok) throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_health_mismatch");
       const health = await readContractJson(healthResponse);
@@ -142,6 +421,7 @@
         method: "POST",
         headers: { accept: "application/json", "content-type": "application/json" },
         cache: "no-store",
+        redirect: "error",
         body: JSON.stringify({ versions: CONTRACT_VERSIONS }),
       });
       if (!capabilityResponse.ok) throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_version_mismatch");
@@ -149,7 +429,19 @@
       if (!compatibleCapabilities(capabilities)) {
         throw new UserMessage(VERSION_MISMATCH_MESSAGE, "runtime_version_mismatch");
       }
+      const profileResponse = await fetch(`${state.serviceAddress}/api/extension/v1/profiles`, {
+        method: "GET",
+        headers: { accept: "application/json" },
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!profileResponse.ok) throw new UserMessage(VERSION_MISMATCH_MESSAGE, "profile_registry_mismatch");
+      const profileEnvelope = await readBoundedProfileJson(profileResponse);
+      if (!validProfileEnvelope(profileEnvelope)) {
+        throw new UserMessage(VERSION_MISMATCH_MESSAGE, "profile_registry_mismatch");
+      }
       state.capabilities = capabilities;
+      state.profiles = profileEnvelope.profiles;
       setRuntimeState("connected");
       return true;
     } catch (error) {
@@ -163,34 +455,12 @@
   };
   const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
   const itemCount = (count, other = false) => `${count} ${other ? "other " : ""}page ${count === 1 ? "item" : "items"}`;
-  const TESTED_PUBLIC_PAGE = Object.freeze({
-    url: "https://www.bankofcanada.ca/rates/exchange/currency-converter/",
-    testedOn: "2026-07-13",
-    testedOnDisplay: "July 13, 2026",
-    checkedAt: Date.parse("2026-07-13T07:05:12Z"),
-    expiresAt: Date.parse("2026-07-27T07:05:12Z"),
-    controlCount: 6,
-    scopeCounts: Object.freeze({
-      regions_checked: 1,
-      main_areas_seen: 1,
-      region_candidates_considered: 1,
-      controls_checked: 6,
-      controls_left_out: 4,
-    }),
-    stepTitlesByMode: Object.freeze({
-      clearstep: Object.freeze(["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]),
-      focus: Object.freeze(["Amount", "From", "Switch currencies", "To", "Select date range", "Convert"]),
-      trust: Object.freeze(["Review: Switch currencies", "Review: Convert", "Amount", "From", "To", "Select date range"]),
-    }),
-  });
   const SYNTHETIC_DEMO_HOSTS = new Set(["localhost", "127.0.0.1", "northstar.test", "services.example.test", "demo.local"]);
-  const normalizedPageUrl = (url) => {
+  const pageIdentity = (url) => {
     try {
       const parsed = new URL(url);
-      parsed.search = "";
-      parsed.hash = "";
-      parsed.pathname = `${parsed.pathname.replace(/\/+$/, "")}/`;
-      return parsed.toString();
+      if (!["http:", "https:"].includes(parsed.protocol)) return null;
+      return { origin: parsed.origin, path: parsed.pathname };
     } catch { return null; }
   };
 
@@ -244,51 +514,139 @@
       && scope.controls_checked <= 40;
   };
 
-  const matchesTestedPageFingerprint = (result, scope, nowMs = Date.now()) => {
-    const expectedTitles = TESTED_PUBLIC_PAGE.stepTitlesByMode[result?.mode];
+  const validProfileEvidence = (evidence) => {
+    if (!hasExactKeys(evidence, [
+      "status", "profile_id", "profile_version", "verifier_version", "fingerprint", "reason",
+    ])) return false;
+    if (evidence.status === "none") {
+      return evidence.profile_id === null
+        && evidence.profile_version === null
+        && evidence.verifier_version === null
+        && evidence.fingerprint === null
+        && evidence.reason === "no-profile";
+    }
+    if (!['matched', 'drifted'].includes(evidence.status)
+      || !compactProfileText(evidence.profile_id, 80)
+      || !compactProfileText(evidence.profile_version, 32)
+      || evidence.verifier_version !== PROFILE_VERIFIER_VERSION) return false;
+    if (evidence.status === "matched") {
+      return /^[0-9a-f]{16}$/.test(evidence.fingerprint) && evidence.reason === "profile-matched";
+    }
+    return evidence.fingerprint === null && [
+      "profile_container_changed", "profile_container_outside_safe_region", "profile_anchor_changed",
+      "profile_fingerprint_changed", "profile_recheck_changed",
+    ].includes(evidence.reason);
+  };
+  const profileFromEvidence = (evidence) => {
+    if (!validProfileEvidence(evidence) || evidence.status !== "matched" || !Array.isArray(state.profiles)) return null;
+    const matches = state.profiles.filter((profile) => profile.profile_id === evidence.profile_id
+      && profile.profile_version === evidence.profile_version
+      && profile.verifier_version === evidence.verifier_version);
+    return matches.length === 1 ? matches[0] : null;
+  };
+  const profileTestDate = (profile) => new Intl.DateTimeFormat("en-CA", {
+    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  }).format(new Date(profile.checked_at));
+  const matchedTestedProfile = (
+    sourceUrl,
+    scope,
+    capturedPageUrl = null,
+    result = null,
+    evidence = null,
+    nowMs = Date.now(),
+  ) => {
+    const profile = profileFromEvidence(evidence);
     const currentTime = Number(nowMs);
-    if (!Number.isFinite(currentTime)
-      || currentTime < TESTED_PUBLIC_PAGE.checkedAt
-      || currentTime >= TESTED_PUBLIC_PAGE.expiresAt) return false;
-    if (!expectedTitles
+    if (!profile
+      || profile.verification_status !== "verified"
+      || !Number.isFinite(currentTime)
+      || currentTime < Date.parse(profile.checked_at)
+      || currentTime >= Date.parse(profile.expires_at)
+      || Object.values(profile.claims).some((claim) => claim !== false)
+      || !PROFILE_SCOPE_KEYS.every((key) => scope?.[key] === profile.expected.scope_counts[key])) return null;
+    if (typeof sourceUrl !== "string"
+      || sourceUrl !== capturedPageUrl
+      || result?.source_url !== sourceUrl) return null;
+    const source = pageIdentity(sourceUrl);
+    const captured = pageIdentity(capturedPageUrl);
+    if (!source
+      || !captured
+      || source.origin !== captured.origin
+      || source.path !== captured.path
+      || captured.origin !== profile.page.origin
+      || captured.path !== profile.page.path) return null;
+    const semantics = profile.expected.step_semantics_by_mode[result?.mode];
+    if (!Array.isArray(semantics)
       || result?.read_only !== true
       || result?.verification?.passed !== true
-      || scope?.controls_checked !== TESTED_PUBLIC_PAGE.controlCount
-      || Object.entries(TESTED_PUBLIC_PAGE.scopeCounts).some(([key, value]) => scope?.[key] !== value)
-      || !Array.isArray(result?.steps)
-      || result.steps.length !== TESTED_PUBLIC_PAGE.controlCount) return false;
-    return result.steps.every((step, index) => step?.title === expectedTitles[index]);
+      || !Array.isArray(result.steps)
+      || result.steps.length !== semantics.length) return null;
+    const expectedControls = new Map(
+      profile.expected.controls.map((control) => [control.accessible_name, control]),
+    );
+    const stepsMatch = result.steps.every((step, index) => {
+      const expected = semantics[index];
+      const expectedControl = expectedControls.get(expected.source_accessible_name);
+      const sourceNameMatches = Array.isArray(step?.source_refs) && step.source_refs.some((reference) => (
+        reference?.source_type === "page"
+        && reference?.locator === step?.metadata?.source_selector
+        && reference?.label === expected.source_accessible_name
+      ));
+      return expectedControl
+        && step?.title === expected.title
+        && step?.required === expected.required
+        && step?.risk === expected.risk
+        && step?.metadata?.source_kind === expected.source_kind
+        && step?.metadata?.read_only === true
+        && step?.action_id === null
+        && Array.isArray(step?.choices)
+        && step.choices.length === expected.choice_count
+        && step.choices.every((choice, choiceIndex) => choice?.label === expectedControl.option_labels[choiceIndex])
+        && sourceNameMatches;
+    });
+    return stepsMatch ? profile : null;
   };
 
-  const trustLabelFor = (sourceUrl, scope, capturedPageUrl = null, result = null, nowMs = Date.now()) => {
+  const trustLabelFor = (
+    sourceUrl,
+    scope,
+    capturedPageUrl = null,
+    result = null,
+    evidence = null,
+    nowMs = Date.now(),
+  ) => {
     if (!isCountOnlyScope(scope)) return "Sample view — draft to check";
     try {
       const parsed = new URL(sourceUrl);
       if (SYNTHETIC_DEMO_HOSTS.has(parsed.hostname)) return "Made-up example — draft to check";
-      const normalizedSource = normalizedPageUrl(sourceUrl);
-      const normalizedCapture = normalizedPageUrl(capturedPageUrl);
-      if (normalizedSource === normalizedCapture
-        && normalizedCapture === TESTED_PUBLIC_PAGE.url
-        && matchesTestedPageFingerprint(result, scope, nowMs)) {
-        return `Tested on ${TESTED_PUBLIC_PAGE.testedOnDisplay} — draft to check`;
-      }
+      const profile = matchedTestedProfile(sourceUrl, scope, capturedPageUrl, result, evidence, nowMs);
+      if (profile) return `Tested on ${profileTestDate(profile)} — draft to check`;
     } catch { /* Keep the untested label. */ }
     return "Untested page — draft to check";
   };
 
-  const trustNoteFor = (sourceUrl, scope, capturedPageUrl = null, result = null, nowMs = Date.now()) => {
-    const label = trustLabelFor(sourceUrl, scope, capturedPageUrl, result, nowMs);
-    if (label.startsWith("Tested on")) return `Human Mode tested this exact page on ${TESTED_PUBLIC_PAGE.testedOnDisplay}. Not approved by this website.`;
+  const trustNoteFor = (
+    sourceUrl,
+    scope,
+    capturedPageUrl = null,
+    result = null,
+    evidence = null,
+    nowMs = Date.now(),
+  ) => {
+    const label = trustLabelFor(sourceUrl, scope, capturedPageUrl, result, evidence, nowMs);
+    const profile = matchedTestedProfile(sourceUrl, scope, capturedPageUrl, result, evidence, nowMs);
+    if (profile && label.startsWith("Tested on")) return `Human Mode tested this exact page on ${profileTestDate(profile)}. Not approved by this website.`;
     if (label.startsWith("Untested page")) return "Not tested by Human Mode. Check this draft against the website.";
     return "Made-up example. It is not a public website test.";
   };
 
   const clearResult = async () => {
     if (state.highlightedSourceButton && state.tabId) {
-      try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" }); } catch { /* The old page may no longer exist. */ }
+      try { await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" }); } catch { /* The old page may no longer exist. */ }
     }
     state.result = null;
     state.scope = null;
+    state.profileEvidence = null;
     state.tabId = null;
     state.highlightedSourceButton = null;
     elements.steps.replaceChildren();
@@ -371,14 +729,14 @@
             showChoice.addEventListener("click", async () => {
               try {
                 if (state.highlightedSourceButton === showChoice) {
-                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" });
+                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
                   if (cleared?.ok) {
                     resetHighlightedSourceButton();
                     setStatus("The highlight was removed from the original page.");
                     return;
                   }
                 }
-                const response = await sendToTab({ type: "HM_HIGHLIGHT_V1", selector: choiceSelector });
+                const response = await sendToTab({ type: "HM_HIGHLIGHT_V2", selector: choiceSelector });
                 if (response?.ok) {
                   resetHighlightedSourceButton();
                   text(showChoice, "Remove highlight");
@@ -401,14 +759,14 @@
       source.addEventListener("click", async () => {
         try {
           if (state.highlightedSourceButton === source) {
-            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V1" });
+            const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT_V2" });
             if (cleared?.ok) {
               resetHighlightedSourceButton();
               setStatus("The highlight was removed from the original page.");
               return;
             }
           }
-          const response = await sendToTab({ type: "HM_HIGHLIGHT_V1", selector: step.metadata?.source_selector });
+          const response = await sendToTab({ type: "HM_HIGHLIGHT_V2", selector: step.metadata?.source_selector });
           if (response?.ok) {
             resetHighlightedSourceButton();
             text(source, "Remove highlight");
@@ -422,15 +780,24 @@
     });
   };
 
-  const renderResult = (result, scope = null, capturedPageUrl = null, nowMs = Date.now()) => {
+  const renderResult = (
+    result,
+    scope = null,
+    capturedPageUrl = null,
+    profileEvidence = null,
+    nowMs = Date.now(),
+  ) => {
     state.result = result;
     state.scope = scope;
+    state.profileEvidence = validProfileEvidence(profileEvidence) ? profileEvidence : null;
     elements.empty.hidden = true;
     elements.result.hidden = false;
     text(elements.sourceHost, hostFrom(capturedPageUrl || result.source_url));
     text(elements.resultGoal, result.goal);
     text(elements.resultSummary, `${result.steps.length} steps from this page · ${result.extraction.required_controls} required · ${result.extraction.optional_controls} optional`);
-    text(elements.trustNote, trustNoteFor(result.source_url, scope, capturedPageUrl, result, nowMs));
+    text(elements.trustNote, trustNoteFor(
+      result.source_url, scope, capturedPageUrl, result, state.profileEvidence, nowMs,
+    ));
     if (isCountOnlyScope(scope)) {
       text(elements.scopeSummary, `One part of this page was checked · ${itemCount(scope.controls_checked)} ${scope.controls_checked === 1 ? "was" : "were"} included · ${itemCount(scope.controls_left_out, true)} ${scope.controls_left_out === 1 ? "was" : "were"} left out`);
     } else {
@@ -438,7 +805,9 @@
     }
     const passed = result.verification.checks.filter((check) => check.passed).length;
     const total = result.verification.checks.length;
-    text(elements.verified, result.verification.passed ? trustLabelFor(result.source_url, scope, capturedPageUrl, result, nowMs) : "Check needed");
+    text(elements.verified, result.verification.passed
+      ? trustLabelFor(result.source_url, scope, capturedPageUrl, result, state.profileEvidence, nowMs)
+      : "Check needed");
     elements.verified.classList.toggle("failed", !result.verification.passed);
     elements.proof.replaceChildren(
       make("span", "", `${passed}/${total} page checks passed`),
@@ -475,7 +844,7 @@
     return { ...tab, originPattern: `${pageLocation.origin}/*` };
   };
 
-  const captureCurrentPage = async () => {
+  const captureCurrentPage = async (selectedMode) => {
     const tab = await activeTab();
     state.tabId = tab.id;
     const alreadyGranted = await chrome.permissions.contains({ origins: [tab.originPattern] });
@@ -486,7 +855,7 @@
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
     let contentStatus;
     try {
-      contentStatus = await chrome.tabs.sendMessage(tab.id, { type: "HM_STATUS_V1" });
+      contentStatus = await chrome.tabs.sendMessage(tab.id, { type: "HM_STATUS_V2" });
     } catch {
       throw new UserMessage(VERSION_MISMATCH_MESSAGE, "content_protocol_mismatch");
     }
@@ -497,7 +866,14 @@
       || contentStatus.snapshot !== CONTRACT_VERSIONS.snapshot) {
       throw new UserMessage(VERSION_MISMATCH_MESSAGE, "content_protocol_mismatch");
     }
-    const response = await chrome.tabs.sendMessage(tab.id, { type: "HM_CAPTURE_PAGE_V1" });
+    if (!Array.isArray(state.profiles)) {
+      throw new UserMessage(VERSION_MISMATCH_MESSAGE, "profile_registry_mismatch");
+    }
+    const response = await chrome.tabs.sendMessage(tab.id, {
+      type: "HM_CAPTURE_PAGE_V2",
+      profiles: state.profiles,
+      mode: selectedMode,
+    });
     if (!response?.ok || !response.snapshot) {
       const message = ({
         no_main_task_region: "Human Mode could not find one clear task in the main part of this page. Nothing was sent.",
@@ -511,8 +887,15 @@
         ambiguous_control_group: "These choices contain more than one question. Human Mode stopped so it would not mix them together. Nothing was sent.",
         task_region_too_large: "This task has too many page items to check safely at once. Human Mode stopped before reading it. Nothing was sent.",
         source_link_too_deep: "One page item could not be matched safely. Human Mode stopped before reading the task. Nothing was sent.",
+        invalid_profile_registry: "Human Mode could not use its saved page checks. Nothing was sent.",
+        ambiguous_profile_target: "Human Mode found more than one saved check for this page. Nothing was sent.",
       })[response?.code] || "Human Mode could not read this page safely. Nothing was sent.";
       throw new UserMessage(message);
+    }
+    if (!hasExactKeys(response, ["ok", "snapshot", "scope", "profile"])
+      || response.ok !== true
+      || !validProfileEvidence(response.profile)) {
+      throw new UserMessage("Human Mode stopped because the page check was incomplete. Nothing was sent.");
     }
     if (response.snapshot.schema_version !== CONTRACT_VERSIONS.snapshot) {
       throw new UserMessage(VERSION_MISMATCH_MESSAGE, "snapshot_version_mismatch");
@@ -520,7 +903,7 @@
     if (!isCountOnlyScope(response.scope)) {
       throw new UserMessage("Human Mode stopped because the page check was incomplete. Nothing was sent.");
     }
-    return { snapshot: response.snapshot, scope: response.scope };
+    return { snapshot: response.snapshot, scope: response.scope, profile: response.profile };
   };
 
   const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0;
@@ -565,6 +948,7 @@
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
       cache: "no-store",
+      redirect: "error",
       body: JSON.stringify({
         versions: CONTRACT_VERSIONS,
         request: { page: snapshot, mode: selectedMode, user_goal: userGoal || null },
@@ -584,6 +968,37 @@
     return envelope.result;
   };
 
+  const recheckCapturedProfile = async (captureEvidence, selectedMode) => {
+    const matchedProfile = profileFromEvidence(captureEvidence);
+    const requestedProfile = captureEvidence?.status === "matched" ? matchedProfile : null;
+    try {
+      const response = await sendToTab({
+        type: "HM_VERIFY_PROFILE_V2",
+        profile: requestedProfile,
+        mode: selectedMode,
+        fingerprint: requestedProfile ? captureEvidence.fingerprint : null,
+      });
+      if (!hasExactKeys(response, ["ok", "profile"])
+        || response.ok !== true
+        || !validProfileEvidence(response.profile)) throw new Error("profile-recheck-failed");
+      if (!requestedProfile) return captureEvidence;
+      if (response.profile.status === "matched"
+        && response.profile.profile_id === captureEvidence.profile_id
+        && response.profile.profile_version === captureEvidence.profile_version
+        && response.profile.verifier_version === captureEvidence.verifier_version
+        && response.profile.fingerprint === captureEvidence.fingerprint) return response.profile;
+    } catch { /* A failed recheck can only remove the tested label. */ }
+    if (captureEvidence?.status !== "matched") return captureEvidence;
+    return {
+      status: "drifted",
+      profile_id: captureEvidence.profile_id,
+      profile_version: captureEvidence.profile_version,
+      verifier_version: captureEvidence.verifier_version,
+      fingerprint: null,
+      reason: "profile_recheck_changed",
+    };
+  };
+
   const compile = async () => {
     elements.compile.disabled = true;
     try {
@@ -597,10 +1012,11 @@
       }
       await clearResult();
       setStatus("Reading visible text and labels in one part of the page…");
-      const { snapshot, scope } = await captureCurrentPage();
+      const { snapshot, scope, profile } = await captureCurrentPage(selectedMode);
       setStatus("Checking each item against the page…");
       const result = await compileSnapshot(snapshot, selectedMode, elements.goal.value.trim());
-      renderResult(result, scope, snapshot.url);
+      const checkedProfile = await recheckCapturedProfile(profile, selectedMode);
+      renderResult(result, scope, snapshot.url, checkedProfile);
       await recordRenderReceipt(result);
     } catch (error) {
       setStatus(error instanceof UserMessage ? error.message : COMPILE_FAILURE_MESSAGE, "error");
@@ -647,7 +1063,9 @@
     isCountOnlyScope,
     trustLabelFor,
     trustNoteFor,
-    matchesTestedPageFingerprint,
+    matchedTestedProfile,
+    validProfileEnvelope,
+    validProfileEvidence,
     normalizeLoopbackServiceAddress,
     versionsMatch,
   });

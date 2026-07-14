@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>Supported-profile narrowing fixture</title>
+  <style>
+    body{font:16px/1.45 system-ui;margin:0}main{max-width:640px;margin:24px auto;padding:20px}form{display:grid;gap:12px}label{display:block}
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="genericTaskTitle">Review this request</h1>
+    <form id="genericTask" aria-labelledby="genericTaskTitle">
+      <section id="profileTask" aria-labelledby="profileTaskTitle">
+        <h2 id="profileTaskTitle">Check your details</h2>
+        <p>This short instruction is allowed by the profile.</p>
+        <ul><li>PROFILE_EXCLUDED_LIST_CANARY</li></ul>
+        <label for="profileName">Request type</label>
+        <select id="profileName" required>
+          <option value="PROFILE_VALUE_CANARY">Personal</option>
+          <option value="PROFILE_VALUE_CANARY_TWO">Family</option>
+        </select>
+        <button id="profileReview" type="submit">Check details</button>
+      </section>
+      <label for="outsideProfile">Outside profile</label>
+      <input id="outsideProfile" type="text" value="PROFILE_OUTSIDE_VALUE_CANARY">
+    </form>
+  </main>
+</body>
+</html>

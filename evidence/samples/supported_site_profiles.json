@@ -1,0 +1,348 @@
+{
+  "schema_version": "human-mode-supported-profiles/1",
+  "profiles": [
+    {
+      "schema_version": "human-mode-supported-site-profile/1",
+      "profile_id": "bank-of-canada-currency-converter",
+      "profile_version": "1.0.0",
+      "verifier_version": "human-mode-supported-profile-verifier/1",
+      "verification_status": "migration-pending",
+      "page": {
+        "origin": "https://www.bankofcanada.ca",
+        "path": "/rates/exchange/currency-converter/",
+        "public_no_login": true
+      },
+      "capture_plan": {
+        "container": {
+          "kind": "element-id",
+          "value": "lookupForm",
+          "within": "main",
+          "match": "exactly-one"
+        },
+        "anchors": [
+          {
+            "kind": "accessible-name",
+            "value": "Amount",
+            "match": "exactly-one"
+          },
+          {
+            "kind": "accessible-name",
+            "value": "From",
+            "match": "exactly-one"
+          },
+          {
+            "kind": "accessible-name",
+            "value": "To",
+            "match": "exactly-one"
+          },
+          {
+            "kind": "accessible-name",
+            "value": "Convert",
+            "match": "exactly-one"
+          }
+        ],
+        "allowed_text_kinds": [
+          "paragraph",
+          "list-item",
+          "notice",
+          "legend",
+          "label"
+        ],
+        "max_controls": 6
+      },
+      "expected": {
+        "scope_counts": {
+          "regions_checked": 1,
+          "main_areas_seen": 1,
+          "region_candidates_considered": 1,
+          "controls_checked": 6,
+          "controls_left_out": 4
+        },
+        "controls": [
+          {
+            "accessible_name": "Amount",
+            "tag": "input",
+            "input_type": "text",
+            "required": false,
+            "disabled": false,
+            "option_count": 0,
+            "option_labels": []
+          },
+          {
+            "accessible_name": "From",
+            "tag": "input",
+            "input_type": "text",
+            "required": false,
+            "disabled": false,
+            "option_count": 0,
+            "option_labels": []
+          },
+          {
+            "accessible_name": "Switch currencies.",
+            "tag": "button",
+            "input_type": "button",
+            "required": false,
+            "disabled": false,
+            "option_count": 0,
+            "option_labels": []
+          },
+          {
+            "accessible_name": "To",
+            "tag": "select",
+            "input_type": null,
+            "required": false,
+            "disabled": false,
+            "option_count": 27,
+            "option_labels": [
+              "Australian dollar",
+              "Brazilian real",
+              "Chinese renminbi",
+              "European euro",
+              "Hong Kong dollar",
+              "Indian rupee",
+              "Indonesian rupiah",
+              "Japanese yen",
+              "Malaysian ringgit",
+              "Mexican peso",
+              "New Zealand dollar",
+              "Norwegian krone",
+              "Peruvian new sol",
+              "Polish zloty",
+              "Russian ruble",
+              "Saudi riyal",
+              "Singapore dollar",
+              "South African rand",
+              "South Korean won",
+              "Swedish krona",
+              "Swiss franc",
+              "Taiwanese dollar",
+              "Thai baht",
+              "Turkish lira",
+              "UK pound sterling",
+              "US dollar",
+              "Vietnamese dong"
+            ]
+          },
+          {
+            "accessible_name": "Select date range",
+            "tag": "select",
+            "input_type": null,
+            "required": false,
+            "disabled": false,
+            "option_count": 7,
+            "option_labels": [
+              "1 week",
+              "2 weeks",
+              "1 month",
+              "3 months",
+              "6 months",
+              "1 year",
+              "Custom dates"
+            ]
+          },
+          {
+            "accessible_name": "Convert",
+            "tag": "button",
+            "input_type": "submit",
+            "required": false,
+            "disabled": false,
+            "option_count": 0,
+            "option_labels": []
+          }
+        ],
+        "grouped_decisions": [],
+        "step_semantics_by_mode": {
+          "clearstep": [
+            {
+              "title": "Amount",
+              "source_accessible_name": "Amount",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "From",
+              "source_accessible_name": "From",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "Switch currencies",
+              "source_accessible_name": "Switch currencies.",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            },
+            {
+              "title": "To",
+              "source_accessible_name": "To",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 27
+            },
+            {
+              "title": "Select date range",
+              "source_accessible_name": "Select date range",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 7
+            },
+            {
+              "title": "Convert",
+              "source_accessible_name": "Convert",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            }
+          ],
+          "focus": [
+            {
+              "title": "Amount",
+              "source_accessible_name": "Amount",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "From",
+              "source_accessible_name": "From",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "Switch currencies",
+              "source_accessible_name": "Switch currencies.",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            },
+            {
+              "title": "To",
+              "source_accessible_name": "To",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 27
+            },
+            {
+              "title": "Select date range",
+              "source_accessible_name": "Select date range",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 7
+            },
+            {
+              "title": "Convert",
+              "source_accessible_name": "Convert",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            }
+          ],
+          "trust": [
+            {
+              "title": "Review: Switch currencies",
+              "source_accessible_name": "Switch currencies.",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            },
+            {
+              "title": "Review: Convert",
+              "source_accessible_name": "Convert",
+              "required": false,
+              "risk": "medium",
+              "source_kind": "action",
+              "choice_count": 0
+            },
+            {
+              "title": "Amount",
+              "source_accessible_name": "Amount",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "From",
+              "source_accessible_name": "From",
+              "required": false,
+              "risk": "low",
+              "source_kind": "information",
+              "choice_count": 0
+            },
+            {
+              "title": "To",
+              "source_accessible_name": "To",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 27
+            },
+            {
+              "title": "Select date range",
+              "source_accessible_name": "Select date range",
+              "required": false,
+              "risk": "low",
+              "source_kind": "decision",
+              "choice_count": 7
+            }
+          ]
+        }
+      },
+      "supported_modes": [
+        "clearstep",
+        "focus",
+        "trust"
+      ],
+      "checked_at": "2026-07-13T08:53:24Z",
+      "expires_at": "2026-07-27T07:05:12Z",
+      "fingerprint_id": "bank-of-canada-currency-converter-2026-07-14-migration",
+      "fallback_reason": "This page changed or the test expired. Check the draft against the website.",
+      "provenance": {
+        "evidence_task_id": "HM-046",
+        "migration_task_id": "HM-059",
+        "retained_evidence": "public-counts-and-status-only",
+        "evidence_refs": [
+          "evidence/approved_live_demo_preflight.json",
+          "evidence/approved_live_extension_e2e.json"
+        ],
+        "verification_evidence_refs": [],
+        "migration_sources": [
+          {
+            "kind": "repository-file",
+            "reference": "scripts/approved_live_demo_preflight.py"
+          },
+          {
+            "kind": "repository-file",
+            "reference": "scripts/approved_live_extension_e2e.py"
+          },
+          {
+            "kind": "read-only-structure-inspection",
+            "reference": "2026-07-14"
+          }
+        ],
+        "derivation": "historical-evidence-plus-unverified-structure-inspection"
+      },
+      "claims": {
+        "website_approved": false,
+        "website_endorsed": false,
+        "website_manifest_backed": false
+      }
+    }
+  ]
+}

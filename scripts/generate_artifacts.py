@@ -25,6 +25,7 @@ from human_mode.models import (
 )
 from human_mode.receipts import create_receipt
 from human_mode.scenarios import get_graph, get_manifest
+from human_mode.supported_profiles import SupportedProfileList, load_supported_profiles
 
 SCHEMA_DIR = ROOT / "schemas"
 SAMPLE_DIR = ROOT / "evidence" / "samples"
@@ -94,6 +95,7 @@ def render_artifacts() -> dict[Path, bytes]:
         "human-mode.schema.json": MANIFEST_SCHEMA,
         "live_page_snapshot.schema.json": LivePageSnapshot.model_json_schema(),
         "live_compilation_result.schema.json": LiveCompileResult.model_json_schema(),
+        "supported_site_profiles.schema.json": SupportedProfileList.model_json_schema(),
     }
     artifacts = {SCHEMA_DIR / name: json_bytes(schema) for name, schema in schemas.items()}
 
@@ -130,6 +132,11 @@ def render_artifacts() -> dict[Path, bytes]:
     )
     artifacts[SAMPLE_DIR / "live_page_snapshot.json"] = json_bytes(live_snapshot.model_dump(mode="json"))
     artifacts[SAMPLE_DIR / "live_clearstep_compilation.json"] = json_bytes(live_result.model_dump(mode="json"))
+
+    supported_profiles = SupportedProfileList(profiles=list(load_supported_profiles()))
+    artifacts[SAMPLE_DIR / "supported_site_profiles.json"] = json_bytes(
+        supported_profiles.model_dump(mode="json")
+    )
 
     receipt_request = ReceiptRequest(
         scenario_id="toy",

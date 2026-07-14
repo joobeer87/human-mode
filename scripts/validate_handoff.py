@@ -87,6 +87,7 @@ def main() -> None:
         "codex/HANDOFF_MANIFEST.json",
         "codex/PR_CHECKLIST.md",
         "codex/HM-058_EVIDENCE.md",
+        "codex/HM-059_EVIDENCE.md",
         "docs/TARGET_ARCHITECTURE.md",
         "docs/THREAT_MODEL.md",
         "docs/READ_ONLY_PRESENTATION.md",
@@ -129,22 +130,30 @@ def main() -> None:
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 167, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 234, "Current-state test count mismatch")
+    require(state["validation"]["json_schemas"]["count"] == 8, "Current-state schema count mismatch")
+    require(state["validation"]["generated_artifact_freshness"]["count"] == 26, "Current-state artifact count mismatch")
     hm043 = tasks_by_id["HM-043"]
     hm058 = tasks_by_id["HM-058"]
+    hm059 = tasks_by_id["HM-059"]
+    hm060 = tasks_by_id["HM-060"]
     if hm043["status"] == "completed":
         require(hm058["status"] in {"ready", "in_progress", "completed"}, "Completed HM-043 must unlock HM-058")
         if hm058["status"] == "completed":
-            require(tasks_by_id["HM-059"]["status"] == "ready", "Completed HM-058 must make HM-059 ready")
-            require(state["recommended_next_task"] == "HM-059", "Completed HM-058 must recommend HM-059")
+            require(hm059["status"] in {"ready", "in_progress", "completed"}, "Completed HM-058 must unlock HM-059")
+            if hm059["status"] == "completed":
+                require(hm060["status"] in {"ready", "in_progress", "completed"}, "Completed HM-059 must unlock HM-060")
+                require(state["recommended_next_task"] == "HM-060", "Completed HM-059 must recommend HM-060")
+            else:
+                require(state["recommended_next_task"] == "HM-059", "Active HM-059 must remain the recommended task")
         else:
             require(state["recommended_next_task"] == "HM-058", "Active HM-058 must remain the recommended task")
         require(
-            state["validation"]["live_browser_harness"]["task_scope_cases"] == 32,
+            state["validation"]["live_browser_harness"]["task_scope_cases"] == (33 if hm059["status"] == "completed" else 32),
             "HM-043 browser-case count mismatch",
         )
         require(
-            state["validation"]["live_browser_harness"]["html_fixture_files"] == 29,
+            state["validation"]["live_browser_harness"]["html_fixture_files"] == (30 if hm059["status"] == "completed" else 29),
             "HM-043 HTML-fixture count mismatch",
         )
         require(
@@ -153,15 +162,15 @@ def main() -> None:
         )
         hm043_evidence = load("evidence/live_adapter_smoke.json")
         require(
-            hm043_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.1", "human-mode-live-adapter-smoke/1.2"},
+            hm043_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.1", "human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3"},
             "Live-adapter evidence schema mismatch",
         )
-        require(hm043_evidence.get("task") in {"HM-043", "HM-058"}, "Live-adapter evidence task mismatch")
+        require(hm043_evidence.get("task") in {"HM-043", "HM-058", "HM-059"}, "Live-adapter evidence task mismatch")
         require(hm043_evidence.get("status") == "pass", "Completed HM-043 requires passing browser evidence")
         require(hm043_evidence.get("browser_error_total") == 0, "Completed HM-043 requires zero browser errors")
         require(hm043_evidence.get("errors") == [], "Completed HM-043 evidence must have no errors")
         hm043_cases = hm043_evidence.get("adversarial_scope_fixtures", [])
-        require(len(hm043_cases) == 32, "HM-043 evidence case count mismatch")
+        require(len(hm043_cases) == (33 if hm059["status"] == "completed" else 32), "Live-adapter evidence case count mismatch")
         require(
             {
                 "stable_radio_group_identity_and_choice_sources",
@@ -178,10 +187,15 @@ def main() -> None:
             }.issubset(hm043_cases),
             "HM-043 evidence is missing a required identity or grouping case",
         )
+        if hm059["status"] == "completed":
+            require(
+                "supported_profile_descendant_narrowing_and_drift" in hm043_cases,
+                "HM-059 evidence is missing the supported-profile browser case",
+            )
     if hm058["status"] == "completed":
         hm058_evidence = load("evidence/live_adapter_smoke.json")
-        require(hm058_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.2", "HM-058 evidence schema mismatch")
-        require(hm058_evidence.get("task") == "HM-058", "HM-058 evidence task mismatch")
+        require(hm058_evidence.get("schema_version") in {"human-mode-live-adapter-smoke/1.2", "human-mode-live-adapter-smoke/1.3"}, "HM-058 regression evidence schema mismatch")
+        require(hm058_evidence.get("task") in {"HM-058", "HM-059"}, "HM-058 regression evidence task mismatch")
         require(hm058_evidence.get("status") == "pass", "Completed HM-058 requires passing browser evidence")
         require(hm058_evidence.get("browser_error_total") == 0, "Completed HM-058 requires zero browser errors")
         for field in (
@@ -197,11 +211,42 @@ def main() -> None:
         ):
             require(str(hm058_evidence.get(field, "")).startswith("pass"), f"HM-058 evidence missing passing {field}")
         runtime_state = state["validation"]["extension_runtime_boundary"]
-        require(runtime_state["status"] == "pass_hm058", "HM-058 runtime state mismatch")
+        require(runtime_state["status"] in {"pass_hm058", "pass_hm059_profiles"}, "HM-058 runtime state mismatch")
         require(runtime_state["product_route_count"] == 4, "HM-058 extension service must expose four product routes")
         require(runtime_state["model_wording"] is False, "HM-058 extension service must disable model wording")
         require(runtime_state["remote_addresses"] is False, "HM-058 extension service must reject remote addresses")
         require(runtime_state["manifest_permissions_changed"] is False, "HM-058 must not change extension permissions")
+    if hm059["status"] == "completed":
+        hm059_evidence = load("evidence/live_adapter_smoke.json")
+        require(hm059_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.3", "HM-059 evidence schema mismatch")
+        require(hm059_evidence.get("task") == "HM-059", "HM-059 evidence task mismatch")
+        require(hm059_evidence.get("status") == "pass", "Completed HM-059 requires passing browser evidence")
+        require(hm059_evidence.get("browser_error_total") == 0, "Completed HM-059 requires zero browser errors")
+        for field in (
+            "profile_registry",
+            "profile_descendant_narrowing",
+            "profile_option_fingerprint",
+            "profile_pending_suppression",
+            "profile_post_compile_recheck",
+            "redirect_handling",
+        ):
+            require(str(hm059_evidence.get(field, "")).startswith("pass"), f"HM-059 evidence missing passing {field}")
+        profile = load("static/profiles/bank-of-canada-currency-converter.json")
+        require(profile.get("verification_status") == "migration-pending", "Migrated public profile must remain pending")
+        require(profile.get("claims") == {
+            "website_approved": False,
+            "website_endorsed": False,
+            "website_manifest_backed": False,
+        }, "Supported profile must not claim website authority")
+        require(all(
+            len(control.get("option_labels", [])) == control.get("option_count")
+            for control in profile.get("expected", {}).get("controls", [])
+        ), "Supported profile option labels must exactly match declared counts")
+        profile_state = state["validation"]["supported_site_profiles"]
+        require(profile_state["status"] == "pass_hm059_strict_registry_and_browser_gates", "HM-059 state mismatch")
+        require(profile_state["verified_profiles"] == 0, "Migration must not invent a verified profile")
+        require(profile_state["migration_pending_profiles"] == 1, "HM-059 pending-profile count mismatch")
+        require(profile_state["profile_data_in_compile_request"] is False, "Profiles must remain outside compile requests")
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":
@@ -242,7 +287,9 @@ def main() -> None:
         handoff["next_task"] in selectable_ids,
         "Handoff next task must name the active task, or an existing ready task when none is active",
     )
-    if hm058["status"] == "completed":
+    if hm059["status"] == "completed":
+        require(handoff["next_task"] == "HM-060", "Completed HM-059 must hand off to HM-060")
+    elif hm058["status"] == "completed":
         require(handoff["next_task"] == "HM-059", "Completed HM-058 must hand off to HM-059")
     elif hm043["status"] == "completed":
         require(handoff["next_task"] == "HM-058", "Completed HM-043 must hand off to HM-058")
@@ -256,6 +303,8 @@ def main() -> None:
         require({"INV-ID-001", "INV-GROUP-001"}.issubset(invariant_ids), "HM-043 identity/group invariants missing")
     if hm058["status"] == "completed":
         require("INV-RUNTIME-001" in invariant_ids, "HM-058 runtime invariant missing")
+    if hm059["status"] == "completed":
+        require("INV-PROFILE-001" in invariant_ids, "HM-059 profile invariant missing")
 
     # Basic secret-pattern scan over handoff text. Placeholder values are allowed.
     joined = "\n".join((ROOT / name).read_text(encoding="utf-8", errors="ignore") for name in required if (ROOT / name).suffix in {".md", ".json", ".sh"})

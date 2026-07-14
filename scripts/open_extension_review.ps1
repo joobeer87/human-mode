@@ -45,6 +45,7 @@ $ExpectedVersions = [ordered]@{
     adapter = "human-mode-live-adapter/0.4"
     snapshot = "human-mode-live-page/0.4"
     result = "human-mode-live-result/0.4"
+    profiles = "human-mode-supported-profiles/1"
 }
 
 try {
@@ -97,7 +98,15 @@ try {
             throw "The local service exposes website action authority."
         }
     }
+    $ProfileRegistry = Invoke-RestMethod `
+        -Uri "$ServiceAddress/api/extension/v1/profiles" `
+        -Method Get `
+        -TimeoutSec 2
+    if ($ProfileRegistry.schema_version -ne $ExpectedVersions["profiles"] -or $null -eq $ProfileRegistry.profiles) {
+        throw "The local supported-page checks do not match."
+    }
     Write-Host "PASS: The isolated read-only runtime is connected and compatible."
+    Write-Host "PASS: The versioned supported-page checks are available."
 } catch {
     Write-Warning "Start the isolated runtime with .\scripts\run_extension_service.ps1 before reviewing the extension."
 }

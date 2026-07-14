@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import time
+
+from jsonschema import Draft202012Validator
 
 from human_mode.compiler import compile_experience
 from human_mode.live_adapter import compile_live_page
 from human_mode.live_models import LiveCompileRequest, LivePageSnapshot
 from human_mode.models import CompileRequest, Mode, ReceiptRequest
 from human_mode.receipts import create_receipt
+from human_mode.supported_profiles import SupportedProfileList, load_supported_profiles
 from scripts.generate_artifacts import ROOT, SAMPLE_GENERATED_AT, render_artifacts, stale_artifacts
 
 
@@ -51,6 +55,47 @@ def test_generated_artifacts_are_utf8_with_lf_endings() -> None:
         data.decode("utf-8")
         assert data.endswith(b"\n"), path.relative_to(ROOT)
         assert b"\r" not in data, path.relative_to(ROOT)
+
+
+def test_generated_profile_registry_strictly_matches_runtime_data() -> None:
+    sample = ROOT / "evidence" / "samples" / "supported_site_profiles.json"
+    generated = SupportedProfileList.model_validate_json(sample.read_text(encoding="utf-8"), strict=True)
+    runtime = SupportedProfileList(profiles=list(load_supported_profiles()))
+
+    assert generated == runtime
+    assert generated.profiles[0].verification_status == "migration-pending"
+
+
+def test_published_profile_schema_enforces_status_provenance_and_fixed_fields() -> None:
+    schema = json.loads((ROOT / "schemas" / "supported_site_profiles.schema.json").read_text(encoding="utf-8"))
+    sample = json.loads((ROOT / "evidence" / "samples" / "supported_site_profiles.json").read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema)
+    assert list(validator.iter_errors(sample)) == []
+
+    verified_without_proof = copy.deepcopy(sample)
+    verified_without_proof["profiles"][0]["verification_status"] = "verified"
+    assert list(validator.iter_errors(verified_without_proof))
+
+    for field_path in (
+        ("schema_version",),
+        ("page", "public_no_login"),
+        ("capture_plan", "container", "kind"),
+        ("capture_plan", "anchors", 0, "match"),
+        ("expected", "controls", 0, "input_type"),
+        ("expected", "grouped_decisions"),
+    ):
+        missing_fixed_field = copy.deepcopy(sample)
+        target = missing_fixed_field["profiles"][0]
+        for key in field_path[:-1]:
+            target = target[key]
+        del target[field_path[-1]]
+        assert list(validator.iter_errors(missing_fixed_field)), field_path
+
+    pending_with_verified_derivation = copy.deepcopy(sample)
+    pending_with_verified_derivation["profiles"][0]["provenance"]["derivation"] = (
+        "profile-aware-preflight-and-extension"
+    )
+    assert list(validator.iter_errors(pending_with_verified_derivation))
 
 
 def test_fixed_receipt_is_stable_and_has_a_valid_hash() -> None:

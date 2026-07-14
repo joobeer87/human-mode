@@ -97,11 +97,13 @@ PicturePath remains a supervised concept and is not part of the normal live-page
 Use only these meanings:
 
 - **Untested page — draft to check** for generic candidates;
-- **Tested on [date] — draft to check** only while a versioned exact-page profile still matches and has not expired;
+- **Tested on [date] — draft to check** only while a verified, versioned exact-page profile still matches and has not expired;
 - **Website instructions found — draft to check** only after valid manifest fusion;
 - **Page and instructions do not match** for conflicts.
 
 A tested label always explains that Human Mode performed the test and the website did not approve it.
+
+A `migration-pending` profile may narrow capture, but it still uses **Untested page — draft to check** until current profile-aware browser evidence passes.
 
 ## Review acceptance
 

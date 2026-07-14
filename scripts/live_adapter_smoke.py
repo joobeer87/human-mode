@@ -59,6 +59,9 @@ ADVERSARIAL_CANARIES = (
     "FORM_OVERRIDE_RADIO_VALUE_ONE_CANARY",
     "FORM_OVERRIDE_RADIO_VALUE_TWO_CANARY",
     "FORM_OVERRIDE_TEXT_VALUE_CANARY",
+    "PROFILE_VALUE_CANARY",
+    "PROFILE_OUTSIDE_VALUE_CANARY",
+    "PROFILE_EXCLUDED_LIST_CANARY",
     "SERVER_ERROR_PAGE_TEXT_CANARY",
 )
 BROWSER_ERROR_CATEGORIES = (
@@ -71,6 +74,88 @@ BROWSER_ERROR_CATEGORIES = (
     "panel_flow_console",
     "panel_flow_page",
 )
+
+
+def verified_profile_fixture() -> dict[str, Any]:
+    # Fixture-only references exercise browser validation and rendering; they are not server provenance evidence.
+    return {
+        "schema_version": "human-mode-supported-site-profile/1",
+        "profile_id": "profile-narrowing-fixture",
+        "profile_version": "1.0.0",
+        "verifier_version": "human-mode-supported-profile-verifier/1",
+        "verification_status": "verified",
+        "page": {
+            "origin": "https://profiles.humanmode.dev",
+            "path": "/narrow/",
+            "public_no_login": True,
+        },
+        "capture_plan": {
+            "container": {"kind": "element-id", "value": "profileTask", "within": "main", "match": "exactly-one"},
+            "anchors": [
+                {"kind": "accessible-name", "value": "Request type", "match": "exactly-one"},
+                {"kind": "accessible-name", "value": "Check details", "match": "exactly-one"},
+            ],
+            "allowed_text_kinds": ["paragraph"],
+            "max_controls": 2,
+        },
+        "expected": {
+            "scope_counts": {
+                "regions_checked": 1,
+                "main_areas_seen": 1,
+                "region_candidates_considered": 1,
+                "controls_checked": 2,
+                "controls_left_out": 1,
+            },
+            "controls": [
+                {
+                    "accessible_name": "Request type", "tag": "select", "input_type": None,
+                    "required": True, "disabled": False, "option_count": 2,
+                    "option_labels": ["Personal", "Family"],
+                },
+                {
+                    "accessible_name": "Check details", "tag": "button", "input_type": "submit",
+                    "required": False, "disabled": False, "option_count": 0, "option_labels": [],
+                },
+            ],
+            "grouped_decisions": [],
+            "step_semantics_by_mode": {
+                "clearstep": [
+                    {
+                        "title": "Request type", "source_accessible_name": "Request type", "required": True,
+                        "risk": "low", "source_kind": "decision", "choice_count": 2,
+                    },
+                    {
+                        "title": "Check details", "source_accessible_name": "Check details", "required": False,
+                        "risk": "medium", "source_kind": "action", "choice_count": 0,
+                    },
+                ],
+            },
+        },
+        "supported_modes": ["clearstep"],
+        "checked_at": "2026-07-14T00:00:00Z",
+        "expires_at": "2026-07-20T00:00:00Z",
+        "fingerprint_id": "profile-narrowing-fixture-2026-07-14",
+        "fallback_reason": "This page changed or the test expired. Check the draft against the website.",
+        "provenance": {
+            "evidence_task_id": "HM-046",
+            "migration_task_id": "HM-059",
+            "retained_evidence": "public-counts-and-status-only",
+            "evidence_refs": ["evidence/profile-fixture-history.json"],
+            "verification_evidence_refs": [
+                "evidence/profile-fixture-preflight.json",
+                "evidence/profile-fixture-extension.json",
+            ],
+            "migration_sources": [
+                {"kind": "repository-file", "reference": "browser_extension/content.js"},
+            ],
+            "derivation": "profile-aware-preflight-and-extension",
+        },
+        "claims": {
+            "website_approved": False,
+            "website_endorsed": False,
+            "website_manifest_backed": False,
+        },
+    }
 
 
 def browser_path(playwright: Any) -> str:
@@ -180,7 +265,15 @@ def open_capture_fixture(browser: Any, path: Path, content_js: str, browser_erro
 
 def safe_fixture_snapshot(capture: dict[str, Any], source_url: str) -> dict[str, Any]:
     assert capture["ok"] is True
-    assert set(capture) == {"ok", "snapshot", "scope"}
+    assert set(capture) == {"ok", "snapshot", "scope", "profile"}
+    assert capture["profile"] == {
+        "status": "none",
+        "profile_id": None,
+        "profile_version": None,
+        "verifier_version": None,
+        "fingerprint": None,
+        "reason": "no-profile",
+    }
     assert all(isinstance(value, int) and not isinstance(value, bool) for value in capture["scope"].values())
     snapshot = capture["snapshot"]
     snapshot["url"] = source_url
@@ -200,6 +293,10 @@ def main() -> None:
     css = (ROOT / "browser_extension" / "sidepanel.css").read_text(encoding="utf-8")
     content_js = (ROOT / "browser_extension" / "content.js").read_text(encoding="utf-8")
     panel_js = (ROOT / "browser_extension" / "sidepanel.js").read_text(encoding="utf-8")
+    pending_profile = json.loads(
+        (ROOT / "static" / "profiles" / "bank-of-canada-currency-converter.json").read_text(encoding="utf-8")
+    )
+    verified_profile = verified_profile_fixture()
 
     with TestClient(app) as api_client, sync_playwright() as playwright:
         browser = playwright.chromium.launch(
@@ -221,18 +318,18 @@ def main() -> None:
         )
         page.add_script_tag(content=content_js)
         assert page.evaluate("window.__HUMAN_MODE_LIVE_ADAPTER__") == {
-            "protocol": "human-mode-content/1",
+            "protocol": "human-mode-content/2",
             "adapter": "human-mode-live-adapter/0.4",
             "snapshot": "human-mode-live-page/0.4",
         }
         content_status = page.evaluate(
             """() => new Promise((resolve) => {
-              window.__hmMessageListener({type:'HM_STATUS_V1'}, null, resolve);
+              window.__hmMessageListener({type:'HM_STATUS_V2'}, null, resolve);
             })"""
         )
         assert content_status == {
             "ok": True,
-            "protocol": "human-mode-content/1",
+            "protocol": "human-mode-content/2",
             "adapter": "human-mode-live-adapter/0.4",
             "snapshot": "human-mode-live-page/0.4",
         }
@@ -240,14 +337,14 @@ def main() -> None:
             """() => {
               let responseCalled = false;
               const returned = window.__hmMessageListener(
-                {type:'HM_CAPTURE_PAGE'}, null, () => { responseCalled = true; }
+                {type:'HM_CAPTURE_PAGE_V1'}, null, () => { responseCalled = true; }
               );
               return {returned, responseCalled};
             }"""
         ) == {"returned": False, "responseCalled": False}
         capture: dict[str, Any] = page.evaluate(
             """() => new Promise((resolve) => {
-              window.__hmMessageListener({type:'HM_CAPTURE_PAGE_V1'}, null, resolve);
+              window.__hmMessageListener({type:'HM_CAPTURE_PAGE_V2', profiles:[], mode:'clearstep'}, null, resolve);
             })"""
         )
         assert capture["ok"] is True
@@ -297,6 +394,280 @@ def main() -> None:
         assert result.extraction.consequential_actions_detected == 2
         assert all(step.action_id is None for step in result.steps)
         assert "This is a draft based on the page. Check every step against the original website." in result.warnings
+
+        profile_page = browser.new_page(viewport={"width": 1000, "height": 800}, device_scale_factor=1)
+        watch_browser_errors(profile_page, browser_errors, "fixture")
+        profile_page.route(
+            "https://profiles.humanmode.dev/narrow/",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="text/html",
+                body=(SCOPE_FIXTURES / "profile_narrowing.html").read_text(encoding="utf-8"),
+            ),
+        )
+        profile_page.goto("https://profiles.humanmode.dev/narrow/", wait_until="load")
+        profile_page.evaluate(
+            """() => {
+              Date.now = () => Date.parse('2026-07-15T12:00:00Z');
+              window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
+              window.chrome = {
+                runtime: { onMessage: { addListener(fn) { window.__hmMessageListener = fn; } } }
+              };
+            }"""
+        )
+        profile_page.add_script_tag(content=content_js)
+
+        generic_profile_capture: dict[str, Any] = profile_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion([], 'clearstep')"
+        )
+        assert generic_profile_capture["ok"] is True
+        assert generic_profile_capture["profile"]["status"] == "none"
+        assert generic_profile_capture["scope"]["controls_checked"] == 3
+        assert generic_profile_capture["scope"]["controls_left_out"] == 0
+        generic_profile_serialized = json.dumps(generic_profile_capture["snapshot"])
+        assert "PROFILE_EXCLUDED_LIST_CANARY" in generic_profile_serialized
+        assert "outsideProfile" in generic_profile_serialized
+        assert "PROFILE_VALUE_CANARY" not in generic_profile_serialized
+        assert "PROFILE_OUTSIDE_VALUE_CANARY" not in generic_profile_serialized
+
+        profile_capture: dict[str, Any] = profile_page.evaluate(
+            "profile => window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep')",
+            verified_profile,
+        )
+        assert profile_capture["ok"] is True
+        assert profile_capture["scope"] == verified_profile["expected"]["scope_counts"]
+        assert profile_capture["profile"] == {
+            "status": "matched",
+            "profile_id": verified_profile["profile_id"],
+            "profile_version": verified_profile["profile_version"],
+            "verifier_version": verified_profile["verifier_version"],
+            "fingerprint": profile_capture["profile"]["fingerprint"],
+            "reason": "profile-matched",
+        }
+        assert re.fullmatch(r"[0-9a-f]{16}", profile_capture["profile"]["fingerprint"])
+        profile_serialized = json.dumps(profile_capture["snapshot"])
+        assert "PROFILE_EXCLUDED_LIST_CANARY" not in profile_serialized
+        assert "outsideProfile" not in profile_serialized
+        assert_canaries_absent(ADVERSARIAL_CANARIES, profile_capture["snapshot"])
+
+        profile_result = compile_fixture_through_api(
+            api_client,
+            profile_capture["snapshot"],
+            "Check these details",
+        )
+        assert [step["title"] for step in profile_result["steps"]] == ["Request type", "Check details"]
+        assert [choice["label"] for choice in profile_result["steps"][0]["choices"]] == ["Personal", "Family"]
+        assert all(step["source_refs"] for step in profile_result["steps"])
+        assert [
+            step["source_refs"][0]["locator"] for step in profile_result["steps"]
+        ] == [
+            step["metadata"]["source_selector"] for step in profile_result["steps"]
+        ]
+
+        verified_recheck = profile_page.evaluate(
+            """payload => window.__HumanModeLiveTest.verifyProfile(
+              payload.profile, 'clearstep', payload.fingerprint
+            )""",
+            {"profile": verified_profile, "fingerprint": profile_capture["profile"]["fingerprint"]},
+        )
+        assert verified_recheck == {"ok": True, "profile": profile_capture["profile"]}
+        profile_page.evaluate("document.querySelector('#profileName').required = false")
+        drifted_recheck = profile_page.evaluate(
+            """payload => window.__HumanModeLiveTest.verifyProfile(
+              payload.profile, 'clearstep', payload.fingerprint
+            )""",
+            {"profile": verified_profile, "fingerprint": profile_capture["profile"]["fingerprint"]},
+        )
+        assert drifted_recheck == {
+            "ok": True,
+            "profile": {
+                "status": "drifted",
+                "profile_id": verified_profile["profile_id"],
+                "profile_version": verified_profile["profile_version"],
+                "verifier_version": verified_profile["verifier_version"],
+                "fingerprint": None,
+                "reason": "profile_recheck_changed",
+            },
+        }
+        profile_page.evaluate("document.querySelector('#profileName').required = true")
+
+        profile_page.evaluate("document.querySelector('#profileName').options[1].textContent = 'Household'")
+        changed_label_recheck = profile_page.evaluate(
+            """payload => window.__HumanModeLiveTest.verifyProfile(
+              payload.profile, 'clearstep', payload.fingerprint
+            )""",
+            {"profile": verified_profile, "fingerprint": profile_capture["profile"]["fingerprint"]},
+        )
+        assert changed_label_recheck["profile"]["status"] == "drifted"
+        assert changed_label_recheck["profile"]["reason"] == "profile_recheck_changed"
+        profile_page.evaluate("document.querySelector('#profileName').options[1].textContent = 'Family'")
+
+        profile_page.evaluate(
+            """() => {
+              const select = document.querySelector('#profileName');
+              select.insertBefore(select.options[1], select.options[0]);
+            }"""
+        )
+        reordered_label_recheck = profile_page.evaluate(
+            """payload => window.__HumanModeLiveTest.verifyProfile(
+              payload.profile, 'clearstep', payload.fingerprint
+            )""",
+            {"profile": verified_profile, "fingerprint": profile_capture["profile"]["fingerprint"]},
+        )
+        assert reordered_label_recheck["profile"]["status"] == "drifted"
+        assert reordered_label_recheck["profile"]["reason"] == "profile_recheck_changed"
+        profile_page.evaluate(
+            """() => {
+              const select = document.querySelector('#profileName');
+              select.insertBefore(select.options[1], select.options[0]);
+            }"""
+        )
+
+        profile_page.evaluate("document.querySelector('main').id = 'profileAncestor'")
+        ancestor_profile = json.loads(json.dumps(verified_profile))
+        ancestor_profile["capture_plan"]["container"]["value"] = "profileAncestor"
+        ancestor_capture = profile_page.evaluate(
+            "profile => window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep')",
+            ancestor_profile,
+        )
+        assert ancestor_capture["ok"] is True
+        assert ancestor_capture["profile"]["status"] == "drifted"
+        assert ancestor_capture["profile"]["reason"] == "profile_container_outside_safe_region"
+        assert ancestor_capture["scope"]["controls_checked"] == 3
+        profile_page.evaluate("document.querySelector('main').removeAttribute('id')")
+
+        duplicate_id_capture = profile_page.evaluate(
+            """profile => {
+              const duplicate = document.createElement('span');
+              duplicate.id = 'profileTask';
+              document.querySelector('#profileTask').append(duplicate);
+              const result = window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep');
+              duplicate.remove();
+              return result;
+            }""",
+            verified_profile,
+        )
+        assert duplicate_id_capture["ok"] is True
+        assert duplicate_id_capture["profile"]["status"] == "drifted"
+        assert duplicate_id_capture["profile"]["reason"] == "profile_container_changed"
+
+        expired_profile = json.loads(json.dumps(verified_profile))
+        expired_profile["checked_at"] = "2026-06-01T00:00:00Z"
+        expired_profile["expires_at"] = "2026-06-08T00:00:00Z"
+        expired_capture = profile_page.evaluate(
+            "profile => window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep')",
+            expired_profile,
+        )
+        assert expired_capture["ok"] is True
+        assert expired_capture["profile"]["status"] == "none"
+        assert expired_capture["scope"]["controls_checked"] == 3
+
+        profile_page.evaluate("history.replaceState(null, '', '/narrow/changed')")
+        wrong_path_capture = profile_page.evaluate(
+            "profile => window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep')",
+            verified_profile,
+        )
+        assert wrong_path_capture["ok"] is True
+        assert wrong_path_capture["profile"]["status"] == "none"
+        profile_page.evaluate("history.replaceState(null, '', '/narrow/')")
+
+        raw_selector_profile = json.loads(json.dumps(verified_profile))
+        raw_selector_profile["capture_plan"]["container"]["kind"] = "css-selector"
+        assert profile_page.evaluate(
+            "profile => window.__HumanModeLiveTest.captureTaskRegion([profile], 'clearstep')",
+            raw_selector_profile,
+        ) == {"ok": False, "code": "invalid_profile_registry"}
+
+        invalid_profile_variants: list[dict[str, Any]] = []
+        for origin in (
+            "https://example.com", "https://sub.example.com",
+            "https://example.net", "https://sub.example.net",
+            "https://example.org", "https://sub.example.org",
+            "https://example.edu", "https://sub.example.edu",
+            "https://profiles.humanmode.dev:8443", "https://profíles.humanmode.dev",
+            "https://profiles.humanmode.dev.",
+            "https://profiles..humanmode.dev", "https://-profiles.humanmode.dev",
+            "https://profiles-.humanmode.dev",
+        ):
+            candidate = json.loads(json.dumps(verified_profile))
+            candidate["page"]["origin"] = origin
+            invalid_profile_variants.append(candidate)
+        for checked_at in ("0000-01-01T00:00:00Z", "2026-02-30T00:00:00Z", "2026-07-14T24:00:00Z"):
+            candidate = json.loads(json.dumps(verified_profile))
+            candidate["checked_at"] = checked_at
+            invalid_profile_variants.append(candidate)
+        for path in ("/naïve/", "/narrow//changed", "/narrow/%63hanged"):
+            candidate = json.loads(json.dumps(verified_profile))
+            candidate["page"]["path"] = path
+            invalid_profile_variants.append(candidate)
+        for reference in (
+            "evidence/profile%2ffixture.json", "evidence/profile//fixture.json",
+            "evidence/profile fixture.json", "evidence/profile.json?raw=1",
+            "evidence/profile.json#part", "evidence\\profile.json",
+        ):
+            candidate = json.loads(json.dumps(verified_profile))
+            candidate["provenance"]["evidence_refs"][0] = reference
+            invalid_profile_variants.append(candidate)
+        for reference in (
+            "browser_extension\\content.js", "browser_extension/content.js?raw=1",
+            "browser_extension/content.js#part", "browser_extension/%63ontent.js",
+            "browser_extension//content.js", "browser_extension/../content.js",
+        ):
+            candidate = json.loads(json.dumps(verified_profile))
+            candidate["provenance"]["migration_sources"][0]["reference"] = reference
+            invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["provenance"]["verification_evidence_refs"][0] = candidate["provenance"]["evidence_refs"][0]
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["provenance"]["migration_sources"].append(
+            json.loads(json.dumps(candidate["provenance"]["migration_sources"][0]))
+        )
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["expected"]["grouped_decisions"] = [
+            {"accessible_name": "Choices", "kind": "radio", "required": False, "choice_count": 2},
+        ]
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["expected"]["controls"][0]["disabled"] = True
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["expected"]["controls"][1]["tag"] = "a"
+        candidate["expected"]["controls"][1]["input_type"] = None
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["expected"]["controls"][0]["option_labels"] = ["Personal", "Personal"]
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["expected"]["controls"][0]["option_labels"] = ["Personal"]
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["capture_plan"]["anchors"][0]["value"] = "request type"
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["capture_plan"]["anchors"][1]["value"] = "Request type"
+        invalid_profile_variants.append(candidate)
+        candidate = json.loads(json.dumps(verified_profile))
+        candidate["profile_version"] = "1." + ("0" * 31)
+        invalid_profile_variants.append(candidate)
+        for candidate in invalid_profile_variants:
+            assert profile_page.evaluate(
+                "profile => window.__HumanModeLiveTest.validSupportedProfile(profile)", candidate
+            ) is False
+
+        duplicate_fingerprint = json.loads(json.dumps(verified_profile))
+        duplicate_fingerprint["profile_id"] = "profile-narrowing-fixture-two"
+        duplicate_fingerprint["page"] = {
+            "origin": "https://profiles-two.humanmode.dev",
+            "path": "/narrow-two/",
+            "public_no_login": True,
+        }
+        assert profile_page.evaluate(
+            "profiles => window.__HumanModeLiveTest.captureTaskRegion(profiles, 'clearstep')",
+            [verified_profile, duplicate_fingerprint],
+        ) == {"ok": False, "code": "invalid_profile_registry"}
+        profile_page.close()
 
         nav_page = open_capture_fixture(browser, SCOPE_FIXTURES / "nav_heavy.html", content_js, browser_errors)
         nav_capture: dict[str, Any] = nav_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
@@ -783,7 +1154,8 @@ def main() -> None:
                   compatible: true,
                   versions: {
                     api: 'human-mode-extension-api/1', adapter: 'human-mode-live-adapter/0.4',
-                    snapshot: 'human-mode-live-page/0.4', result: 'human-mode-live-result/0.4'
+                    snapshot: 'human-mode-live-page/0.4', result: 'human-mode-live-result/0.4',
+                    profiles: 'human-mode-supported-profiles/1'
                   },
                   supported_modes: ['clearstep', 'focus', 'trust'],
                   capture: {
@@ -797,10 +1169,22 @@ def main() -> None:
                   }
                 })};
               }
+              if (String(url).endsWith('/api/extension/v1/profiles')) {
+                return {
+                  ok: true,
+                  status: 200,
+                  headers: {get: () => null},
+                  json: async () => structuredClone(window.__hmProfileEnvelope)
+                };
+              }
               throw new Error('Unexpected side-panel fetch');
             };
             void 0;
             """
+        )
+        panel.evaluate(
+            "profiles => { window.__hmProfileEnvelope = {schema_version:'human-mode-supported-profiles/1', profiles}; }",
+            [pending_profile, verified_profile],
         )
         panel.add_script_tag(content=panel_js)
         panel.evaluate(
@@ -844,104 +1228,177 @@ def main() -> None:
                 panel.locator("#resultPanel").inner_text(),
                 panel.locator("body").inner_text(),
             )
+        pending_semantics = pending_profile["expected"]["step_semantics_by_mode"]["clearstep"]
+        pending_controls = {
+            control["accessible_name"]: control for control in pending_profile["expected"]["controls"]
+        }
+        pending_exact_result = {
+            "mode": "clearstep",
+            "source_url": f'{pending_profile["page"]["origin"]}{pending_profile["page"]["path"]}',
+            "read_only": True,
+            "verification": {"passed": True},
+            "steps": [
+                {
+                    "title": semantic["title"],
+                    "required": semantic["required"],
+                    "risk": semantic["risk"],
+                    "action_id": None,
+                    "choices": [
+                        {"label": label}
+                        for label in pending_controls[semantic["source_accessible_name"]]["option_labels"]
+                    ],
+                    "metadata": {
+                        "source_kind": semantic["source_kind"],
+                        "read_only": True,
+                        "source_selector": f"#pending-source-{index}",
+                    },
+                    "source_refs": [{
+                        "source_type": "page",
+                        "locator": f"#pending-source-{index}",
+                        "label": semantic["source_accessible_name"],
+                        "excerpt": semantic["source_accessible_name"],
+                    }],
+                }
+                for index, semantic in enumerate(pending_semantics)
+            ],
+        }
         panel.evaluate(
-            """() => {
-              window.__hmTestedScope = {
-                regions_checked: 1, controls_checked: 6, controls_left_out: 4,
-                main_areas_seen: 1, region_candidates_considered: 1
+            """payload => {
+              window.__hmProfileScope = structuredClone(payload.scope);
+              window.__hmProfileResult = structuredClone(payload.result);
+              window.__hmProfileEvidence = structuredClone(payload.evidence);
+              window.__hmProfileNow = Date.parse('2026-07-15T12:00:00Z');
+              window.__hmPendingScope = structuredClone(payload.pendingScope);
+              window.__hmPendingResult = structuredClone(payload.pendingResult);
+              window.__hmPendingEvidence = {
+                status: 'matched',
+                profile_id: payload.pending.profile_id,
+                profile_version: payload.pending.profile_version,
+                verifier_version: payload.pending.verifier_version,
+                fingerprint: '0123456789abcdef',
+                reason: 'profile-matched'
               };
-              window.__hmBankClear = {
-                mode: 'clearstep', read_only: true, verification: {passed: true},
-                steps: ['Amount', 'From', 'Switch currencies', 'To', 'Select date range', 'Convert']
-                  .map((title) => ({title}))
-              };
-              window.__hmBankTrust = {
-                mode: 'trust', read_only: true, verification: {passed: true},
-                steps: ['Review: Switch currencies', 'Review: Convert', 'Amount', 'From', 'To', 'Select date range']
-                  .map((title) => ({title}))
-              };
-              window.__hmTestedNow = Date.parse('2026-07-13T12:00:00Z');
-            }"""
+            }""",
+            {
+                "scope": profile_capture["scope"],
+                "result": profile_result,
+                "evidence": profile_capture["profile"],
+                "pending": pending_profile,
+                "pendingScope": pending_profile["expected"]["scope_counts"],
+                "pendingResult": pending_exact_result,
+            },
         )
         assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Tested on July 13, 2026 — draft to check"
+            """() => window.HumanModePanel.trustLabelFor(
+              window.__hmProfileResult.source_url,
+              window.__hmProfileScope,
+              window.__hmProfileResult.source_url,
+              window.__hmProfileResult,
+              window.__hmProfileEvidence,
+              window.__hmProfileNow
+            )"""
+        ) == "Tested on July 14, 2026 — draft to check"
         assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter?ignored=yes#ignored', "
-            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Tested on July 13, 2026 — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustNoteFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Human Mode tested this exact page on July 13, 2026. Not approved by this website."
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmBankTrust, window.__hmTestedNow)"
-        ) == "Tested on July 13, 2026 — draft to check"
-        assert panel.evaluate(
+            """() => window.HumanModePanel.trustNoteFor(
+              window.__hmProfileResult.source_url,
+              window.__hmProfileScope,
+              window.__hmProfileResult.source_url,
+              window.__hmProfileResult,
+              window.__hmProfileEvidence,
+              window.__hmProfileNow
+            )"""
+        ) == "Human Mode tested this exact page on July 14, 2026. Not approved by this website."
+        trust_downgrades = panel.evaluate(
             """() => {
-              const drifted = structuredClone(window.__hmBankClear);
-              drifted.steps[4].title = 'Date';
-              return window.HumanModePanel.trustLabelFor(
-                'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmTestedScope,
-                'https://www.bankofcanada.ca/rates/exchange/currency-converter/', drifted, window.__hmTestedNow
-              );
+              const label = (candidate, scope = window.__hmProfileScope, source = window.__hmProfileResult.source_url,
+                captured = window.__hmProfileResult.source_url, evidence = window.__hmProfileEvidence,
+                now = window.__hmProfileNow) => window.HumanModePanel.trustLabelFor(
+                  source, scope, captured, candidate, evidence, now
+                );
+              const mutate = (fn) => {
+                const candidate = structuredClone(window.__hmProfileResult);
+                fn(candidate);
+                return label(candidate);
+              };
+              return {
+                title: mutate((candidate) => { candidate.steps[0].title = 'Changed title'; }),
+                required: mutate((candidate) => { candidate.steps[0].required = false; }),
+                risk: mutate((candidate) => { candidate.steps[0].risk = 'high'; }),
+                sourceKind: mutate((candidate) => { candidate.steps[0].metadata.source_kind = 'information'; }),
+                changedChoice: mutate((candidate) => { candidate.steps[0].choices[1].label = 'Household'; }),
+                reorderedChoices: mutate((candidate) => { candidate.steps[0].choices.reverse(); }),
+                sourceName: mutate((candidate) => {
+                  candidate.steps[0].source_refs[0].label = 'Changed source';
+                }),
+                sourceLocator: mutate((candidate) => { candidate.steps[0].source_refs[0].locator = '#changed'; }),
+                selector: mutate((candidate) => { candidate.steps[0].metadata.source_selector = '#changed'; }),
+                action: mutate((candidate) => { candidate.steps[0].action_id = 'not-read-only'; }),
+                scope: label(window.__hmProfileResult, {...window.__hmProfileScope, controls_left_out: 2}),
+                sourceQuery: label(
+                  window.__hmProfileResult,
+                  window.__hmProfileScope,
+                  `${window.__hmProfileResult.source_url}?ignored=yes`,
+                  window.__hmProfileResult.source_url
+                ),
+                capturedPath: label(
+                  window.__hmProfileResult,
+                  window.__hmProfileScope,
+                  window.__hmProfileResult.source_url,
+                  `${window.__hmProfileResult.source_url}changed`
+                ),
+                expired: label(
+                  window.__hmProfileResult,
+                  window.__hmProfileScope,
+                  window.__hmProfileResult.source_url,
+                  window.__hmProfileResult.source_url,
+                  window.__hmProfileEvidence,
+                  Date.parse('2026-07-20T00:00:00Z')
+                ),
+                drifted: label(
+                  window.__hmProfileResult,
+                  window.__hmProfileScope,
+                  window.__hmProfileResult.source_url,
+                  window.__hmProfileResult.source_url,
+                  {...window.__hmProfileEvidence, status:'drifted', fingerprint:null, reason:'profile_recheck_changed'}
+                ),
+                noEvidence: label(
+                  window.__hmProfileResult,
+                  window.__hmProfileScope,
+                  window.__hmProfileResult.source_url,
+                  window.__hmProfileResult.source_url,
+                  null
+                )
+              };
             }"""
+        )
+        assert set(trust_downgrades.values()) == {"Untested page — draft to check"}
+        assert panel.evaluate(
+            """() => window.HumanModePanel.trustLabelFor(
+              window.__hmPendingResult.source_url,
+              window.__hmPendingScope,
+              window.__hmPendingResult.source_url,
+              window.__hmPendingResult,
+              window.__hmPendingEvidence,
+              window.__hmProfileNow
+            )"""
         ) == "Untested page — draft to check"
         assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{...window.__hmTestedScope, controls_checked:5}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{...window.__hmTestedScope, controls_left_out:5}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{...window.__hmTestedScope, region_candidates_considered:2}, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', window.__hmBankClear, window.__hmTestedNow)"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmTestedScope, 'https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "window.__hmBankClear, Date.parse('2026-07-27T07:05:12Z'))"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/rates/exchange/currency-converter/', "
-            "{regions_checked:1,controls_checked:6,controls_left_out:4,main_areas_seen:1,region_candidates_considered:1})"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://www.bankofcanada.ca/terms/', "
-            "{regions_checked:1,controls_checked:1,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1})"
-        ) == "Untested page — draft to check"
-        assert panel.evaluate(
-            "window.HumanModePanel.trustLabelFor('https://catalog.loc.gov/', "
-            "{regions_checked:1,controls_checked:1,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1})"
+            """() => window.HumanModePanel.trustLabelFor(
+              'https://catalog.loc.gov/',
+              {regions_checked:1,controls_checked:1,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1}
+            )"""
         ) == "Untested page — draft to check"
         panel.evaluate(
-            "payload => { const tested = structuredClone(payload.result); "
-            "tested.source_url = 'https://www.bankofcanada.ca/rates/exchange/currency-converter/'; "
-            "tested.mode = 'clearstep'; tested.read_only = true; tested.steps = tested.steps.slice(0, 6); "
-            "['Amount', 'From', 'Switch currencies', 'To', 'Select date range', 'Convert'].forEach((title, index) => { tested.steps[index].title = title; }); "
-            "window.HumanModePanel.renderResult(tested, payload.scope, "
-            "'https://www.bankofcanada.ca/rates/exchange/currency-converter/', Date.parse('2026-07-13T12:00:00Z')); }",
-            {"result": result.model_dump(mode="json"), "scope": {
-                "regions_checked": 1,
-                "controls_checked": 6,
-                "controls_left_out": 4,
-                "main_areas_seen": 1,
-                "region_candidates_considered": 1,
-            }},
+            """() => window.HumanModePanel.renderResult(
+              window.__hmProfileResult,
+              window.__hmProfileScope,
+              window.__hmProfileResult.source_url,
+              window.__hmProfileEvidence,
+              window.__hmProfileNow
+            )"""
         )
-        assert panel.locator("#verifiedPill").text_content() == "Tested on July 13, 2026 — draft to check"
-        assert panel.locator("#trustNote").text_content() == "Human Mode tested this exact page on July 13, 2026. Not approved by this website."
+        assert panel.locator("#verifiedPill").text_content() == "Tested on July 14, 2026 — draft to check"
+        assert panel.locator("#trustNote").text_content() == "Human Mode tested this exact page on July 14, 2026. Not approved by this website."
         panel.set_viewport_size({"width": 360, "height": 980})
         assert panel.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         panel.set_viewport_size({"width": 430, "height": 980})
@@ -964,6 +1421,7 @@ def main() -> None:
         panel_flow.evaluate(
             """
             window.__hmMessages = [];
+            Date.now = () => Date.parse('2026-07-15T12:00:00Z');
             window.__hmEvents = [];
             window.__hmFetchUrls = [];
             window.__hmStorageGets = [];
@@ -972,6 +1430,7 @@ def main() -> None:
             window.__hmHealthOk = true;
             window.__hmHealthFetchCount = 0;
             window.__hmCapabilityFetchCount = 0;
+            window.__hmProfileFetchCount = 0;
             window.__hmCompileFetchCount = 0;
             window.__hmPermissionChecks = 0;
             window.__hmPermissionRequests = 0;
@@ -980,13 +1439,18 @@ def main() -> None:
             window.__hmCaptureResponse = null;
             window.__hmCompileResult = null;
             window.__hmCompileVersions = null;
+            window.__hmVerifyResponse = null;
             window.__hmLastCapabilityRequest = null;
+            window.__hmLastCaptureMessage = null;
+            window.__hmLastVerifyMessage = null;
             window.__hmLastCompileRequest = null;
+            window.__hmFetchOptions = {};
             window.__hmVersions = {
               api: 'human-mode-extension-api/1',
               adapter: 'human-mode-live-adapter/0.4',
               snapshot: 'human-mode-live-page/0.4',
-              result: 'human-mode-live-result/0.4'
+              result: 'human-mode-live-result/0.4',
+              profiles: 'human-mode-supported-profiles/1'
             };
             window.__hmHealth = {
               status: 'ok', service: 'human-mode-extension', api_version: 'human-mode-extension-api/1',
@@ -994,7 +1458,7 @@ def main() -> None:
             };
             window.__hmContentStatus = {
               ok: true,
-              protocol: 'human-mode-content/1',
+              protocol: 'human-mode-content/2',
               adapter: 'human-mode-live-adapter/0.4',
               snapshot: 'human-mode-live-page/0.4'
             };
@@ -1031,14 +1495,27 @@ def main() -> None:
                 query: async () => [{id: 77, url: 'https://scope.example.test/task'}],
                 sendMessage: async (tabId, message) => {
                   window.__hmMessages.push({tabId, type: message.type, selector: message.selector || null});
-                  if (message.type === 'HM_STATUS_V1') {
+                  if (message.type === 'HM_STATUS_V2') {
                     window.__hmEvents.push('content-status');
                     return structuredClone(window.__hmContentStatus);
                   }
-                  if (message.type === 'HM_CAPTURE_PAGE_V1') {
+                  if (message.type === 'HM_CAPTURE_PAGE_V2') {
                     window.__hmCaptureCalls += 1;
                     window.__hmEvents.push('capture');
+                    window.__hmLastCaptureMessage = structuredClone(message);
                     return window.__hmCaptureResponse;
+                  }
+                  if (message.type === 'HM_VERIFY_PROFILE_V2') {
+                    window.__hmEvents.push('profile-verify');
+                    window.__hmLastVerifyMessage = structuredClone(message);
+                    if (window.__hmVerifyResponse) return structuredClone(window.__hmVerifyResponse);
+                    return {
+                      ok: true,
+                      profile: {
+                        status: 'none', profile_id: null, profile_version: null,
+                        verifier_version: null, fingerprint: null, reason: 'no-profile'
+                      }
+                    };
                   }
                   return {ok: true};
                 }
@@ -1064,6 +1541,7 @@ def main() -> None:
             window.fetch = async (url, options = {}) => {
               const target = String(url);
               window.__hmFetchUrls.push(target);
+              window.__hmFetchOptions[target.split('/').at(-1)] = structuredClone(options);
               if (target.endsWith('/api/extension/v1/health')) {
                 window.__hmHealthFetchCount += 1;
                 window.__hmEvents.push('health');
@@ -1075,6 +1553,16 @@ def main() -> None:
                 window.__hmEvents.push('capabilities');
                 window.__hmLastCapabilityRequest = JSON.parse(String(options.body || '{}'));
                 return {ok: true, status: 200, json: async () => structuredClone(window.__hmCapabilities)};
+              }
+              if (target.endsWith('/api/extension/v1/profiles')) {
+                window.__hmProfileFetchCount += 1;
+                window.__hmEvents.push('profiles');
+                return {
+                  ok: true,
+                  status: 200,
+                  headers: {get: () => window.__hmProfileContentLength || null},
+                  json: async () => structuredClone(window.__hmProfileEnvelope)
+                };
               }
               if (!target.endsWith('/api/extension/v1/compile')) throw new Error('unexpected fetch route');
               window.__hmCompileFetchCount += 1;
@@ -1088,6 +1576,13 @@ def main() -> None:
             void 0;
             """
         )
+        panel_flow.evaluate(
+            """profiles => {
+              window.__hmProfileEnvelope = {schema_version:'human-mode-supported-profiles/1', profiles};
+              window.__hmGoodProfileEnvelope = structuredClone(window.__hmProfileEnvelope);
+            }""",
+            [pending_profile, verified_profile],
+        )
         panel_flow.add_script_tag(content=panel_js)
         panel_flow.wait_for_function("document.querySelector('#runtimeStateText')?.textContent === 'View only · Local app connected'")
         assert panel_flow.locator("#backendInput").input_value() == "http://127.0.0.1:8001"
@@ -1099,8 +1594,13 @@ def main() -> None:
                 "adapter": "human-mode-live-adapter/0.4",
                 "snapshot": "human-mode-live-page/0.4",
                 "result": "human-mode-live-result/0.4",
+                "profiles": "human-mode-supported-profiles/1",
             }
         }
+        assert all(
+            options.get("redirect") == "error"
+            for options in panel_flow.evaluate("Object.values(window.__hmFetchOptions)")
+        )
         for candidate, expected in (
             ("http://127.0.0.1:8001", "http://127.0.0.1:8001"),
             ("http://localhost", "http://localhost"),
@@ -1154,12 +1654,22 @@ def main() -> None:
         assert panel_flow.locator("#resultPanel").is_visible()
         click_events = panel_flow.evaluate("index => window.__hmEvents.slice(index)", first_click_event)
         assert click_events == [
-            "health", "capabilities", "permission-check", "inject", "content-status", "capture", "compile"
+            "health", "capabilities", "profiles", "permission-check", "inject", "content-status", "capture",
+            "compile", "profile-verify",
         ]
         assert panel_flow.evaluate("window.__hmLastCompileRequest.versions") == panel_flow.evaluate("window.__hmVersions")
+        assert panel_flow.evaluate("window.__hmFetchOptions.compile.redirect") == "error"
         assert panel_flow.evaluate("window.__hmLastCompileRequest.request.mode") == "clearstep"
         assert panel_flow.evaluate("window.__hmLastCompileRequest.request.page.schema_version") == "human-mode-live-page/0.4"
         assert set(panel_flow.evaluate("Object.keys(window.__hmLastCompileRequest.request).sort()")) == {"page", "mode", "user_goal"}
+        assert panel_flow.evaluate("window.__hmLastCaptureMessage.mode") == "clearstep"
+        assert panel_flow.evaluate("window.__hmLastCaptureMessage.profiles.length") == 2
+        assert panel_flow.evaluate("window.__hmLastVerifyMessage") == {
+            "type": "HM_VERIFY_PROFILE_V2",
+            "profile": None,
+            "mode": "clearstep",
+            "fingerprint": None,
+        }
         assert panel_flow.evaluate("window.__hmSessionSets.length") == 1
         expected_choice_selectors = [
             choice.metadata["source_selector"]
@@ -1179,7 +1689,7 @@ def main() -> None:
             assert panel_flow.evaluate(
                 "index => window.__hmMessages[index]",
                 choice_messages_before + index,
-            ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V1", "selector": expected_selector}
+            ) == {"tabId": 77, "type": "HM_HIGHLIGHT_V2", "selector": expected_selector}
         clear_choice_message_index = panel_flow.evaluate("window.__hmMessages.length")
         choice_buttons.last.click()
         panel_flow.wait_for_function(
@@ -1189,19 +1699,62 @@ def main() -> None:
         assert panel_flow.evaluate(
             "index => window.__hmMessages[index]",
             clear_choice_message_index,
-        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V1", "selector": None}
+        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT_V2", "selector": None}
         assert choice_buttons.last.inner_text() == "Show on page"
         panel_flow.locator(".source-button").first.click()
-        panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT_V1')")
+        panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT_V2')")
         clear_messages_before_compile = panel_flow.evaluate(
-            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V1').length"
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V2').length"
         )
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
         assert panel_flow.evaluate(
-            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V1').length"
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT_V2').length"
         ) == clear_messages_before_compile + 1
+
+        panel_flow.evaluate(
+            """payload => {
+              window.__hmCaptureResponse = structuredClone(payload.capture);
+              window.__hmCompileResult = structuredClone(payload.result);
+              window.__hmVerifyResponse = {ok:true, profile:structuredClone(payload.capture.profile)};
+            }""",
+            {"capture": profile_capture, "result": profile_result},
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        assert panel_flow.locator("#verifiedPill").text_content() == "Tested on July 14, 2026 — draft to check"
+        assert panel_flow.evaluate("window.__hmLastVerifyMessage") == {
+            "type": "HM_VERIFY_PROFILE_V2",
+            "profile": verified_profile,
+            "mode": "clearstep",
+            "fingerprint": profile_capture["profile"]["fingerprint"],
+        }
+        assert set(panel_flow.evaluate("Object.keys(window.__hmLastCompileRequest.request).sort()")) == {
+            "page", "mode", "user_goal",
+        }
+
+        panel_flow.evaluate(
+            """payload => {
+              window.__hmVerifyResponse = {
+                ok:true,
+                profile:{
+                  status:'drifted', profile_id:payload.profile_id, profile_version:payload.profile_version,
+                  verifier_version:payload.verifier_version, fingerprint:null, reason:'profile_recheck_changed'
+                }
+              };
+            }""",
+            verified_profile,
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        assert panel_flow.locator("#verifiedPill").text_content() == "Untested page — draft to check"
+        panel_flow.evaluate(
+            "payload => { window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; window.__hmVerifyResponse = null; }",
+            {"capture": capture, "result": result.model_dump(mode="json")},
+        )
 
         for failure_code in (
             "ambiguous_task_regions",
@@ -1224,8 +1777,8 @@ def main() -> None:
 
         fetches_before_bad_scope = panel_flow.evaluate("window.__hmCompileFetchCount")
         panel_flow.evaluate(
-            "payload => { window.__hmCaptureResponse = {ok:true, snapshot:payload, scope:{regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#must-not-pass'}}; }",
-            snapshot,
+            "payload => { window.__hmCaptureResponse = {ok:true, snapshot:payload.snapshot, scope:{regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#must-not-pass'}, profile:payload.profile}; }",
+            {"snapshot": snapshot, "profile": capture["profile"]},
         )
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
@@ -1238,9 +1791,9 @@ def main() -> None:
             """payload => {
               const stale = structuredClone(payload.snapshot);
               stale.schema_version = 'human-mode-live-page/other';
-              window.__hmCaptureResponse = {ok:true, snapshot:stale, scope:payload.scope};
+              window.__hmCaptureResponse = {ok:true, snapshot:stale, scope:payload.scope, profile:payload.profile};
             }""",
-            {"snapshot": snapshot, "scope": capture["scope"]},
+            {"snapshot": snapshot, "scope": capture["scope"], "profile": capture["profile"]},
         )
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
@@ -1318,6 +1871,74 @@ def main() -> None:
             assert_canaries_absent(ADVERSARIAL_CANARIES, panel_flow.locator("body").inner_text())
         panel_flow.evaluate("() => { window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities); }")
 
+        # Malformed, oversized, ambiguous, or unsupported profile registries stop before page access.
+        for profile_setup in (
+            """() => {
+              window.__hmProfileEnvelope = {
+                schema_version:'human-mode-supported-profiles/1',
+                profiles:'SERVER_ERROR_PAGE_TEXT_CANARY'
+              };
+            }""",
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              const duplicate = structuredClone(window.__hmProfileEnvelope.profiles[1]);
+              duplicate.profile_id = 'profile-narrowing-fixture-two';
+              duplicate.page = {origin:'https://profiles-two.humanmode.dev', path:'/other/', public_no_login:true};
+              window.__hmProfileEnvelope.profiles.push(duplicate);
+            }""",
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              window.__hmProfileEnvelope.profiles[0].verifier_version = 'human-mode-supported-profile-verifier/2';
+            }""",
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              const pending = window.__hmProfileEnvelope.profiles[0];
+              pending.verification_status = 'verified';
+            }""",
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              window.__hmProfileEnvelope.unexpected = 'SERVER_ERROR_PAGE_TEXT_CANARY';
+            }""",
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              window.__hmProfileContentLength = String(320 * 1024 + 1);
+            }""",
+        ):
+            panel_flow.evaluate(
+                """() => {
+                  window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities);
+                  window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+                  window.__hmProfileContentLength = null;
+                }"""
+            )
+            panel_flow.evaluate(profile_setup)
+            panel_flow.locator("#compileButton").click()
+            panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+            assert panel_flow.locator("#resultPanel").is_visible()
+            assert panel_flow.locator("#resultPanel").inner_text() == protected_result
+            assert panel_flow.locator("#runtimeStateText").text_content() == "View only · Update local app"
+            assert panel_flow.locator("#statusText").inner_text() == (
+                "This Human Mode extension and local app need the same version. "
+                "Update or restart both, then try again."
+            )
+            assert panel_flow.evaluate(
+                """() => ({
+                  permissionChecks: __hmPermissionChecks,
+                  permissionRequests: __hmPermissionRequests,
+                  scriptExecutions: __hmScriptExecutions,
+                  captureCalls: __hmCaptureCalls,
+                  compileFetches: __hmCompileFetchCount,
+                  renderReceipts: __hmSessionSets.length,
+                })"""
+            ) == protected_downstream
+            assert_canaries_absent(ADVERSARIAL_CANARIES, panel_flow.locator("body").inner_text())
+        panel_flow.evaluate(
+            """() => {
+              window.__hmProfileEnvelope = structuredClone(window.__hmGoodProfileEnvelope);
+              window.__hmProfileContentLength = null;
+            }"""
+        )
+
         offline_before = panel_flow.evaluate(
             """() => ({
               permissionChecks: __hmPermissionChecks,
@@ -1361,7 +1982,7 @@ def main() -> None:
                   window.__hmHealthOk = true;
                   window.__hmCapabilities = structuredClone(window.__hmGoodCapabilities);
                   window.__hmContentStatus = {
-                    ok: true, protocol: 'human-mode-content/1', adapter: 'human-mode-live-adapter/0.4',
+                    ok: true, protocol: 'human-mode-content/2', adapter: 'human-mode-live-adapter/0.4',
                     snapshot: 'human-mode-live-page/0.4'
                   };
                   window.__hmCaptureResponse = payload.capture;
@@ -1403,12 +2024,12 @@ def main() -> None:
     assert_canaries_absent_from_files(ADVERSARIAL_CANARIES, screenshot_paths)
     browser_error_total = sum(browser_errors.values())
     report = {
-        "schema_version": "human-mode-live-adapter-smoke/1.2",
-        "task": "HM-058",
+        "schema_version": "human-mode-live-adapter-smoke/1.3",
+        "task": "HM-059",
         "status": "pass" if browser_error_total == 0 else "fail",
         "adapter_version": "0.4.0",
         "browser": f"Chromium {browser_version}",
-        "harness": "serverless Chromium set_content execution of production content and side-panel scripts",
+        "harness": "serverless Chromium set_content and routed HTTPS execution of production content and side-panel scripts",
         "content_capture": "pass",
         "query_and_fragment_redaction": "pass",
         "field_value_capture": "none",
@@ -1424,8 +2045,16 @@ def main() -> None:
         "sidepanel_rendering": "pass",
         "offline_backend_stops_before_permission_or_capture": "pass",
         "loopback_service_address": "pass_http_localhost_or_127_0_0_1_only_noncanonical_numeric_forms_port_zero_and_remote_addresses_rejected",
-        "runtime_negotiation": "pass_health_versions_capture_authority_and_selected_mode_before_permission_injection_or_capture",
-        "content_protocol": "pass_current_v1_adapter_and_snapshot_status_verified_before_capture_stale_boolean_marker_cannot_win",
+        "runtime_negotiation": "pass_health_capabilities_bounded_profiles_versions_capture_authority_and_selected_mode_before_permission_injection_or_capture",
+        "content_protocol": "pass_current_v2_adapter_snapshot_status_capture_and_profile_recheck_messages_verified_before_use",
+        "profile_registry": "pass_strict_bounded_unique_ids_targets_and_fingerprints_with_no_stale_reuse",
+        "profile_registry_version": "human-mode-supported-profiles/1",
+        "profile_verifier_version": "human-mode-supported-profile-verifier/1",
+        "profile_descendant_narrowing": "pass_profile_section_narrows_independently_safe_outer_form_without_values_or_outside_control",
+        "profile_option_fingerprint": "pass_exact_ordered_labels_same_count_change_and_reorder_drift",
+        "profile_pending_suppression": "pass_migration_pending_never_shows_tested",
+        "profile_post_compile_recheck": "pass_matched_recheck_can_preserve_tested_and_any_drift_only_downgrades",
+        "redirect_handling": "pass_error_on_redirect_for_health_capabilities_profiles_and_compile",
         "isolated_compile_contract": "pass_extension_v1_endpoint_and_versioned_request_response_envelopes",
         "version_mismatch_handling": "pass_fixed_public_message_preserves_current_result_and_stops_before_page_access",
         "unsafe_result_handling": "pass_action_authority_wrong_mode_wrong_source_wrong_compiler_privacy_drift_and_malformed_shape_rejected_before_render_or_receipt",
@@ -1476,6 +2105,7 @@ def main() -> None:
             "external_native_radio_peer_fails_closed",
             "radio_form_override_fails_closed",
             "unrelated_shadow_controls_do_not_block",
+            "supported_profile_descendant_narrowing_and_drift",
         ],
         "mv3_unpacked_sideload_runtime": "not_run",
         "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
@@ -1488,7 +2118,7 @@ def main() -> None:
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if browser_error_total:
         raise AssertionError("Browser errors were recorded by safe category and count.")
-    print("PASS: scoped live capture, fail-closed fixtures, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
+    print("PASS: scoped live capture, supported-profile narrowing and drift gates, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
 
 
 if __name__ == "__main__":
