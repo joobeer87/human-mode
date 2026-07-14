@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T04:34:05Z",
+  "updated_at": "2026-07-14T05:03:15Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -15,6 +15,7 @@
     "mv3_package_static_validation": "pass",
     "plain_public_language_contract": "pass",
     "public_default_zoom_readability": "pass_12px_minimum_meaningful_text_in_app_and_extension",
+    "desktop_default_zoom_density": "pass_1366x768_easier_no_outer_scroll_and_about_within_1_75_viewports_1920x1080_within_1_30_viewports",
     "route_specific_view_controls": "pass",
     "synthetic_website_results_label": "pass_made_up_totals_no_activity_used_and_no_outside_delivery",
     "complete_step_speech": "pass_duration_aware_browser_harness_manual_audible_review_pending",
@@ -37,7 +38,7 @@
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_157_indexed_blobs_hm046_staged_content",
+    "public_repository_scan": "pass_160_indexed_blobs_current_source",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
@@ -123,6 +124,23 @@
       "automatic_cancellations": 0,
       "normal_chrome_audible_review": "pending"
     },
+    "desktop_density": {
+      "status": "pass_windows_chromium_and_in_app_visual_review",
+      "report": "evidence/e2e_result.json",
+      "desktop_1366x768": {
+        "easier_document_overflow_px": 0,
+        "about_height_px": 1117,
+        "about_maximum_height_px": 1344,
+        "minimum_public_text_px": 12
+      },
+      "desktop_1920x1080": {
+        "easier_document_overflow_px": 0,
+        "about_height_px": 1125,
+        "about_maximum_height_px": 1404,
+        "minimum_public_text_px": 12
+      },
+      "normal_chrome_review": "pending_reviewer_feedback"
+    },
     "generated_artifact_freshness": {
       "status": "pass",
       "count": 24,
@@ -138,9 +156,9 @@
       "report": "evidence/inherited_v0_3/e2e_result.json"
     },
     "v0_4_full_localhost_browser_journeys": {
-      "status": "pass_windows_chromium_local_100_125_200_reflow",
+      "status": "pass_windows_chromium_local_100_125_200_reflow_and_desktop_density",
       "evidence": "evidence/e2e_result.json",
-      "evidence_visibility": "ignored local artifact; includes full step speech, narrated demo controls, route visibility, mobile, and 125/200 percent reflow"
+      "evidence_visibility": "ignored local artifact; includes full step speech, narrated demo controls, route visibility, mobile, 125/200 percent reflow, and 1366x768/1920x1080 desktop density"
     }
   },
   "hard_boundaries": {

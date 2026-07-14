@@ -140,6 +140,10 @@ def assert_public_text_sizes(page: Page) -> dict[str, float]:
         ".graph-node small",
         ".inspector-section p",
         ".studio-card>p",
+        ".platform-principles p",
+        ".platform-comparison p",
+        ".comparison-label",
+        ".mode-roadmap small",
     )
     sizes: dict[str, float] = {}
     for selector in selectors:
@@ -503,13 +507,60 @@ def run_zoom_reflow(context: Any, base_url: str, label: str, errors: list[str]) 
     page.locator('[data-view="studio"]').click()
     page.locator(".studio-grid").wait_for()
     sizes.update(assert_public_text_sizes(page))
-    page.locator('[data-view="graph"]').click()
-    page.locator(".graph-lanes").wait_for()
+    page.locator('[data-view="about"]').click()
+    page.locator(".platform-principles").wait_for()
+    sizes.update(assert_public_text_sizes(page))
+    about_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    assert about_overflow <= 1, f"{label} about horizontal overflow: {about_overflow}px"
+    assert page.locator(".mode-roadmap>div").count() == 8
+    page.locator(".mode-roadmap>div").last.scroll_into_view_if_needed()
+    assert page.locator(".mode-roadmap>div").last.is_visible()
     shot(page, f"09_{label}_reflow.png" if label == "zoom_125" else f"10_{label}_reflow.png")
     page.close()
     return {
         "journey_overflow_px": journey_overflow,
         "task_details_overflow_px": graph_overflow,
+        "about_overflow_px": about_overflow,
+        "minimum_public_text_px": min(sizes.values()),
+    }
+
+
+def run_desktop_density(context: Any, base_url: str, label: str, errors: list[str]) -> dict[str, Any]:
+    page = context.new_page()
+    page.set_default_timeout(15_000)
+    page.on("pageerror", lambda exc: errors.append(f"{label}-pageerror: {exc}"))
+    page.goto(base_url, wait_until="networkidle")
+    expect(page.locator("#serverStatus")).to_have_text("Demo ready")
+    page.evaluate("document.body.classList.add('reduce-motion')")
+    viewport = page.viewport_size
+    assert viewport
+
+    journey_width_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    journey_height_overflow = page.evaluate("document.documentElement.scrollHeight - window.innerHeight")
+    activate_box = page.locator("#activateButton").bounding_box()
+    assert journey_width_overflow <= 1, f"{label} journey horizontal overflow: {journey_width_overflow}px"
+    assert journey_height_overflow <= 1, f"{label} journey vertical overflow: {journey_height_overflow}px"
+    assert activate_box and activate_box["y"] >= 0 and activate_box["y"] + activate_box["height"] <= viewport["height"] + 1
+
+    page.locator('[data-view="about"]').click()
+    page.locator(".platform-principles").wait_for()
+    sizes = assert_public_text_sizes(page)
+    about_width_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    about_height = page.evaluate("document.documentElement.scrollHeight")
+    principles_bottom = page.locator(".platform-principles").evaluate("node => node.getBoundingClientRect().bottom")
+    maximum_about_height = viewport["height"] * (1.75 if viewport["height"] <= 800 else 1.30)
+    assert about_width_overflow <= 1, f"{label} about horizontal overflow: {about_width_overflow}px"
+    assert principles_bottom <= viewport["height"] + 1, f"{label} principles below first viewport: {principles_bottom}px"
+    assert about_height <= maximum_about_height + 1, f"{label} about too tall: {about_height}px > {maximum_about_height}px"
+    shot(page, f"11_{label}_about.png" if label == "desktop_1366x768" else f"12_{label}_about.png")
+    page.close()
+    return {
+        "journey_horizontal_overflow_px": journey_width_overflow,
+        "journey_vertical_overflow_px": journey_height_overflow,
+        "about_horizontal_overflow_px": about_width_overflow,
+        "about_height_px": about_height,
+        "about_maximum_height_px": maximum_about_height,
+        "principles_bottom_px": principles_bottom,
         "minimum_public_text_px": min(sizes.values()),
     }
 
@@ -551,6 +602,12 @@ def main() -> None:
             zoom_200 = browser.new_context(viewport={"width": 720, "height": 900}, device_scale_factor=1)
             checks["zoom_200_reflow"] = run_zoom_reflow(zoom_200, base_url, "zoom_200", errors)
             zoom_200.close()
+            desktop_1366 = browser.new_context(viewport={"width": 1366, "height": 768}, device_scale_factor=1)
+            checks["desktop_1366x768_density"] = run_desktop_density(desktop_1366, base_url, "desktop_1366x768", errors)
+            desktop_1366.close()
+            desktop_1920 = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+            checks["desktop_1920x1080_density"] = run_desktop_density(desktop_1920, base_url, "desktop_1920x1080", errors)
+            desktop_1920.close()
             browser.close()
         if errors:
             raise AssertionError("Browser errors: " + " | ".join(errors))

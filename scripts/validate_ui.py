@@ -244,6 +244,11 @@ def main() -> None:
             raise AssertionError(f"missing normal-Chrome setup wording: {setup_phrase}")
     if "--public-small:12px" not in css or "--public-body:14px" not in css:
         raise AssertionError("missing readable public type scale")
+    if "@media(min-width:1201px)" not in css or "height:calc(100vh - 319px);min-height:420px" not in css:
+        raise AssertionError("missing short-height desktop density contract")
+    density_block = css.split("/* HM-056:", 1)[1]
+    if "font-size:" in density_block:
+        raise AssertionError("desktop density pass must not reduce font sizes")
     validate_readable_selectors(
         ROOT / "static" / "styles.css",
         (

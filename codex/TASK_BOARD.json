@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-14T04:34:05Z",
+  "updated_at": "2026-07-14T05:03:15Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -569,7 +569,7 @@
       "id": "HM-056",
       "title": "Compact desktop pages without reducing text size",
       "priority": "P1",
-      "status": "ready",
+      "status": "completed",
       "lane": "public-experience",
       "parallelizable": false,
       "dependencies": [
