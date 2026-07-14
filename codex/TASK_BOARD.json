@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-14T07:42:17Z",
+  "updated_at": "2026-07-14T09:29:57Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -89,7 +89,7 @@
       "id": "HM-043",
       "title": "Stabilize semantic IDs and group related controls",
       "priority": "P0",
-      "status": "ready",
+      "status": "completed",
       "lane": "graph-fidelity",
       "parallelizable": true,
       "dependencies": [
@@ -97,14 +97,18 @@
       ],
       "allowed_paths": [
         "browser_extension/**",
+        "static/live_scope/**",
         "human_mode/live_adapter.py",
         "human_mode/live_models.py",
         "tests/**",
         "schemas/**",
+        "evidence/live_adapter_smoke.json",
         "evidence/samples/**",
         "scripts/live_adapter_smoke.py",
         "scripts/validate_extension.py",
+        "scripts/validate_handoff.py",
         "docs/ARCHITECTURE.md",
+        "docs/ROADMAP.md",
         "codex/**"
       ],
       "goal": "Make recompilations stable and represent fieldset/radio groups as one meaningful decision instead of unrelated controls.",
@@ -653,7 +657,7 @@
       "id": "HM-058",
       "title": "Isolate the extension-facing read-only runtime",
       "priority": "P0",
-      "status": "planned",
+      "status": "ready",
       "lane": "runtime-boundary",
       "parallelizable": false,
       "dependencies": [
@@ -671,6 +675,7 @@
       "goal": "Give the extension a versioned, loopback-first service surface that exposes only read-only live-page capabilities.",
       "acceptance": [
         "The extension-facing API exposes only health, capability negotiation, supported profiles, and read-only compilation.",
+        "Snapshot, result, and adapter versions are negotiated before origin permission, page capture, or compilation; a mismatch stops with one fixed public message.",
         "The normal pilot accepts loopback service addresses only; remote page-structure delivery requires a later explicit architecture decision.",
         "Controlled demo actions, support previews, receipts, and Studio routes are not part of the extension-facing contract.",
         "Failures use typed internal codes and short public messages without leaking page content.",

@@ -6,7 +6,7 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 |---|---:|---|---|---|
 | HM-041 | P0 | Completed | extension-runtime | Run a true unpacked-extension end-to-end smoke |
 | HM-042 | P0 | Completed | privacy-verification | Add adversarial privacy and structure fixtures |
-| HM-043 | P0 | Ready | graph-fidelity | Stabilize semantic IDs and group related controls |
+| HM-043 | P0 | Completed | graph-fidelity | Stabilize semantic IDs and group related controls |
 | HM-044 | P0 | Authorization blocked | model-integration | Smoke-test GPT-5.6 wording adaptation with semantic diff evidence |
 | HM-045 | P1 | Ready | partner-protocol | Implement authoritative website-manifest fusion |
 | HM-046 | P1 | Completed | product-demo | Create the competition live-adapter demo sequence |
@@ -21,18 +21,18 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 | HM-055 | P0 | Completed | extension-delivery | Make normal-Chrome extension setup explicit and reviewable |
 | HM-056 | P1 | Completed | public-experience | Compact desktop pages without reducing text size |
 | HM-057 | P0 | Completed | architecture-foundation | Lock the long-term architecture and autonomous roadmap |
-| HM-058 | P0 | Planned | runtime-boundary | Isolate the extension-facing read-only runtime |
+| HM-058 | P0 | Ready | runtime-boundary | Isolate the extension-facing read-only runtime |
 | HM-059 | P1 | Planned | supported-site-profiles | Create a versioned supported-site profile registry |
 | HM-060 | P1 | Planned | extension-presentation | Bring demo clarity to the read-only extension |
 | HM-061 | P1 | Planned | architecture-spike | Decide the production runtime topology |
 
 ## Current dependency order
 
-1. Use the completed HM-042 privacy and hostile-structure proof as the regression floor.
-2. Complete HM-043 stable identity and grouped controls.
-3. Choose HM-047 documentation or HM-058 runtime isolation based on remaining validation risk.
-4. Complete HM-059 and HM-060 after their dependencies.
-5. Start HM-045 manifest fusion only after privacy, identity, and provenance foundations are green.
+1. Use completed HM-042 privacy hardening and HM-043 stable identity/grouping as the regression floor.
+2. Complete HM-058 runtime isolation and version negotiation next.
+3. Complete HM-059 supported-site profiles, then HM-060 extension presentation.
+4. Keep HM-047 available as a separate documentation lane that still needs qualified external review.
+5. Start HM-045 manifest fusion only while privacy, identity, and provenance foundations remain green.
 6. Keep HM-044 blocked until explicit API authorization.
 
 Every public release uses HM-050's source commit, full validation, receipt-only commit, and receipt verification workflow.

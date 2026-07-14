@@ -1,12 +1,12 @@
 {
-  "compilation_id": "hml-0eccf373699c7df8",
+  "compilation_id": "hml-6e357b827652fd37",
   "goal": "Apply for a reduced-fee recreation pass",
   "mode": "clearstep",
   "source_url": "https://services.example.test/access-pass",
   "read_only": true,
   "steps": [
     {
-      "id": "step.1.legalname",
+      "id": "step.live.information.legalname.2be3b22c36",
       "step_number": 1,
       "title": "Legal name",
       "prompt": "Use the original page to complete this item.",
@@ -16,11 +16,11 @@
       "choices": [],
       "required": true,
       "source_node_ids": [
-        "live.information.legalname"
+        "live.information.legalname.2be3b22c36"
       ],
       "source_refs": [
         {
-          "id": "source.legalName",
+          "id": "source.element.legalname.c7ce6aa1bbf6bba4",
           "label": "Legal name Required",
           "source_type": "page",
           "locator": "#legalName",
@@ -36,15 +36,17 @@
       "audio_text": "Legal name. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#legalName",
-        "source_element_id": "legalName",
         "source_kind": "information",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 1
+        "original_order": 1,
+        "source_order": 1,
+        "presentation_order": 1,
+        "source_element_id": "legalName"
       }
     },
     {
-      "id": "step.2.email",
+      "id": "step.live.information.email.a5739a7e38",
       "step_number": 2,
       "title": "Email address",
       "prompt": "Use the original page to complete this item.",
@@ -54,11 +56,11 @@
       "choices": [],
       "required": true,
       "source_node_ids": [
-        "live.information.email"
+        "live.information.email.a5739a7e38"
       ],
       "source_refs": [
         {
-          "id": "source.email",
+          "id": "source.element.email.52ca547746ce1f5d",
           "label": "Email address Required",
           "source_type": "page",
           "locator": "#email",
@@ -74,15 +76,17 @@
       "audio_text": "Email address. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#email",
-        "source_element_id": "email",
         "source_kind": "information",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 2
+        "original_order": 2,
+        "source_order": 2,
+        "presentation_order": 2,
+        "source_element_id": "email"
       }
     },
     {
-      "id": "step.3.phone",
+      "id": "step.live.information.phone.c2a68a9cb5",
       "step_number": 3,
       "title": "Telephone number",
       "prompt": "Use the original page to complete this item.",
@@ -92,11 +96,11 @@
       "choices": [],
       "required": false,
       "source_node_ids": [
-        "live.information.phone"
+        "live.information.phone.c2a68a9cb5"
       ],
       "source_refs": [
         {
-          "id": "source.phone",
+          "id": "source.element.phone.725d49f0b9caa84e",
           "label": "Telephone number Optional",
           "source_type": "page",
           "locator": "#phone",
@@ -112,83 +116,76 @@
       "audio_text": "Telephone number. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#phone",
-        "source_element_id": "phone",
         "source_kind": "information",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 3
+        "original_order": 3,
+        "source_order": 3,
+        "presentation_order": 3,
+        "source_element_id": "phone"
       }
     },
     {
-      "id": "step.4.programincome",
+      "id": "step.live.decision.program.2a9314157b",
       "step_number": 4,
-      "title": "Income-qualified access",
+      "title": "Which program are you applying through?",
       "prompt": "Choose on the original page when you are ready.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
       "icon": "1",
       "input_type": "choice",
       "choices": [
         {
-          "id": "programIncome.choice.1",
+          "id": "program.choice.programincome.7cd695acdc770ed45e6e574e2d18f1a7",
           "label": "Income-qualified access",
           "label_fr": null,
           "icon": null,
           "image": null,
-          "metadata": {}
-        }
-      ],
-      "required": true,
-      "source_node_ids": [
-        "live.decision.programincome"
-      ],
-      "source_refs": [
+          "metadata": {
+            "source_selector": "#programIncome",
+            "source_element_id": "programIncome",
+            "source_ref_id": "source.element.programincome.c55462c8f5e4d30f",
+            "read_only": true,
+            "source_required": true,
+            "required": false
+          }
+        },
         {
-          "id": "source.programIncome",
-          "label": "Income-qualified access",
-          "source_type": "page",
-          "locator": "#programIncome",
-          "excerpt": "Income-qualified access"
-        }
-      ],
-      "consequence": null,
-      "risk": "low",
-      "action_id": null,
-      "data_disclosed": [],
-      "audio_text": "Income-qualified access. Choose on the original page when you are ready.",
-      "metadata": {
-        "source_selector": "#programIncome",
-        "source_element_id": "programIncome",
-        "source_kind": "decision",
-        "source_value_state": "not-inspected",
-        "read_only": true,
-        "original_order": 4
-      }
-    },
-    {
-      "id": "step.5.programdisability",
-      "step_number": 5,
-      "title": "Disability support program",
-      "prompt": "Choose on the original page when you are ready.",
-      "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
-      "icon": "1",
-      "input_type": "choice",
-      "choices": [
-        {
-          "id": "programDisability.choice.1",
+          "id": "program.choice.programdisability.117020202e01154f8a8e186e3d32fcb2",
           "label": "Disability support program",
           "label_fr": null,
           "icon": null,
           "image": null,
-          "metadata": {}
+          "metadata": {
+            "source_selector": "#programDisability",
+            "source_element_id": "programDisability",
+            "source_ref_id": "source.element.programdisability.f0f540d0747f317d",
+            "read_only": true,
+            "source_required": false,
+            "required": false
+          }
         }
       ],
-      "required": false,
+      "required": true,
       "source_node_ids": [
-        "live.decision.programdisability"
+        "live.decision.program.2a9314157b"
       ],
       "source_refs": [
         {
-          "id": "source.programDisability",
+          "id": "source.group.program.b8057ec99029af58",
+          "label": "Which program are you applying through? Required",
+          "source_type": "page",
+          "locator": "#recreation-pass-form > fieldset",
+          "excerpt": "Which program are you applying through? Required"
+        },
+        {
+          "id": "source.element.programincome.c55462c8f5e4d30f",
+          "label": "Income-qualified access",
+          "source_type": "page",
+          "locator": "#programIncome",
+          "excerpt": "Income-qualified access"
+        },
+        {
+          "id": "source.element.programdisability.f0f540d0747f317d",
           "label": "Disability support program",
           "source_type": "page",
           "locator": "#programDisability",
@@ -199,19 +196,30 @@
       "risk": "low",
       "action_id": null,
       "data_disclosed": [],
-      "audio_text": "Disability support program. Choose on the original page when you are ready.",
+      "audio_text": "Which program are you applying through?. Choose on the original page when you are ready.",
       "metadata": {
-        "source_selector": "#programDisability",
-        "source_element_id": "programDisability",
+        "source_selector": "#recreation-pass-form > fieldset",
         "source_kind": "decision",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 5
+        "original_order": 4,
+        "source_order": 4,
+        "presentation_order": 4,
+        "source_group_id": "program",
+        "source_element_ids": [
+          "programIncome",
+          "programDisability"
+        ],
+        "required_source_element_ids": [
+          "programIncome"
+        ],
+        "selection_mode": "one",
+        "minimum_selections": 1
       }
     },
     {
-      "id": "step.6.document",
-      "step_number": 6,
+      "id": "step.live.document.document.94b56683da",
+      "step_number": 5,
       "title": "Eligibility document",
       "prompt": "The website asks for this file. Human Mode will not open or upload it.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -220,11 +228,11 @@
       "choices": [],
       "required": true,
       "source_node_ids": [
-        "live.document.document"
+        "live.document.document.94b56683da"
       ],
       "source_refs": [
         {
-          "id": "source.document",
+          "id": "source.element.document.5c7325eb641127cc",
           "label": "Eligibility document Required",
           "source_type": "page",
           "locator": "#document",
@@ -240,16 +248,18 @@
       "audio_text": "Eligibility document. The website asks for this file. Human Mode will not open or upload it.",
       "metadata": {
         "source_selector": "#document",
-        "source_element_id": "document",
         "source_kind": "document",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 6
+        "original_order": 6,
+        "source_order": 6,
+        "presentation_order": 5,
+        "source_element_id": "document"
       }
     },
     {
-      "id": "step.7.accesspin",
-      "step_number": 7,
+      "id": "step.live.information.accesspin.d05a5fb2f4",
+      "step_number": 6,
       "title": "Private account PIN",
       "prompt": "Use the original page to complete this item.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -258,11 +268,11 @@
       "choices": [],
       "required": false,
       "source_node_ids": [
-        "live.information.accesspin"
+        "live.information.accesspin.d05a5fb2f4"
       ],
       "source_refs": [
         {
-          "id": "source.accessPin",
+          "id": "source.element.accesspin.c9e135965d4e4324",
           "label": "Private account PIN",
           "source_type": "page",
           "locator": "#accessPin",
@@ -278,16 +288,18 @@
       "audio_text": "Private account PIN. Use the original page to complete this item.",
       "metadata": {
         "source_selector": "#accessPin",
-        "source_element_id": "accessPin",
         "source_kind": "information",
         "source_value_state": "sensitive-omitted",
         "read_only": true,
-        "original_order": 7
+        "original_order": 7,
+        "source_order": 7,
+        "presentation_order": 6,
+        "source_element_id": "accessPin"
       }
     },
     {
-      "id": "step.8.consent",
-      "step_number": 8,
+      "id": "step.live.disclosure.consent.30c35aeaa0",
+      "step_number": 7,
       "title": "I consent to review of this application",
       "prompt": "Check what this choice allows before you decide.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -305,11 +317,11 @@
       ],
       "required": true,
       "source_node_ids": [
-        "live.disclosure.consent"
+        "live.disclosure.consent.30c35aeaa0"
       ],
       "source_refs": [
         {
-          "id": "source.consent",
+          "id": "source.element.consent.f20db43c081514aa",
           "label": "I consent to review of this application Required",
           "source_type": "page",
           "locator": "#consent",
@@ -325,16 +337,18 @@
       "audio_text": "I consent to review of this application. Check what this choice allows before you decide.",
       "metadata": {
         "source_selector": "#consent",
-        "source_element_id": "consent",
         "source_kind": "disclosure",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 8
+        "original_order": 8,
+        "source_order": 8,
+        "presentation_order": 7,
+        "source_element_id": "consent"
       }
     },
     {
-      "id": "step.9.newsletter",
-      "step_number": 9,
+      "id": "step.live.decision.newsletter.743151cac2",
+      "step_number": 8,
       "title": "Send me optional recreation-program news by email",
       "prompt": "Choose on the original page when you are ready.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -352,11 +366,11 @@
       ],
       "required": false,
       "source_node_ids": [
-        "live.decision.newsletter"
+        "live.decision.newsletter.743151cac2"
       ],
       "source_refs": [
         {
-          "id": "source.newsletter",
+          "id": "source.element.newsletter.3c8f8ff628cd5669",
           "label": "Send me optional recreation-program news by email",
           "source_type": "page",
           "locator": "#newsletter",
@@ -370,16 +384,18 @@
       "audio_text": "Send me optional recreation-program news by email. Choose on the original page when you are ready.",
       "metadata": {
         "source_selector": "#newsletter",
-        "source_element_id": "newsletter",
         "source_kind": "decision",
         "source_value_state": "not-inspected",
         "read_only": true,
-        "original_order": 9
+        "original_order": 9,
+        "source_order": 9,
+        "presentation_order": 8,
+        "source_element_id": "newsletter"
       }
     },
     {
-      "id": "step.10.saveprogress",
-      "step_number": 10,
+      "id": "step.live.action.saveprogress.3c3c90178e",
+      "step_number": 9,
       "title": "Save progress",
       "prompt": "Review this website button. Human Mode will not use it.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -388,11 +404,11 @@
       "choices": [],
       "required": false,
       "source_node_ids": [
-        "live.action.saveprogress"
+        "live.action.saveprogress.3c3c90178e"
       ],
       "source_refs": [
         {
-          "id": "source.saveProgress",
+          "id": "source.element.saveprogress.7be524559b010a4c",
           "label": "Save progress",
           "source_type": "page",
           "locator": "#saveProgress",
@@ -406,16 +422,18 @@
       "audio_text": "Save progress. Review this website button. Human Mode will not use it.",
       "metadata": {
         "source_selector": "#saveProgress",
-        "source_element_id": "saveProgress",
         "source_kind": "action",
         "source_value_state": "not-applicable",
         "read_only": true,
-        "original_order": 10
+        "original_order": 10,
+        "source_order": 10,
+        "presentation_order": 9,
+        "source_element_id": "saveProgress"
       }
     },
     {
-      "id": "step.11.sendapplication",
-      "step_number": 11,
+      "id": "step.live.action.sendapplication.7d8daefd72",
+      "step_number": 10,
       "title": "Send application",
       "prompt": "Review this website button. Human Mode will not use it.",
       "help_text": "This item comes from the original page. Human Mode cannot type, choose, or send anything.",
@@ -424,11 +442,11 @@
       "choices": [],
       "required": false,
       "source_node_ids": [
-        "live.action.sendapplication"
+        "live.action.sendapplication.7d8daefd72"
       ],
       "source_refs": [
         {
-          "id": "source.sendApplication",
+          "id": "source.element.sendapplication.041bded46d35ae74",
           "label": "Send application",
           "source_type": "page",
           "locator": "#sendApplication",
@@ -442,17 +460,19 @@
       "audio_text": "Send application. Review this website button. Human Mode will not use it.",
       "metadata": {
         "source_selector": "#sendApplication",
-        "source_element_id": "sendApplication",
         "source_kind": "action",
         "source_value_state": "not-applicable",
         "read_only": true,
-        "original_order": 11
+        "original_order": 11,
+        "source_order": 11,
+        "presentation_order": 10,
+        "source_element_id": "sendApplication"
       }
     }
   ],
   "graph": {
-    "id": "live-graph-a361e76c2e98",
-    "scenario_id": "live:a361e76c2e98",
+    "id": "live-graph-8288193299a9",
+    "scenario_id": "live:8288193299a9",
     "goal": "Apply for a reduced-fee recreation pass",
     "goal_fr": null,
     "source_site": "services.example.test",
@@ -468,7 +488,7 @@
         "required": true,
         "source_refs": [
           {
-            "id": "source.page.goal",
+            "id": "source.goal.page-goal.3f1ea96657ed0102",
             "label": "Apply for a reduced-fee recreation pass",
             "source_type": "page",
             "locator": "h1",
@@ -489,7 +509,7 @@
         ]
       },
       {
-        "id": "live.information.legalname",
+        "id": "live.information.legalname.2be3b22c36",
         "kind": "information",
         "title": "Legal name Required",
         "title_fr": null,
@@ -498,16 +518,14 @@
         "required": true,
         "source_refs": [
           {
-            "id": "source.legalName",
+            "id": "source.element.legalname.c7ce6aa1bbf6bba4",
             "label": "Legal name Required",
             "source_type": "page",
             "locator": "#legalName",
             "excerpt": "Legal name Required"
           }
         ],
-        "dependencies": [
-          "goal.live"
-        ],
+        "dependencies": [],
         "risk": "low",
         "reversible": true,
         "consequence": null,
@@ -524,7 +542,7 @@
         ]
       },
       {
-        "id": "live.information.email",
+        "id": "live.information.email.a5739a7e38",
         "kind": "information",
         "title": "Email address Required",
         "title_fr": null,
@@ -533,16 +551,14 @@
         "required": true,
         "source_refs": [
           {
-            "id": "source.email",
+            "id": "source.element.email.52ca547746ce1f5d",
             "label": "Email address Required",
             "source_type": "page",
             "locator": "#email",
             "excerpt": "Email address Required"
           }
         ],
-        "dependencies": [
-          "live.information.legalname"
-        ],
+        "dependencies": [],
         "risk": "low",
         "reversible": true,
         "consequence": null,
@@ -559,7 +575,7 @@
         ]
       },
       {
-        "id": "live.information.phone",
+        "id": "live.information.phone.c2a68a9cb5",
         "kind": "information",
         "title": "Telephone number Optional",
         "title_fr": null,
@@ -568,16 +584,14 @@
         "required": false,
         "source_refs": [
           {
-            "id": "source.phone",
+            "id": "source.element.phone.725d49f0b9caa84e",
             "label": "Telephone number Optional",
             "source_type": "page",
             "locator": "#phone",
             "excerpt": "Telephone number Optional"
           }
         ],
-        "dependencies": [
-          "live.information.email"
-        ],
+        "dependencies": [],
         "risk": "low",
         "reversible": true,
         "consequence": null,
@@ -594,67 +608,37 @@
         ]
       },
       {
-        "id": "live.decision.programincome",
+        "id": "live.decision.program.2a9314157b",
         "kind": "decision",
-        "title": "Income-qualified access",
+        "title": "Which program are you applying through? Required",
         "title_fr": null,
-        "description": "Income-qualified access",
+        "description": "Which program are you applying through? Required",
         "description_fr": null,
         "required": true,
         "source_refs": [
           {
-            "id": "source.programIncome",
+            "id": "source.group.program.b8057ec99029af58",
+            "label": "Which program are you applying through? Required",
+            "source_type": "page",
+            "locator": "#recreation-pass-form > fieldset",
+            "excerpt": "Which program are you applying through? Required"
+          },
+          {
+            "id": "source.element.programincome.c55462c8f5e4d30f",
             "label": "Income-qualified access",
             "source_type": "page",
             "locator": "#programIncome",
             "excerpt": "Income-qualified access"
-          }
-        ],
-        "dependencies": [
-          "live.information.phone"
-        ],
-        "risk": "low",
-        "reversible": true,
-        "consequence": null,
-        "consequence_fr": null,
-        "data_disclosed": [],
-        "ui_component": "choice",
-        "choices": [
+          },
           {
-            "id": "programIncome.choice.1",
-            "label": "Income-qualified access",
-            "label_fr": null,
-            "icon": null,
-            "image": null,
-            "metadata": {}
-          }
-        ],
-        "tags": [
-          "live",
-          "read-only",
-          "required"
-        ]
-      },
-      {
-        "id": "live.decision.programdisability",
-        "kind": "decision",
-        "title": "Disability support program",
-        "title_fr": null,
-        "description": "Disability support program",
-        "description_fr": null,
-        "required": false,
-        "source_refs": [
-          {
-            "id": "source.programDisability",
+            "id": "source.element.programdisability.f0f540d0747f317d",
             "label": "Disability support program",
             "source_type": "page",
             "locator": "#programDisability",
             "excerpt": "Disability support program"
           }
         ],
-        "dependencies": [
-          "live.decision.programincome"
-        ],
+        "dependencies": [],
         "risk": "low",
         "reversible": true,
         "consequence": null,
@@ -663,22 +647,46 @@
         "ui_component": "choice",
         "choices": [
           {
-            "id": "programDisability.choice.1",
+            "id": "program.choice.programincome.7cd695acdc770ed45e6e574e2d18f1a7",
+            "label": "Income-qualified access",
+            "label_fr": null,
+            "icon": null,
+            "image": null,
+            "metadata": {
+              "source_selector": "#programIncome",
+              "source_element_id": "programIncome",
+              "source_ref_id": "source.element.programincome.c55462c8f5e4d30f",
+              "read_only": true,
+              "source_required": true,
+              "required": false
+            }
+          },
+          {
+            "id": "program.choice.programdisability.117020202e01154f8a8e186e3d32fcb2",
             "label": "Disability support program",
             "label_fr": null,
             "icon": null,
             "image": null,
-            "metadata": {}
+            "metadata": {
+              "source_selector": "#programDisability",
+              "source_element_id": "programDisability",
+              "source_ref_id": "source.element.programdisability.f0f540d0747f317d",
+              "read_only": true,
+              "source_required": false,
+              "required": false
+            }
           }
         ],
         "tags": [
           "live",
           "read-only",
-          "optional"
+          "required",
+          "control-group",
+          "control-group-radio"
         ]
       },
       {
-        "id": "live.document.document",
+        "id": "live.document.document.94b56683da",
         "kind": "document",
         "title": "Eligibility document Required",
         "title_fr": null,
@@ -687,16 +695,14 @@
         "required": true,
         "source_refs": [
           {
-            "id": "source.document",
+            "id": "source.element.document.5c7325eb641127cc",
             "label": "Eligibility document Required",
             "source_type": "page",
             "locator": "#document",
             "excerpt": "Eligibility document Required"
           }
         ],
-        "dependencies": [
-          "live.decision.programdisability"
-        ],
+        "dependencies": [],
         "risk": "medium",
         "reversible": true,
         "consequence": "If you choose this file on the website, the website may receive it. Human Mode will not read or upload it.",
@@ -713,7 +719,7 @@
         ]
       },
       {
-        "id": "live.information.accesspin",
+        "id": "live.information.accesspin.d05a5fb2f4",
         "kind": "information",
         "title": "Private account PIN",
         "title_fr": null,
@@ -722,16 +728,14 @@
         "required": false,
         "source_refs": [
           {
-            "id": "source.accessPin",
+            "id": "source.element.accesspin.c9e135965d4e4324",
             "label": "Private account PIN",
             "source_type": "page",
             "locator": "#accessPin",
             "excerpt": "Private account PIN"
           }
         ],
-        "dependencies": [
-          "live.document.document"
-        ],
+        "dependencies": [],
         "risk": "high",
         "reversible": true,
         "consequence": "This is private information. Human Mode never reads or sends what you type.",
@@ -749,7 +753,7 @@
         ]
       },
       {
-        "id": "live.disclosure.consent",
+        "id": "live.disclosure.consent.30c35aeaa0",
         "kind": "disclosure",
         "title": "I consent to review of this application Required",
         "title_fr": null,
@@ -758,16 +762,14 @@
         "required": true,
         "source_refs": [
           {
-            "id": "source.consent",
+            "id": "source.element.consent.f20db43c081514aa",
             "label": "I consent to review of this application Required",
             "source_type": "page",
             "locator": "#consent",
             "excerpt": "I consent to review of this application Required"
           }
         ],
-        "dependencies": [
-          "live.information.accesspin"
-        ],
+        "dependencies": [],
         "risk": "medium",
         "reversible": true,
         "consequence": "This choice may allow the website to use or share information. Check the original page before choosing.",
@@ -793,7 +795,7 @@
         ]
       },
       {
-        "id": "live.decision.newsletter",
+        "id": "live.decision.newsletter.743151cac2",
         "kind": "decision",
         "title": "Send me optional recreation-program news by email",
         "title_fr": null,
@@ -802,16 +804,14 @@
         "required": false,
         "source_refs": [
           {
-            "id": "source.newsletter",
+            "id": "source.element.newsletter.3c8f8ff628cd5669",
             "label": "Send me optional recreation-program news by email",
             "source_type": "page",
             "locator": "#newsletter",
             "excerpt": "Send me optional recreation-program news by email"
           }
         ],
-        "dependencies": [
-          "live.disclosure.consent"
-        ],
+        "dependencies": [],
         "risk": "low",
         "reversible": true,
         "consequence": null,
@@ -835,7 +835,7 @@
         ]
       },
       {
-        "id": "live.action.saveprogress",
+        "id": "live.action.saveprogress.3c3c90178e",
         "kind": "action",
         "title": "Save progress",
         "title_fr": null,
@@ -844,16 +844,14 @@
         "required": false,
         "source_refs": [
           {
-            "id": "source.saveProgress",
+            "id": "source.element.saveprogress.7be524559b010a4c",
             "label": "Save progress",
             "source_type": "page",
             "locator": "#saveProgress",
             "excerpt": "Save progress"
           }
         ],
-        "dependencies": [
-          "live.decision.newsletter"
-        ],
+        "dependencies": [],
         "risk": "medium",
         "reversible": false,
         "consequence": "Using this website button may save progress. Human Mode will not use it.",
@@ -868,7 +866,7 @@
         ]
       },
       {
-        "id": "live.action.sendapplication",
+        "id": "live.action.sendapplication.7d8daefd72",
         "kind": "action",
         "title": "Send application",
         "title_fr": null,
@@ -877,16 +875,14 @@
         "required": false,
         "source_refs": [
           {
-            "id": "source.sendApplication",
+            "id": "source.element.sendapplication.041bded46d35ae74",
             "label": "Send application",
             "source_type": "page",
             "locator": "#sendApplication",
             "excerpt": "Send application"
           }
         ],
-        "dependencies": [
-          "live.action.saveprogress"
-        ],
+        "dependencies": [],
         "risk": "high",
         "reversible": false,
         "consequence": "Using this website button may send application. Human Mode will not use it.",
@@ -901,66 +897,10 @@
         ]
       }
     ],
-    "edges": [
-      {
-        "source": "goal.live",
-        "target": "live.information.legalname",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.information.legalname",
-        "target": "live.information.email",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.information.email",
-        "target": "live.information.phone",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.information.phone",
-        "target": "live.decision.programincome",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.decision.programincome",
-        "target": "live.decision.programdisability",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.decision.programdisability",
-        "target": "live.document.document",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.document.document",
-        "target": "live.information.accesspin",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.information.accesspin",
-        "target": "live.disclosure.consent",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.disclosure.consent",
-        "target": "live.decision.newsletter",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.decision.newsletter",
-        "target": "live.action.saveprogress",
-        "relation": "leads_to"
-      },
-      {
-        "source": "live.action.saveprogress",
-        "target": "live.action.sendapplication",
-        "relation": "leads_to"
-      }
-    ],
+    "edges": [],
     "consequential_actions": [
-      "live.action.saveprogress",
-      "live.action.sendapplication"
+      "live.action.saveprogress.3c3c90178e",
+      "live.action.sendapplication.7d8daefd72"
     ],
     "compiler": "deterministic-live",
     "generated_at": "2026-07-12T12:00:00+00:00"
@@ -978,13 +918,13 @@
         "id": "optional-controls-preserved",
         "label": "Optional controls remain optional",
         "passed": true,
-        "detail": "6 optional controls remained optional."
+        "detail": "5 optional controls remained optional."
       },
       {
         "id": "source-links-present",
         "label": "Every step links to exact source evidence",
         "passed": true,
-        "detail": "11 source references retained."
+        "detail": "12 source references retained."
       },
       {
         "id": "read-only-authority",
@@ -1013,8 +953,7 @@
     ],
     "warnings": [
       "This is a draft based on the page. Check every step against the original website.",
-      "The page has a password box. Human Mode found the box but never read or sent what was typed in it.",
-      "This page has related choices. This version shows each choice separately, so check the original group before choosing."
+      "The page has a password box. Human Mode found the box but never read or sent what was typed in it."
     ]
   },
   "privacy": {
@@ -1035,17 +974,16 @@
   "extraction": {
     "headings": 2,
     "text_blocks": 2,
-    "controls": 11,
+    "controls": 10,
     "required_controls": 5,
-    "optional_controls": 6,
+    "optional_controls": 5,
     "forms": 1,
     "consequential_actions_detected": 2,
-    "source_links": 11
+    "source_links": 12
   },
   "warnings": [
     "This is a draft based on the page. Check every step against the original website.",
     "The page has a password box. Human Mode found the box but never read or sent what was typed in it.",
-    "This page has related choices. This version shows each choice separately, so check the original group before choosing.",
     "Human Mode only made a view of this page. It did not click, type, submit, buy, send, or change the original page."
   ],
   "compiler": "deterministic-live"

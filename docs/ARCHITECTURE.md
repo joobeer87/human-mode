@@ -259,7 +259,13 @@ Before building that existing snapshot, the extension deterministically selects 
 
 Input, select, and textarea names may come from explicit ARIA, associated or wrapping labels, placeholder, or title. They never fall back to option text, technical `name`/`id`, values, or checked state. An enabled unnamed control or a selected region over 40 controls stops before compilation.
 
-Selection evidence remains in the extension as integer counts only: regions checked, candidates and main areas considered, controls checked, and controls left out. The API still receives the unchanged strict `LivePageSnapshot`; HM-053 introduces no schema migration.
+Radio or checkbox controls with one explicit visible fieldset legend may be declared in `LivePageSnapshot.control_groups`. Every enabled data control owned by that fieldset must belong to the same supported kind. Native radio members must also share one exact nonempty name, form owner, and DOM root, and the fieldset must contain the complete enabled native cohort; otherwise capture stops before a snapshot is sent. Names are compared transiently and never enter the snapshot. The normalized group names its exact fieldset selector and the stable IDs of its enabled members. The compiler produces one semantic choice at the first member's presentation position while retaining the exact selector, source reference, and raw required state for every choice. Disclosure language in either the legend or a member label preserves medium risk and a plain consequence instead of being downgraded to a low-risk decision. A required radio group never marks each radio choice as individually required. Grouped choice IDs use a readable source slug plus a 128-bit source-identity digest and fail closed if uniqueness cannot be proven. Older snapshots without `control_groups` retain element-level behavior.
+
+Live node IDs combine a readable source identity with a deterministic source hash, so labels that collapse to the same slug cannot make node identity depend on encounter order. Source-reference IDs independently namespace goal, group, and element evidence, then combine a readable slug with a digest of the source type, raw identity, and exact selector. A hostile element ID therefore cannot impersonate a group or goal source reference. The graph ID fingerprints the emitted semantic graph in source order, including node tags, exact source and choice order, required state, group membership, and structural value-state markers. Capture timestamps, capture IDs, presentation mode, and deterministic versus wording-only model provenance are excluded. Compiler provenance remains visible reporting metadata, but wording cannot create a new semantic graph identity. Presentation steps use their semantic node ID rather than their displayed step number.
+
+Source order and mode-specific presentation order remain explicit, neutral step metadata. Candidate live graphs keep `edges=[]` and node `dependencies=[]`; adjacency never creates an inferred `requires` relation or prerequisite.
+
+Selection evidence remains in the extension as integer counts only: regions checked, candidates and main areas considered, controls checked, and controls left out. The API receives the strict `LivePageSnapshot`; no field values or checked state enter the group contract.
 
 ### Live authority contract
 
@@ -267,9 +273,9 @@ Selection evidence remains in the extension as integer counts only: regions chec
 
 ### Live semantic checks
 
-1. Required controls remain required.
-2. Optional controls remain optional.
-3. Every step retains an exact source selector.
+1. Required controls and groups remain required without making radio choices individually required.
+2. Optional controls and groups remain optional.
+3. Every step and grouped choice retains an exact source selector.
 4. No action authority is introduced.
 5. Consequence-bearing controls expose their consequence.
 6. No form values enter the snapshot.

@@ -26,13 +26,13 @@ No worktree is removed during the unattended roadmap session. Cleanup is a separ
 
 ## New work posture
 
-The current foundation sequence is intentionally sequential:
+The completed foundation sequence was intentionally sequential:
 
 1. `HM-057` architecture and documentation.
 2. `HM-042` adversarial privacy and structure.
 3. `HM-043` stable identity and grouped controls.
 
-HM-042 and HM-043 both touch capture and semantic contracts. They must not run in parallel. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
+HM-042 and HM-043 both touched capture and semantic contracts, so they were integrated one after the other. The next implementation task is HM-058 in the active worktree. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
 
 ## Validation after each task
 

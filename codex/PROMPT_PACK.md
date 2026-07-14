@@ -22,7 +22,7 @@
 
 ## HM-058 — isolated read-only runtime
 
-> Start only after HM-043. Give the extension a versioned read-only service boundary and make the normal pilot loopback-only. Keep controlled demo actions, support previews, receipts, and Studio routes out of the extension-facing contract. Preserve every privacy, CORS, permission, and zero-action test. Remote page processing requires a separate approved architecture decision.
+> Start only after HM-043. Give the extension a versioned read-only service boundary and make the normal pilot loopback-only. Negotiate snapshot, result, and adapter versions before origin permission or page capture, and stop mismatches with one fixed public message. Keep controlled demo actions, support previews, receipts, and Studio routes out of the extension-facing contract. Preserve every privacy, CORS, permission, and zero-action test. Remote page processing requires a separate approved architecture decision.
 
 ## HM-059 — supported-site profiles
 

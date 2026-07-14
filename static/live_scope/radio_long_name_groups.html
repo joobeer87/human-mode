@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Long radio names fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose a delivery time</h1><form aria-label="Delivery time">
+  <fieldset><legend>When should delivery happen?</legend>
+    <label><input id="longMorning" type="radio" value="LONG_RADIO_VALUE_ONE_CANARY"> Morning</label>
+    <label><input id="longEvening" type="radio" value="LONG_RADIO_VALUE_TWO_CANARY"> Evening</label>
+  </fieldset>
+  <button type="button">Review delivery time</button>
+</form></main>
+<script>
+  const sharedLongPrefix = "n".repeat(260);
+  document.getElementById("longMorning").setAttribute("name", `${sharedLongPrefix}LONG_RADIO_NAME_ONE_CANARY`);
+  document.getElementById("longEvening").setAttribute("name", `${sharedLongPrefix}LONG_RADIO_NAME_TWO_CANARY`);
+</script></body></html>

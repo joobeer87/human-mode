@@ -1,5 +1,59 @@
 {
   "$defs": {
+    "LiveControlGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "radio",
+            "checkbox"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "selector": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        },
+        "member_element_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 80,
+          "minItems": 2,
+          "title": "Member Element Ids",
+          "type": "array"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "group_id",
+        "kind",
+        "label",
+        "selector",
+        "member_element_ids"
+      ],
+      "title": "LiveControlGroup",
+      "type": "object"
+    },
     "LiveElement": {
       "additionalProperties": false,
       "properties": {
@@ -329,6 +383,14 @@
       },
       "maxItems": 160,
       "title": "Elements",
+      "type": "array"
+    },
+    "control_groups": {
+      "items": {
+        "$ref": "#/$defs/LiveControlGroup"
+      },
+      "maxItems": 40,
+      "title": "Control Groups",
       "type": "array"
     },
     "forms": {

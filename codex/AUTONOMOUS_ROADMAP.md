@@ -74,9 +74,12 @@ Task: `HM-043`
 
 Starts only after `HM-042` completes.
 
+Status: completed in the active integration branch; retain this wave as the regression contract.
+
 Deliver:
 
-- stable fingerprints from source and semantic evidence, not page order;
+- stable node and source identities from exact source evidence, not encounter-order suffixes;
+- a graph content/version fingerprint that changes when emitted semantic or presentation order changes;
 - separate presentation order from semantic dependency;
 - fieldset/radio and related checkbox groups represented as one decision;
 - per-choice labels and exact source selectors without values or checked state;
@@ -87,11 +90,13 @@ Stop if grouping requires reading values, if a source selector cannot remain exa
 
 ## Wave D — safe follow-on choice
 
-Choose only after Waves A–C are green:
+Waves A–C are green. Continue in this order:
 
-- `HM-047`: draft the ClearStep co-design protocol; completion still needs qualified review;
-- `HM-058`: isolate the extension-facing runtime and make the normal compiler address loopback-only;
-- `HM-060`: improve extension presentation after the live contract is stable.
+1. `HM-058`: isolate the extension-facing runtime, negotiate contract versions, and make the normal compiler address loopback-only.
+2. `HM-059`: move exact-page evidence into supported-site profiles.
+3. `HM-060`: improve extension presentation after the runtime and live contract are stable.
+
+`HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 
 `HM-045` manifest fusion is stretch work after provenance/profile foundations. Do not start it as a shortcut around candidate uncertainty.
 

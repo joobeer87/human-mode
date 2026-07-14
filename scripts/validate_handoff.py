@@ -110,12 +110,65 @@ def main() -> None:
         require(task.get("acceptance") and task.get("tests") and task.get("rollback"), f"Incomplete task contract: {task['id']}")
         require(task.get("allowed_paths"), f"Task has no allowed_paths: {task['id']}")
     validate_task_board_markdown(board)
+    tasks_by_id = {task["id"]: task for task in tasks}
+    for task in tasks:
+        if task["status"] not in {"ready", "in_progress"}:
+            continue
+        incomplete_dependencies = [
+            dependency
+            for dependency in task.get("dependencies", [])
+            if dependency in tasks_by_id and tasks_by_id[dependency]["status"] != "completed"
+        ]
+        require(
+            not incomplete_dependencies,
+            f"Selectable task {task['id']} has incomplete dependencies: {incomplete_dependencies}",
+        )
     blocked = next(task for task in tasks if task["id"] == "HM-044")
     require(blocked["status"] == "blocked_authorization", "Live API task must remain authorization blocked")
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 116, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 139, "Current-state test count mismatch")
+    hm043 = tasks_by_id["HM-043"]
+    if hm043["status"] == "completed":
+        require(tasks_by_id["HM-058"]["status"] == "ready", "Completed HM-043 must make HM-058 ready")
+        require(state["recommended_next_task"] == "HM-058", "Completed HM-043 must recommend HM-058")
+        require(
+            state["validation"]["live_browser_harness"]["task_scope_cases"] == 32,
+            "HM-043 browser-case count mismatch",
+        )
+        require(
+            state["validation"]["live_browser_harness"]["html_fixture_files"] == 29,
+            "HM-043 HTML-fixture count mismatch",
+        )
+        require(
+            state["validation"]["live_task_area_gate"]["api_schema_changed"] is True,
+            "HM-043 must record its additive live schema change",
+        )
+        hm043_evidence = load("evidence/live_adapter_smoke.json")
+        require(hm043_evidence.get("schema_version") == "human-mode-live-adapter-smoke/1.1", "HM-043 evidence schema mismatch")
+        require(hm043_evidence.get("task") == "HM-043", "HM-043 evidence task mismatch")
+        require(hm043_evidence.get("status") == "pass", "Completed HM-043 requires passing browser evidence")
+        require(hm043_evidence.get("browser_error_total") == 0, "Completed HM-043 requires zero browser errors")
+        require(hm043_evidence.get("errors") == [], "Completed HM-043 evidence must have no errors")
+        hm043_cases = hm043_evidence.get("adversarial_scope_fixtures", [])
+        require(len(hm043_cases) == 32, "HM-043 evidence case count mismatch")
+        require(
+            {
+                "stable_radio_group_identity_and_choice_sources",
+                "stable_checkbox_group_identity_and_choice_sources",
+                "ambiguous_control_identity",
+                "multiple_radio_groups_fail_closed",
+                "composite_radio_fieldset_fails_closed",
+                "long_prefix_radio_names_fail_closed",
+                "whitespace_distinct_radio_names_fail_closed",
+                "external_native_radio_peer_fails_closed",
+                "radio_form_override_fails_closed",
+                "captured_highlight_replacement_drift",
+                "captured_highlight_duplicate_selector_drift",
+            }.issubset(hm043_cases),
+            "HM-043 evidence is missing a required identity or grouping case",
+        )
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":
@@ -156,12 +209,16 @@ def main() -> None:
         handoff["next_task"] in selectable_ids,
         "Handoff next task must name the active task, or an existing ready task when none is active",
     )
+    if hm043["status"] == "completed":
+        require(handoff["next_task"] == "HM-058", "Completed HM-043 must hand off to HM-058")
     for path in handoff["required_reading"] + handoff["machine_contracts"]:
         require((ROOT / path).exists(), f"Handoff references missing path: {path}")
 
     matrix = load("codex/VALIDATION_MATRIX.json")
     invariant_ids = {item["id"] for item in matrix.get("invariants", [])}
     require({"INV-PRIV-001", "INV-AUTH-001", "INV-SEM-001", "INV-EXT-001"}.issubset(invariant_ids), "Core validation invariants missing")
+    if hm043["status"] == "completed":
+        require({"INV-ID-001", "INV-GROUP-001"}.issubset(invariant_ids), "HM-043 identity/group invariants missing")
 
     # Basic secret-pattern scan over handoff text. Placeholder values are allowed.
     joined = "\n".join((ROOT / name).read_text(encoding="utf-8", errors="ignore") for name in required if (ROOT / name).suffix in {".md", ".json", ".sh"})

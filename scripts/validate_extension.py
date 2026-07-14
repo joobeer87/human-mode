@@ -64,17 +64,41 @@ def main() -> None:
         "header, nav, footer",
         "getClientRects().length",
         "rect.width > 0 && rect.height > 0",
+        'matches?.(":disabled")',
         "unnamed_task_controls",
         "ambiguous_task_regions",
         "ambiguous_label_reference",
         "unsupported_shadow_controls",
         "ambiguous_task_buttons",
+        "ambiguous_control_identity",
+        "ambiguous_control_group",
         "task_region_too_large",
         "captureTaskRegion",
+        "stableHash",
+        "control_groups: controlGroups",
+        "ownedDataControls",
+        "ownedDataControls.length !== members.length",
+        "radioNameFor",
+        "candidate.form === formOwner",
+        "candidate.getRootNode() === root",
+        "nativeCohort.length !== members.length",
+        "capturedSourceNodes = new Map()",
+        "currentMatches.length !== 1",
+        "currentMatches[0] !== capturedTarget",
     ):
         require(phrase in content, f"Task-region gate is missing: {phrase}")
-    for forbidden_label_source in ('getAttribute("name")', 'getAttribute("value")', ".checked"):
+    for forbidden_label_source in ('getAttribute("value")', ".checked"):
         require(forbidden_label_source not in content, f"Source labels must not fall back to {forbidden_label_source}")
+    require(
+        content.count('getAttribute("name")') == 1
+        and 'radioNameFor = (element) => element.getAttribute("name")' in content,
+        "Exact radio names may be read once for transient native-group comparison only",
+    )
+    highlight_gate = content.split("const highlight =", maxsplit=1)[1].split("const style =", maxsplit=1)[0]
+    require(
+        highlight_gate.index("currentMatches[0] !== capturedTarget") < highlight_gate.index("clearHighlight();"),
+        "Highlight drift must fail before any page mutation",
+    )
     require("a[href]" not in content, "Page links must remain outside the live task-control capture")
 
     panel_html = (EXT / "sidepanel.html").read_text(encoding="utf-8")
@@ -106,6 +130,10 @@ def main() -> None:
         "Start the local Human Mode app before making this view. Nothing was read.",
     ):
         require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
+    require("choice-list" in panel_js and "choice-list" in panel_css, "Grouped choices must remain visible as a plain list")
+    require("choice-source-button" in panel_js and "choice-source-button" in panel_css, "Each grouped choice needs an explicit source-only control")
+    require("ambiguous_control_identity" in panel_js, "Stable identity collisions need a plain fail-closed message")
+    require("ambiguous_control_group" in panel_js, "Ambiguous radio groups need a plain fail-closed message")
     require(
         'url: "https://www.bankofcanada.ca/rates/exchange/currency-converter/"' in panel_js,
         "Only the exact preflighted public page may receive the tested-page label",
@@ -219,6 +247,14 @@ def main() -> None:
         "hidden_styles.html",
         "dynamic_required.html",
         "radio_group.html",
+        "checkbox_group.html",
+        "identity_collision.html",
+        "multiple_radio_groups.html",
+        "composite_radio_fieldset.html",
+        "radio_long_name_groups.html",
+        "radio_whitespace_name_groups.html",
+        "radio_external_peer.html",
+        "radio_form_override.html",
         "unrelated_shadow_control.html",
     }
     missing_scope_fixtures = sorted(name for name in required_scope_fixtures if not (scope_fixtures / name).is_file())
@@ -233,6 +269,14 @@ def main() -> None:
         "hidden_styles.html",
         "dynamic_required.html",
         "radio_group.html",
+        "checkbox_group.html",
+        "identity_collision.html",
+        "multiple_radio_groups.html",
+        "composite_radio_fieldset.html",
+        "radio_long_name_groups.html",
+        "radio_whitespace_name_groups.html",
+        "radio_external_peer.html",
+        "radio_form_override.html",
         "unrelated_shadow_control.html",
     ):
         require(fixture_name in live_harness, f"Live harness is missing HM-042 fixture: {fixture_name}")
@@ -249,6 +293,34 @@ def main() -> None:
     ):
         require(canary in live_harness, f"Live harness is missing HM-042 canary assertion: {canary}")
         require(canary in extension_harness, f"Extension evidence checker is missing HM-042 canary: {canary}")
+    for canary in (
+        "CHECKBOX_VALUE_CANARY",
+        "CHECKBOX_CHECKED_CANARY",
+        "RADIO_NAME_ONE_CANARY",
+        "RADIO_NAME_TWO_CANARY",
+        "RADIO_MULTI_VALUE_CANARY",
+        "RADIO_MULTI_CHECKED_CANARY",
+        "COMPOSITE_TEXT_VALUE_CANARY",
+        "COMPOSITE_RADIO_NAME_CANARY",
+        "COMPOSITE_RADIO_VALUE_CANARY",
+        "COMPOSITE_RADIO_CHECKED_CANARY",
+        "LONG_RADIO_NAME_ONE_CANARY",
+        "LONG_RADIO_NAME_TWO_CANARY",
+        "LONG_RADIO_VALUE_ONE_CANARY",
+        "LONG_RADIO_VALUE_TWO_CANARY",
+        "RADIO_WHITESPACE_NAME_CANARY",
+        "WHITESPACE_RADIO_VALUE_ONE_CANARY",
+        "WHITESPACE_RADIO_VALUE_TWO_CANARY",
+        "EXTERNAL_RADIO_NAME_CANARY",
+        "EXTERNAL_RADIO_VALUE_ONE_CANARY",
+        "EXTERNAL_RADIO_VALUE_TWO_CANARY",
+        "EXTERNAL_RADIO_VALUE_OUTSIDE_CANARY",
+        "FORM_OVERRIDE_RADIO_NAME_CANARY",
+        "FORM_OVERRIDE_RADIO_VALUE_ONE_CANARY",
+        "FORM_OVERRIDE_RADIO_VALUE_TWO_CANARY",
+        "FORM_OVERRIDE_TEXT_VALUE_CANARY",
+    ):
+        require(canary in live_harness, f"Live harness is missing HM-043 grouping canary: {canary}")
     for phrase in (
         "compile_fixture_through_api",
         "assert_read_only_source_linked",
@@ -259,6 +331,16 @@ def main() -> None:
         'dynamic_after_code["required"] is True',
         '"value" not in element and "checked" not in element',
         'radio_result["extraction"]["required_controls"] == 1',
+        'capture_identity(radio_capture["snapshot"])',
+        'capture_identity(checkbox_capture["snapshot"])',
+        'radio_step["metadata"]["selection_mode"] == "one"',
+        'checkbox_step["metadata"]["selection_mode"] == "many"',
+        'all(not node.dependencies for node in radio_mode_results[0].graph.nodes)',
+        'radio_mode_results[0].graph.edges == []',
+        'choice_buttons = panel_flow.locator(".choice-source-button")',
+        '"type": "HM_HIGHLIGHT", "selector": expected_selector',
+        '"reason": "The matching page item changed. Make the view again."',
+        "duplicated_highlight == replaced_highlight",
         "browser_error_counts",
         "assert_canaries_absent_from_files",
     ):

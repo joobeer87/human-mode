@@ -9,8 +9,19 @@
   const MAIN_QUERY = "main, [role='main']";
   const GROUP_QUERY = "fieldset, [role='form'], [role='group'], [data-human-mode-task], .form-group, section, article";
   const PAGE_CHROME_QUERY = "header, nav, footer, [role='banner'], [role='navigation'], [role='contentinfo']";
+  let capturedSourceNodes = new Map();
 
   const clean = (value, max = 1000) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+  const stableHash = (value) => {
+    let hash = 14695981039346656037n;
+    const source = String(value || "");
+    for (let index = 0; index < source.length; index += 1) {
+      hash ^= BigInt(source.charCodeAt(index));
+      hash = BigInt.asUintN(64, hash * 1099511628211n);
+    }
+    return hash.toString(16).padStart(16, "0");
+  };
 
   const sanitizeUrl = (raw) => {
     try {
@@ -39,7 +50,10 @@
 
   const inPageChrome = (element) => Boolean(element.closest(PAGE_CHROME_QUERY));
   const isDataControl = (element) => element.matches(DATA_CONTROL_QUERY);
-  const isDisabled = (element) => Boolean(element.disabled || element.getAttribute("aria-disabled") === "true");
+  const isDisabled = (element) => Boolean(
+    element.matches?.(":disabled") || element.disabled || element.getAttribute("aria-disabled") === "true"
+  );
+  const radioNameFor = (element) => element.getAttribute("name");
 
   const uniqueElementById = (id) => {
     if (!id) return null;
@@ -85,6 +99,27 @@
     }
     const selector = `body > ${parts.join(" > ")}`;
     return selector.length <= 500 ? selector : null;
+  };
+
+  const regionIdentityFor = (selected) => {
+    const ownId = uniqueIdSelector(selected.region);
+    const rawId = clean(selected.region.id, 500);
+    if (ownId && rawId && rawId.length <= 120) return `region-id:${rawId}`;
+    return `region-${stableHash(`${selectorFor(selected.region)}\n${clean(selected.name.text, 400)}`)}`;
+  };
+
+  const controlTypeForIdentity = (element) => {
+    if (element instanceof HTMLInputElement) return clean(element.type, 40) || "text";
+    if (element instanceof HTMLButtonElement) return clean(element.getAttribute("type") || "button", 40);
+    return element.localName || "control";
+  };
+
+  const stableElementId = (element, label, regionIdentity) => {
+    const ownId = uniqueIdSelector(element);
+    const rawId = clean(element.id, 500);
+    if (ownId && rawId && rawId.length <= 120) return rawId;
+    const seed = [regionIdentity, element.localName, controlTypeForIdentity(element), clean(label, 400)].join("\n");
+    return `element-${stableHash(seed)}`;
   };
 
   const visibleText = (root, max = 400, excludeControls = false) => {
@@ -291,26 +326,121 @@
     return { ok: true, mainAreas, selected, candidatesConsidered: candidates.length };
   };
 
+  const buildControlGroups = (selected, capturedControls, elementIds, regionIdentity, usedIdentities) => {
+    const fieldsets = unique([
+      ...(selected.region.matches("fieldset") ? [selected.region] : []),
+      ...selected.region.querySelectorAll("fieldset"),
+    ]);
+    const controlGroups = [];
+    const groupSourceNodes = [];
+
+    for (const fieldset of fieldsets) {
+      if (!visible(fieldset) || fieldset.closest(PAGE_CHROME_QUERY)) continue;
+      if (fieldset.parentElement?.closest("fieldset") || fieldset.querySelector(":scope fieldset")) continue;
+      const legend = fieldset.querySelector(":scope > legend");
+      if (!legend || !visible(legend)) continue;
+      const label = visibleText(legend, 400, true);
+      const selector = selectorFor(fieldset);
+      if (!label || !selector) continue;
+
+      const ownedDataControls = [...fieldset.querySelectorAll(DATA_CONTROL_QUERY)].filter((control) => (
+        visible(control)
+        && !isDisabled(control)
+        && control.closest("fieldset") === fieldset
+      ));
+      const members = ownedDataControls.filter((control) => (
+        control instanceof HTMLInputElement
+        && ["radio", "checkbox"].includes(control.type)
+      ));
+      const kinds = new Set(members.map((member) => member.type));
+      if (members.length < 2) continue;
+      if (kinds.size !== 1 || ownedDataControls.length !== members.length) {
+        return { ok: false, code: "ambiguous_control_group" };
+      }
+      if (members.some((member) => !capturedControls.includes(member))) {
+        return { ok: false, code: "ambiguous_control_group" };
+      }
+
+      const kind = members[0].type;
+      if (kind === "radio") {
+        const names = members.map(radioNameFor);
+        const nativeName = names[0];
+        const root = members[0].getRootNode();
+        const formOwner = members[0].form;
+        if (
+          typeof nativeName !== "string"
+          || nativeName.length === 0
+          || names.some((name) => name !== nativeName)
+          || members.some((member) => member.form !== formOwner || member.getRootNode() !== root)
+        ) {
+          return { ok: false, code: "ambiguous_control_group" };
+        }
+        const nativeCohort = [...(root.querySelectorAll?.("input[type='radio']") || [])].filter((candidate) => (
+          radioNameFor(candidate) === nativeName
+          && candidate.form === formOwner
+          && candidate.getRootNode() === root
+          && !isDisabled(candidate)
+        ));
+        if (
+          nativeCohort.length !== members.length
+          || nativeCohort.some((candidate) => !members.includes(candidate))
+        ) {
+          return { ok: false, code: "ambiguous_control_group" };
+        }
+      }
+      const rawId = clean(fieldset.id, 500);
+      const groupId = uniqueIdSelector(fieldset) && rawId && rawId.length <= 110
+        ? `group-${rawId}`
+        : `group-${stableHash([regionIdentity, "fieldset", kind, label].join("\n"))}`;
+      const memberElementIds = members.map((member) => elementIds.get(member)).filter(Boolean);
+      if (memberElementIds.length !== members.length || usedIdentities.has(groupId)) {
+        return { ok: false, code: "ambiguous_control_identity" };
+      }
+      usedIdentities.add(groupId);
+      controlGroups.push({
+        group_id: groupId,
+        kind,
+        label,
+        selector,
+        member_element_ids: memberElementIds,
+        required: fieldset.getAttribute("aria-required") === "true"
+          || (kind === "radio" && members.some((member) => (
+            member.required || member.getAttribute("aria-required") === "true"
+          ))),
+      });
+      groupSourceNodes.push([selector, fieldset]);
+    }
+    return { ok: true, controlGroups, groupSourceNodes };
+  };
+
   const buildCapture = () => {
+    capturedSourceNodes = new Map();
     const selection = selectTaskRegion();
     if (!selection.ok) return selection;
 
     const { selected } = selection;
     const allVisibleControls = [...document.querySelectorAll(CONTROL_QUERY)].filter(visible);
     const capturedControls = selected.controls.filter((control) => explicitNameFor(control));
+    const regionIdentity = regionIdentityFor(selected);
+    const usedIdentities = new Set();
+    const elementIds = new Map();
     let passwordControls = 0;
-    const elements = capturedControls.map((element, index) => {
+    const elements = capturedControls.map((element) => {
       const inputType = element instanceof HTMLInputElement ? element.type : null;
       if (inputType === "password") passwordControls += 1;
       const tag = element.localName;
       const label = explicitNameFor(element);
+      const elementId = stableElementId(element, label, regionIdentity);
+      if (usedIdentities.has(elementId)) return null;
+      usedIdentities.add(elementId);
+      elementIds.set(element, elementId);
       const valueState = inputType === "password"
         ? "sensitive-omitted"
         : isDataControl(element)
           ? "not-inspected"
           : "not-applicable";
       return {
-        element_id: clean(uniqueIdSelector(element) ? element.id : `element-${index + 1}`, 120),
+        element_id: elementId,
         tag,
         role: clean(element.getAttribute("role"), 80) || null,
         input_type: inputType || (tag === "button" ? clean(element.getAttribute("type") || "button", 40) : null),
@@ -324,6 +454,10 @@
         autocomplete: clean(element.getAttribute("autocomplete"), 120) || null,
       };
     });
+    if (elements.some((element) => element === null)) return { ok: false, code: "ambiguous_control_identity" };
+    const groupCapture = buildControlGroups(selected, capturedControls, elementIds, regionIdentity, usedIdentities);
+    if (!groupCapture.ok) return groupCapture;
+    const controlGroups = groupCapture.controlGroups;
 
     const headingNodes = [...selected.region.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visible);
     if (selected.name.node && !headingNodes.includes(selected.name.node)) headingNodes.unshift(selected.name.node);
@@ -373,7 +507,7 @@
     const parsed = publicUrl ? new URL(publicUrl) : null;
     const snapshot = {
       schema_version: "human-mode-live-page/0.4",
-      page_id: `live-${(crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replaceAll("-", "").replace(".", "").slice(0, 12)}`,
+      page_id: `live-${stableHash(`${publicUrl || "local-page"}\n${regionIdentity}`)}`,
       url: publicUrl,
       origin: parsed?.origin || null,
       title: clean(document.title || headings[0]?.text || "Untitled page", 500),
@@ -382,6 +516,7 @@
       headings,
       text_blocks: textBlocks,
       elements: elements.slice(0, MAX.elements),
+      control_groups: controlGroups,
       forms,
       manifest_url: manifestLink?.href ? sanitizeUrl(manifestLink.href) : null,
       privacy: {
@@ -400,6 +535,11 @@
       controls_checked: elements.length,
       controls_left_out: Math.max(0, allVisibleControls.length - elements.length),
     };
+    const sourceNodes = new Map(
+      capturedControls.map((control, index) => [elements[index].selector, control]),
+    );
+    groupCapture.groupSourceNodes.forEach(([selector, fieldset]) => sourceNodes.set(selector, fieldset));
+    capturedSourceNodes = sourceNodes;
     return { ok: true, snapshot, scope };
   };
 
@@ -442,10 +582,21 @@
   };
 
   const highlight = (selector) => {
+    const capturedTarget = capturedSourceNodes.get(selector);
+    let currentMatches;
+    try { currentMatches = [...document.querySelectorAll(selector)]; }
+    catch { return { ok: false, reason: "The matching page item changed. Make the view again." }; }
+    if (
+      !capturedTarget
+      || !capturedTarget.isConnected
+      || !visible(capturedTarget)
+      || currentMatches.length !== 1
+      || currentMatches[0] !== capturedTarget
+    ) {
+      return { ok: false, reason: "The matching page item changed. Make the view again." };
+    }
     clearHighlight();
-    let target;
-    try { target = document.querySelector(selector); } catch { return { ok: false, reason: "Invalid source selector" }; }
-    if (!target) return { ok: false, reason: "Source element is no longer present" };
+    const target = capturedTarget;
     const style = document.createElement("style");
     let styleId = HIGHLIGHT_STYLE_ID;
     let styleIndex = 1;

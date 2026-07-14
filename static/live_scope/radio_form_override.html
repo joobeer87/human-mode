@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Radio form override fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose contact timing</h1><form id="contactTimingForm" aria-label="Contact timing">
+  <fieldset><legend>When may the website contact you?</legend>
+    <label><input id="contactWeekday" type="radio" name="FORM_OVERRIDE_RADIO_NAME_CANARY" value="FORM_OVERRIDE_RADIO_VALUE_ONE_CANARY"> Weekdays</label>
+    <label><input id="contactWeekend" type="radio" form="otherContactForm" name="FORM_OVERRIDE_RADIO_NAME_CANARY" value="FORM_OVERRIDE_RADIO_VALUE_TWO_CANARY"> Weekends</label>
+  </fieldset>
+  <label for="contactReference">Contact reference</label><input id="contactReference" value="FORM_OVERRIDE_TEXT_VALUE_CANARY">
+  <button type="button">Review contact timing</button>
+</form>
+<form id="otherContactForm" aria-label="Other contact form"></form>
+</main></body></html>

@@ -194,6 +194,19 @@
       "autocomplete": null
     }
   ],
+  "control_groups": [
+    {
+      "group_id": "program",
+      "kind": "radio",
+      "label": "Which program are you applying through? Required",
+      "selector": "#recreation-pass-form > fieldset",
+      "member_element_ids": [
+        "programIncome",
+        "programDisability"
+      ],
+      "required": true
+    }
+  ],
   "forms": [
     {
       "selector": "#recreation-pass-form",

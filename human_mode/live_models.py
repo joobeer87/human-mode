@@ -68,6 +68,22 @@ class LiveElement(StrictModel):
         return [str(item).strip()[:240] for item in value if str(item).strip()]
 
 
+class LiveControlGroup(StrictModel):
+    group_id: str = Field(min_length=1, max_length=120)
+    kind: Literal["radio", "checkbox"]
+    label: str = Field(min_length=1, max_length=400)
+    selector: str = Field(min_length=1, max_length=500)
+    member_element_ids: list[str] = Field(min_length=2, max_length=80)
+    required: bool = False
+
+    @field_validator("member_element_ids")
+    @classmethod
+    def unique_member_element_ids(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("Live control-group members must be unique")
+        return value
+
+
 class LiveFormSummary(StrictModel):
     selector: str = Field(min_length=1, max_length=500)
     method: Literal["get", "post", "dialog", "unknown"] = "unknown"
@@ -104,6 +120,7 @@ class LivePageSnapshot(StrictModel):
     headings: list[LiveHeading] = Field(default_factory=list, max_length=40)
     text_blocks: list[LiveTextBlock] = Field(default_factory=list, max_length=100)
     elements: list[LiveElement] = Field(default_factory=list, max_length=160)
+    control_groups: list[LiveControlGroup] = Field(default_factory=list, max_length=40)
     forms: list[LiveFormSummary] = Field(default_factory=list, max_length=20)
     manifest_url: str | None = None
     privacy: LivePrivacyReport = Field(default_factory=LivePrivacyReport)
@@ -144,6 +161,34 @@ class LivePageSnapshot(StrictModel):
         element_ids = [element.element_id for element in self.elements]
         if len(element_ids) != len(set(element_ids)):
             raise ValueError("Live element IDs must be unique")
+        element_selectors = [element.selector for element in self.elements]
+        if len(element_selectors) != len(set(element_selectors)):
+            raise ValueError("Live element selectors must be unique")
+        elements_by_id = {element.element_id: element for element in self.elements}
+        group_ids = [group.group_id for group in self.control_groups]
+        if len(group_ids) != len(set(group_ids)):
+            raise ValueError("Live control-group IDs must be unique")
+        group_selectors = [group.selector for group in self.control_groups]
+        if len(group_selectors) != len(set(group_selectors)):
+            raise ValueError("Live control-group selectors must be unique")
+        if set(group_selectors).intersection(element_selectors):
+            raise ValueError("Live control-group selectors must differ from every captured element selector")
+        grouped_member_ids: set[str] = set()
+        for group in self.control_groups:
+            unknown_members = [member_id for member_id in group.member_element_ids if member_id not in elements_by_id]
+            if unknown_members:
+                raise ValueError("Live control-group members must reference captured elements")
+            overlapping_members = grouped_member_ids.intersection(group.member_element_ids)
+            if overlapping_members:
+                raise ValueError("A live element may belong to only one control group")
+            grouped_member_ids.update(group.member_element_ids)
+            members = [elements_by_id[member_id] for member_id in group.member_element_ids]
+            if any(member.tag != "input" or (member.input_type or "").casefold() != group.kind for member in members):
+                raise ValueError("Live control-group members must match the group kind")
+            if any(member.disabled for member in members):
+                raise ValueError("Live control-group members must be enabled")
+            if group.kind == "radio" and any(member.required for member in members) and not group.required:
+                raise ValueError("A required radio member requires a required radio group")
         return self
 
 

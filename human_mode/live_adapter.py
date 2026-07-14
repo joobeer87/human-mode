@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -10,6 +12,7 @@ from .compiler import apply_live_wording
 from .live_models import (
     LiveCompileRequest,
     LiveCompileResult,
+    LiveControlGroup,
     LiveElement,
     LiveExtractionSummary,
     LivePageSnapshot,
@@ -51,6 +54,33 @@ HIGH_RISK_WORDS = {"purchase", "buy", "pay", "delete", "cancel", "submit", "send
 DISCLOSURE_WORDS = {"consent", "agree", "terms", "privacy", "newsletter", "marketing", "share", "disclose"}
 
 
+@dataclass(frozen=True)
+class _LiveBinding:
+    semantic_id: str
+    label: str
+    selector: str
+    members: tuple[LiveElement, ...]
+    original_order: int
+    group: LiveControlGroup | None = None
+
+    @property
+    def required(self) -> bool:
+        if self.group is None:
+            return self.members[0].required
+        if self.group.kind == "radio":
+            return self.group.required
+        return self.group.required or any(member.required for member in self.members)
+
+    @property
+    def minimum_selections(self) -> int:
+        if self.group is None:
+            return 1 if self.required else 0
+        if self.group.kind == "radio":
+            return 1 if self.group.required else 0
+        required_members = sum(1 for member in self.members if member.required)
+        return max(1 if self.group.required else 0, required_members)
+
+
 def _slug(value: str, *, fallback: str = "item") -> str:
     cleaned = re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-")
     return (cleaned or fallback)[:52]
@@ -59,6 +89,26 @@ def _slug(value: str, *, fallback: str = "item") -> str:
 def _contains_any(label: str, words: set[str]) -> bool:
     tokens = set(re.findall(r"[a-z]+", label.casefold()))
     return bool(tokens & words)
+
+
+def _canonical_digest(value: object, *, length: int) -> str:
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:length]
+
+
+def _stable_source_ref_id(
+    namespace: str,
+    raw_id: str,
+    selector: str,
+    *,
+    readable_id: str | None = None,
+) -> str:
+    digest = _canonical_digest(
+        {"namespace": namespace, "raw_id": raw_id, "selector": selector},
+        length=16,
+    )
+    readable = _slug(readable_id or raw_id, fallback=namespace)
+    return f"source.{namespace}.{readable}.{digest}"
 
 
 def _combined_label(element: LiveElement) -> str:
@@ -74,21 +124,42 @@ def _combined_label(element: LiveElement) -> str:
     return " ".join(parts)
 
 
-def _display_label(element: LiveElement) -> str:
+def _display_status_label(label: str, required: bool) -> str:
     """Remove a duplicated trailing status word that the UI shows separately."""
-    label = element.label.rstrip(" .:?")
-    status = "required" if element.required else "optional"
+    label = label.rstrip(" .:?")
+    status = "required" if required else "optional"
     return re.sub(rf"\s+{status}$", "", label, flags=re.IGNORECASE).strip()
+
+
+def _display_label(element: LiveElement) -> str:
+    return _display_status_label(element.label, element.required)
 
 
 def _source_ref(element: LiveElement, page: LivePageSnapshot) -> SourceRef:
     return SourceRef(
-        id=f"source.{element.element_id}",
+        id=_stable_source_ref_id("element", element.element_id, element.selector),
         label=element.label,
         source_type="page",
         locator=element.selector,
         excerpt=element.accessible_name or element.label,
     )
+
+
+def _group_source_ref(group: LiveControlGroup) -> SourceRef:
+    return SourceRef(
+        id=_stable_source_ref_id("group", group.group_id, group.selector),
+        label=group.label,
+        source_type="page",
+        locator=group.selector,
+        excerpt=group.label,
+    )
+
+
+def _binding_source_refs(binding: _LiveBinding, page: LivePageSnapshot) -> list[SourceRef]:
+    member_refs = [_source_ref(member, page) for member in binding.members]
+    if binding.group is None:
+        return member_refs
+    return [_group_source_ref(binding.group), *member_refs]
 
 
 def _classify(element: LiveElement) -> tuple[NodeKind, str, RiskLevel, str | None]:
@@ -114,6 +185,22 @@ def _classify(element: LiveElement) -> tuple[NodeKind, str, RiskLevel, str | Non
             return NodeKind.DISCLOSURE, "choice", RiskLevel.MEDIUM, "This choice may allow the website to use or share information. Check the original page before choosing."
         return NodeKind.DECISION, "choice", RiskLevel.LOW, None
     return NodeKind.INFORMATION, "text", RiskLevel.LOW, None
+
+
+def _classify_binding(binding: _LiveBinding) -> tuple[NodeKind, str, RiskLevel, str | None]:
+    if binding.group is None:
+        return _classify(binding.members[0])
+    group_evidence = " ".join(
+        [binding.label, *(_combined_label(member) for member in binding.members)]
+    )
+    if _contains_any(group_evidence, DISCLOSURE_WORDS):
+        return (
+            NodeKind.DISCLOSURE,
+            "choice",
+            RiskLevel.MEDIUM,
+            "One or more of these choices may allow the website to use or share information. Check the original page before choosing.",
+        )
+    return NodeKind.DECISION, "choice", RiskLevel.LOW, None
 
 
 def _action_is_consequential(element: LiveElement) -> bool:
@@ -153,8 +240,48 @@ def _choices(element: LiveElement) -> list[Choice]:
     return []
 
 
-def _mode_copy(mode: Mode, element: LiveElement, kind: NodeKind, consequence: str | None) -> tuple[str, str, str | None, str]:
-    label = _display_label(element)
+def _group_choices(binding: _LiveBinding) -> list[Choice]:
+    if binding.group is None:
+        return []
+    choices: list[Choice] = []
+    used_ids: set[str] = set()
+    for member in binding.members:
+        base = f"{binding.group.group_id}.choice.{_slug(member.element_id)}"
+        digest = _canonical_digest(
+            {"element_id": member.element_id, "selector": member.selector},
+            length=32,
+        )
+        choice_id = f"{base}.{digest}"
+        if choice_id in used_ids:
+            raise ValueError("Grouped source identities must produce unique choice IDs")
+        used_ids.add(choice_id)
+        choices.append(
+            Choice(
+                id=choice_id,
+                label=_display_label(member),
+                metadata={
+                    "source_selector": member.selector,
+                    "source_element_id": member.element_id,
+                    "source_ref_id": _stable_source_ref_id(
+                        "element", member.element_id, member.selector
+                    ),
+                    "read_only": True,
+                    "source_required": member.required,
+                    "required": member.required if binding.group.kind == "checkbox" else False,
+                },
+            )
+        )
+    return choices
+
+
+def _mode_copy(
+    mode: Mode,
+    label: str,
+    required: bool,
+    kind: NodeKind,
+    consequence: str | None,
+) -> tuple[str, str, str | None, str]:
+    label = _display_status_label(label, required)
     if mode == Mode.CLEARSTEP:
         title = label
         prompts = {
@@ -192,32 +319,110 @@ def _infer_goal(page: LivePageSnapshot, user_goal: str | None) -> str:
     return page.title.strip()
 
 
-def _ordered_elements(page: LivePageSnapshot, mode: Mode) -> list[LiveElement]:
-    elements = [element for element in page.elements if not element.disabled]
-    if mode == Mode.TRUST:
-        # Trust still preserves every control, but brings consent and consequence-bearing controls forward.
-        return sorted(
-            elements,
-            key=lambda item: (
-                0 if _classify(item)[0] in {NodeKind.DISCLOSURE, NodeKind.DOCUMENT, NodeKind.ACTION} else 1,
-                page.elements.index(item),
-            ),
+def _build_live_bindings(page: LivePageSnapshot) -> list[_LiveBinding]:
+    elements_by_id = {element.element_id: element for element in page.elements}
+    group_by_member = {
+        member_id: group
+        for group in page.control_groups
+        for member_id in group.member_element_ids
+    }
+    emitted_groups: set[str] = set()
+    bindings: list[_LiveBinding] = []
+    for original_order, element in enumerate(page.elements):
+        if element.disabled:
+            continue
+        group = group_by_member.get(element.element_id)
+        if group is None:
+            bindings.append(
+                _LiveBinding(
+                    semantic_id=element.element_id,
+                    label=element.label,
+                    selector=element.selector,
+                    members=(element,),
+                    original_order=original_order,
+                )
+            )
+            continue
+        if group.group_id in emitted_groups:
+            continue
+        emitted_groups.add(group.group_id)
+        members = tuple(elements_by_id[member_id] for member_id in group.member_element_ids)
+        bindings.append(
+            _LiveBinding(
+                semantic_id=group.group_id,
+                label=group.label,
+                selector=group.selector,
+                members=members,
+                original_order=original_order,
+                group=group,
+            )
         )
-    if mode == Mode.FOCUS:
-        return sorted(elements, key=lambda item: (0 if item.required else 1, page.elements.index(item)))
-    return elements
+    return bindings
 
 
-def build_live_graph(request: LiveCompileRequest) -> tuple[ActionGraph, dict[str, LiveElement]]:
+def _binding_source_identity(binding: _LiveBinding) -> dict[str, object]:
+    return {
+        "semantic_id": binding.semantic_id,
+        "selector": binding.selector,
+        "group_id": binding.group.group_id if binding.group else None,
+        "members": sorted(
+            ({"element_id": member.element_id, "selector": member.selector} for member in binding.members),
+            key=lambda member: (str(member["element_id"]), str(member["selector"])),
+        ),
+    }
+
+
+def _binding_node_id(binding: _LiveBinding, kind: NodeKind) -> str:
+    digest = _canonical_digest(_binding_source_identity(binding), length=10)
+    return f"live.{kind.value}.{_slug(binding.semantic_id)}.{digest}"
+
+
+def _refresh_graph_identity(graph: ActionGraph, mapping: dict[str, _LiveBinding]) -> None:
+    nodes = [node.model_dump(mode="json") for node in graph.nodes]
+    edges = [edge.model_dump(mode="json") for edge in graph.edges]
+    member_value_states = [
+        {
+            "node_id": node_id,
+            "members": [
+                {"element_id": member.element_id, "value_state": member.value_state}
+                for member in binding.members
+            ],
+        }
+        for node_id, binding in mapping.items()
+    ]
+    fingerprint = _canonical_digest(
+        {
+            "goal": graph.goal,
+            "source_site": graph.source_site,
+            "source_url": graph.source_url,
+            "nodes": nodes,
+            "edges": edges,
+            "consequential_actions": graph.consequential_actions,
+            "member_value_states": member_value_states,
+        },
+        length=12,
+    )
+    graph.id = f"live-graph-{fingerprint}"
+    graph.scenario_id = f"live:{fingerprint}"
+
+
+def build_live_graph(request: LiveCompileRequest) -> tuple[ActionGraph, dict[str, _LiveBinding]]:
     page = request.page
     goal = _infer_goal(page, request.user_goal)
-    fingerprint = hashlib.sha256(f"{page.url}|{goal}".encode("utf-8")).hexdigest()[:12]
+    bindings = _build_live_bindings(page)
+    goal_label = page.headings[0].text if page.headings else page.title
+    goal_selector = page.headings[0].selector if page.headings else "title"
     goal_source = SourceRef(
-        id="source.page.goal",
-        label=page.headings[0].text if page.headings else page.title,
+        id=_stable_source_ref_id(
+            "goal",
+            page.url,
+            goal_selector,
+            readable_id="page-goal",
+        ),
+        label=goal_label,
         source_type="page",
-        locator=page.headings[0].selector if page.headings else "title",
-        excerpt=page.headings[0].text if page.headings else page.title,
+        locator=goal_selector,
+        excerpt=goal_label,
     )
     nodes: list[ActionNode] = [
         ActionNode(
@@ -234,52 +439,55 @@ def build_live_graph(request: LiveCompileRequest) -> tuple[ActionGraph, dict[str
         )
     ]
     edges: list[ActionEdge] = []
-    mapping: dict[str, LiveElement] = {}
+    mapping: dict[str, _LiveBinding] = {}
     consequential: list[str] = []
-    previous = "goal.live"
-    used_ids: set[str] = {previous}
+    used_ids: set[str] = {"goal.live"}
 
-    for index, element in enumerate(page.elements, start=1):
-        if element.disabled:
-            continue
-        kind, ui_component, risk, consequence = _classify(element)
-        base = f"live.{kind.value}.{_slug(element.element_id or element.label)}"
-        node_id = base
-        suffix = 2
-        while node_id in used_ids:
-            node_id = f"{base}.{suffix}"
-            suffix += 1
+    for binding in bindings:
+        kind, ui_component, risk, consequence = _classify_binding(binding)
+        node_id = _binding_node_id(binding, kind)
+        if node_id in used_ids:
+            raise ValueError("Live source identities must produce unique semantic node IDs")
         used_ids.add(node_id)
-        mapping[node_id] = element
-        source = _source_ref(element, page)
-        tags = ["live", "read-only", "required" if element.required else "optional"]
-        if element.value_state == "sensitive-omitted":
+        mapping[node_id] = binding
+        source_refs = _binding_source_refs(binding, page)
+        tags = ["live", "read-only", "required" if binding.required else "optional"]
+        if binding.group:
+            tags.extend(["control-group", f"control-group-{binding.group.kind}"])
+        if any(member.value_state == "sensitive-omitted" for member in binding.members):
             tags.append("sensitive-value-omitted")
+        choices = _group_choices(binding) if binding.group else _choices(binding.members[0])
         node = ActionNode(
             id=node_id,
             kind=kind,
-            title=element.label,
-            description=element.accessible_name or element.label,
-            required=element.required,
-            source_refs=[source],
-            dependencies=[previous] if previous else [],
+            title=binding.label,
+            description=binding.label if binding.group else binding.members[0].accessible_name or binding.label,
+            required=binding.required,
+            source_refs=source_refs,
+            dependencies=[],
             risk=risk,
             reversible=kind != NodeKind.ACTION,
             consequence=consequence,
-            data_disclosed=[element.label] if kind in {NodeKind.INFORMATION, NodeKind.DOCUMENT, NodeKind.DISCLOSURE} else [],
+            data_disclosed=(
+                [member.label for member in binding.members]
+                if kind in {NodeKind.INFORMATION, NodeKind.DOCUMENT, NodeKind.DISCLOSURE}
+                else []
+            ),
             ui_component=ui_component,
-            choices=_choices(element),
+            choices=choices,
             tags=tags,
         )
         nodes.append(node)
-        edges.append(ActionEdge(source=previous, target=node_id, relation="leads_to"))
-        previous = node_id
-        if _action_is_consequential(element):
+        if any(_action_is_consequential(member) for member in binding.members):
             consequential.append(node_id)
 
+    choice_ids = [choice.id for node in nodes for choice in node.choices]
+    if len(choice_ids) != len(set(choice_ids)):
+        raise ValueError("Live choice IDs must be unique")
+
     graph = ActionGraph(
-        id=f"live-graph-{fingerprint}",
-        scenario_id=f"live:{fingerprint}",
+        id="live-graph-pending",
+        scenario_id="live:pending",
         goal=goal,
         source_site=urlsplit(page.url).hostname or page.origin,
         source_url=page.url,
@@ -289,12 +497,14 @@ def build_live_graph(request: LiveCompileRequest) -> tuple[ActionGraph, dict[str
         compiler="deterministic-live",
         generated_at=datetime.now(timezone.utc).isoformat(),
     )
+    _refresh_graph_identity(graph, mapping)
     return graph, mapping
 
 
-def build_live_steps(graph: ActionGraph, mapping: dict[str, LiveElement], mode: Mode) -> list[CompiledStep]:
+def build_live_steps(graph: ActionGraph, mapping: dict[str, _LiveBinding], mode: Mode) -> list[CompiledStep]:
     node_by_id = {node.id: node for node in graph.nodes}
     page_order = [node.id for node in graph.nodes if node.id in mapping]
+    source_order = {node_id: index for index, node_id in enumerate(mapping)}
     if mode in {Mode.TRUST, Mode.FOCUS}:
         page_order = [
             node_id
@@ -308,7 +518,7 @@ def build_live_steps(graph: ActionGraph, mapping: dict[str, LiveElement], mode: 
                     )
                     or (mode == Mode.FOCUS and pair[1].required)
                     else 1,
-                    list(mapping).index(pair[0]),
+                    source_order[pair[0]],
                 ),
             )
         ]
@@ -316,19 +526,48 @@ def build_live_steps(graph: ActionGraph, mapping: dict[str, LiveElement], mode: 
     steps: list[CompiledStep] = []
     for step_number, node_id in enumerate(page_order, start=1):
         node = node_by_id[node_id]
-        element = mapping[node_id]
-        title, prompt, help_text, icon = _mode_copy(mode, element, node.kind, node.consequence)
+        binding = mapping[node_id]
+        title, prompt, help_text, icon = _mode_copy(
+            mode,
+            binding.label,
+            binding.required,
+            node.kind,
+            node.consequence,
+        )
+        metadata: dict[str, object] = {
+            "source_selector": binding.selector,
+            "source_kind": node.kind.value,
+            "source_value_state": binding.members[0].value_state,
+            "read_only": True,
+            "original_order": binding.original_order + 1,
+            "source_order": binding.original_order + 1,
+            "presentation_order": step_number,
+        }
+        if binding.group:
+            metadata.update(
+                {
+                    "source_group_id": binding.group.group_id,
+                    "source_element_ids": [member.element_id for member in binding.members],
+                    "required_source_element_ids": [
+                        member.element_id for member in binding.members if member.required
+                    ],
+                    "selection_mode": "one" if binding.group.kind == "radio" else "many",
+                    "minimum_selections": binding.minimum_selections,
+                }
+            )
+        else:
+            metadata["source_element_id"] = binding.members[0].element_id
         steps.append(
             CompiledStep(
-                id=f"step.{step_number}.{_slug(element.element_id)}",
+                id=f"step.{node.id}",
                 step_number=step_number,
                 title=title,
                 prompt=prompt,
                 help_text=help_text,
                 icon=icon,
-                input_type=_input_type(element, node.kind, mode),  # type: ignore[arg-type]
+                input_type=_input_type(binding.members[0], node.kind, mode),  # type: ignore[arg-type]
                 choices=node.choices,
-                required=element.required,
+                required=binding.required,
                 source_node_ids=[node.id],
                 source_refs=node.source_refs,
                 consequence=node.consequence,
@@ -336,14 +575,7 @@ def build_live_steps(graph: ActionGraph, mapping: dict[str, LiveElement], mode: 
                 action_id=None,
                 data_disclosed=node.data_disclosed,
                 audio_text=f"{title}. {prompt}" if mode in {Mode.CLEARSTEP, Mode.PICTUREPATH} else None,
-                metadata={
-                    "source_selector": element.selector,
-                    "source_element_id": element.element_id,
-                    "source_kind": node.kind.value,
-                    "source_value_state": element.value_state,
-                    "read_only": True,
-                    "original_order": list(mapping).index(node.id) + 1,
-                },
+                metadata=metadata,
             )
         )
     return steps
@@ -352,16 +584,91 @@ def build_live_steps(graph: ActionGraph, mapping: dict[str, LiveElement], mode: 
 def verify_live_compilation(
     request: LiveCompileRequest,
     graph: ActionGraph,
-    mapping: dict[str, LiveElement],
+    mapping: dict[str, _LiveBinding],
     steps: list[CompiledStep],
 ) -> VerificationResult:
-    step_by_element = {str(step.metadata.get("source_element_id")): step for step in steps}
-    required = [element for element in mapping.values() if element.required]
-    optional = [element for element in mapping.values() if not element.required]
-    required_ok = all(element.element_id in step_by_element and step_by_element[element.element_id].required for element in required)
-    optional_ok = all(element.element_id in step_by_element and not step_by_element[element.element_id].required for element in optional)
+    node_by_id = {node.id: node for node in graph.nodes}
+    step_by_node = {
+        step.source_node_ids[0]: step
+        for step in steps
+        if len(step.source_node_ids) == 1
+    }
+    required = [(node_id, binding) for node_id, binding in mapping.items() if binding.required]
+    optional = [(node_id, binding) for node_id, binding in mapping.items() if not binding.required]
+
+    def required_state_preserved(node_id: str, binding: _LiveBinding) -> bool:
+        step = step_by_node.get(node_id)
+        if step is None or step.required != binding.required:
+            return False
+        if (
+            step.metadata.get("source_order") != binding.original_order + 1
+            or step.metadata.get("presentation_order") != step.step_number
+        ):
+            return False
+        if binding.group is None:
+            return step.metadata.get("source_element_id") == binding.members[0].element_id
+        expected_required_members = [member.element_id for member in binding.members if member.required]
+        if (
+            step.metadata.get("source_group_id") != binding.group.group_id
+            or step.metadata.get("source_element_ids") != [member.element_id for member in binding.members]
+            or step.metadata.get("required_source_element_ids") != expected_required_members
+            or step.metadata.get("selection_mode") != ("one" if binding.group.kind == "radio" else "many")
+            or step.metadata.get("minimum_selections") != binding.minimum_selections
+        ):
+            return False
+        choices_by_element = {
+            str(choice.metadata.get("source_element_id")): choice
+            for choice in step.choices
+        }
+        for member in binding.members:
+            choice = choices_by_element.get(member.element_id)
+            if choice is None:
+                return False
+            if choice.metadata.get("source_required") != member.required:
+                return False
+            expected_choice_required = member.required if binding.group.kind == "checkbox" else False
+            if choice.metadata.get("required") != expected_choice_required:
+                return False
+        return True
+
+    required_ok = all(required_state_preserved(node_id, binding) for node_id, binding in required)
+    optional_ok = all(required_state_preserved(node_id, binding) for node_id, binding in optional)
+
+    def source_links_preserved(node_id: str, binding: _LiveBinding) -> bool:
+        step = step_by_node.get(node_id)
+        node = node_by_id.get(node_id)
+        if step is None or node is None or not step.source_refs:
+            return False
+        if step.metadata.get("source_selector") != binding.selector:
+            return False
+        if step.source_refs != node.source_refs or step.source_refs[0].locator != binding.selector:
+            return False
+        expected_refs = _binding_source_refs(binding, request.page)
+        if step.source_refs != expected_refs:
+            return False
+        if binding.group is None:
+            return True
+        refs_by_id = {source.id: source for source in step.source_refs}
+        choices_by_element = {
+            str(choice.metadata.get("source_element_id")): choice
+            for choice in step.choices
+        }
+        for member in binding.members:
+            choice = choices_by_element.get(member.element_id)
+            source_ref_id = _stable_source_ref_id("element", member.element_id, member.selector)
+            if choice is None or source_ref_id not in refs_by_id:
+                return False
+            if (
+                choice.metadata.get("source_selector") != member.selector
+                or choice.metadata.get("source_ref_id") != source_ref_id
+                or choice.metadata.get("read_only") is not True
+                or refs_by_id[source_ref_id].locator != member.selector
+            ):
+                return False
+        return len(choices_by_element) == len(binding.members)
+
     sources_ok = bool(steps) and all(
-        step.source_refs and step.metadata.get("source_selector") == step.source_refs[0].locator for step in steps
+        source_links_preserved(node_id, binding) for node_id, binding in mapping.items()
     )
     read_only_ok = all(step.action_id is None and step.metadata.get("read_only") is True for step in steps)
     consequential_nodes = [node for node in graph.nodes if node.id in graph.consequential_actions]
@@ -370,10 +677,17 @@ def verify_live_compilation(
         and any(step.source_node_ids == [node.id] and step.consequence == node.consequence for step in steps)
         for node in consequential_nodes
     )
+    safe_value_states = {
+        "not-applicable",
+        "not-inspected",
+        "empty-not-transmitted",
+        "present-not-transmitted",
+        "sensitive-omitted",
+    }
     privacy_ok = request.page.privacy.values_transmitted is False and all(
-        step.metadata.get("source_value_state")
-        in {"not-applicable", "not-inspected", "empty-not-transmitted", "present-not-transmitted", "sensitive-omitted"}
-        for step in steps
+        member.value_state in safe_value_states
+        for binding in mapping.values()
+        for member in binding.members
     )
     parsed = urlsplit(request.page.url)
     url_ok = not parsed.query and not parsed.fragment and parsed.scheme in {"http", "https"}
@@ -426,8 +740,17 @@ def verify_live_compilation(
         warnings.append("The website lists a Human Mode instructions file, but this version has not checked it yet.")
     if request.page.privacy.password_controls_omitted:
         warnings.append("The page has a password box. Human Mode found the box but never read or sent what was typed in it.")
+    grouped_member_ids = {
+        member_id
+        for group in request.page.control_groups
+        for member_id in group.member_element_ids
+    }
     radio_controls = sum(
-        1 for element in request.page.elements if (element.input_type or "").casefold() == "radio" and not element.disabled
+        1
+        for element in request.page.elements
+        if (element.input_type or "").casefold() == "radio"
+        and not element.disabled
+        and element.element_id not in grouped_member_ids
     )
     if radio_controls > 1:
         warnings.append(
@@ -458,11 +781,12 @@ def compile_live_page(
         except (OpenAIAdapterError, PlainLanguageError):
             compiler = "gpt-5.6-live-fallback"
             model_warning = "AI wording was not used, so Human Mode kept its built-in wording."
+    _refresh_graph_identity(graph, mapping)
     verification = verify_live_compilation(request, graph, mapping, steps)
     if not verification.passed:
         failed = ", ".join(check.id for check in verification.checks if not check.passed)
         raise ValueError(f"Live adaptation failed semantic verification: {failed}")
-    required_count = sum(1 for element in mapping.values() if element.required)
+    required_count = sum(1 for binding in mapping.values() if binding.required)
     extraction = LiveExtractionSummary(
         headings=len(request.page.headings),
         text_blocks=len(request.page.text_blocks),

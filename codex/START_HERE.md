@@ -36,15 +36,13 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 
 ## P0 order
 
-1. `HM-057`: lock the target architecture, threat model, documentation map, and dependency-ordered autonomous roadmap.
-2. `HM-042`: adversarial privacy, redacted failures, and hostile page-structure fixtures.
-3. `HM-043`: stable semantic IDs and radio/fieldset grouping after HM-042.
-4. `HM-058`: isolate the loopback-first extension-facing read-only runtime.
-5. `HM-059` and `HM-060`: versioned supported-site profiles and clearer extension presentation.
-6. `HM-045`: manifest fusion after privacy, identity, and provenance foundations.
-7. `HM-044`: live GPT-5.6 evidence remains authorization-blocked.
+1. Completed foundation: `HM-057` architecture, `HM-042` adversarial privacy, and `HM-043` stable identity and grouped controls.
+2. Next: `HM-058` isolates the loopback-first extension-facing read-only runtime and adds version negotiation.
+3. Then `HM-059` and `HM-060` add versioned supported-site profiles and clearer extension presentation.
+4. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
+5. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
-HM-041, HM-046, and HM-053 already prove the unpacked extension, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-043 starts only after HM-042. HM-044 requires an explicitly authorized API key.
+HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not establish arbitrary-site reliability, and the unpacked journey has not been rerun on the current HM-043 capture code. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
 
 ## What not to do
 

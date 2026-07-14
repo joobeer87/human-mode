@@ -35,7 +35,7 @@ These proofs do not establish arbitrary-site reliability, accessibility complian
 
 ### HM-043 — stable identity and grouped controls
 
-Starts after HM-042.
+Delivered after HM-042 and retained as the live-capture regression floor.
 
 - stable IDs across unchanged captures and modes;
 - fieldset/radio and related-checkbox grouping;
@@ -47,7 +47,7 @@ Starts after HM-042.
 ### HM-058 — isolated live runtime
 
 - loopback-first compiler address;
-- versioned extension-facing API;
+- versioned extension-facing API and contract negotiation before permission or capture;
 - read-only endpoints only;
 - typed failures without captured page content.
 

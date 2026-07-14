@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkbox group fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose notice settings</h1><form aria-label="Notice settings">
+  <fieldset id="noticeChannels"><legend>How may the website send notices?</legend>
+    <label><input id="emailNotices" type="checkbox" value="CHECKBOX_VALUE_CANARY" required> Email notices</label>
+    <label><input id="textNotices" type="checkbox" value="CHECKBOX_CHECKED_CANARY" checked> Text notices</label>
+    <label><input id="paperNotices" type="checkbox" value="paper"> Paper notices</label>
+  </fieldset>
+  <fieldset disabled><legend>Unavailable notice methods</legend>
+    <label><input id="faxNotices" type="checkbox"> Fax notices</label>
+    <label><input id="pagerNotices" type="checkbox"> Pager notices</label>
+  </fieldset>
+  <button type="button">Review notice choices</button>
+</form></main></body></html>

@@ -27,6 +27,16 @@
     {"element_id": "saveProgress", "tag": "button", "role": null, "input_type": "button", "label": "Save progress", "accessible_name": "Save progress", "selector": "#saveProgress", "required": false, "disabled": false, "options": [], "value_state": "not-applicable", "autocomplete": null},
     {"element_id": "sendApplication", "tag": "button", "role": null, "input_type": "submit", "label": "Send application", "accessible_name": "Send application", "selector": "#sendApplication", "required": false, "disabled": false, "options": [], "value_state": "not-applicable", "autocomplete": null}
   ],
+  "control_groups": [
+    {
+      "group_id": "program",
+      "kind": "radio",
+      "label": "Which program are you applying through? Required",
+      "selector": "#recreation-pass-form > fieldset",
+      "member_element_ids": ["programIncome", "programDisability"],
+      "required": true
+    }
+  ],
   "forms": [
     {"selector": "#recreation-pass-form", "method": "post", "action_url": "https://services.example.test/synthetic-submit", "control_count": 12}
   ],

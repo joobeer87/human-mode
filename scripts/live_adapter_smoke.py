@@ -34,6 +34,31 @@ ADVERSARIAL_CANARIES = (
     "ZERO_SIZE_CANARY",
     "RADIO_VALUE_CANARY",
     "RADIO_CHECKED_CANARY",
+    "CHECKBOX_VALUE_CANARY",
+    "CHECKBOX_CHECKED_CANARY",
+    "RADIO_NAME_ONE_CANARY",
+    "RADIO_NAME_TWO_CANARY",
+    "RADIO_MULTI_VALUE_CANARY",
+    "RADIO_MULTI_CHECKED_CANARY",
+    "COMPOSITE_TEXT_VALUE_CANARY",
+    "COMPOSITE_RADIO_NAME_CANARY",
+    "COMPOSITE_RADIO_VALUE_CANARY",
+    "COMPOSITE_RADIO_CHECKED_CANARY",
+    "LONG_RADIO_NAME_ONE_CANARY",
+    "LONG_RADIO_NAME_TWO_CANARY",
+    "LONG_RADIO_VALUE_ONE_CANARY",
+    "LONG_RADIO_VALUE_TWO_CANARY",
+    "RADIO_WHITESPACE_NAME_CANARY",
+    "WHITESPACE_RADIO_VALUE_ONE_CANARY",
+    "WHITESPACE_RADIO_VALUE_TWO_CANARY",
+    "EXTERNAL_RADIO_NAME_CANARY",
+    "EXTERNAL_RADIO_VALUE_ONE_CANARY",
+    "EXTERNAL_RADIO_VALUE_TWO_CANARY",
+    "EXTERNAL_RADIO_VALUE_OUTSIDE_CANARY",
+    "FORM_OVERRIDE_RADIO_NAME_CANARY",
+    "FORM_OVERRIDE_RADIO_VALUE_ONE_CANARY",
+    "FORM_OVERRIDE_RADIO_VALUE_TWO_CANARY",
+    "FORM_OVERRIDE_TEXT_VALUE_CANARY",
 )
 BROWSER_ERROR_CATEGORIES = (
     "source_console",
@@ -102,6 +127,27 @@ def assert_read_only_source_linked(result: dict[str, Any]) -> None:
         assert step["metadata"]["source_selector"] == step["source_refs"][0]["locator"]
 
 
+def capture_identity(snapshot: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "page_id": snapshot["page_id"],
+        "elements": [
+            (element["element_id"], element["selector"])
+            for element in snapshot["elements"]
+        ],
+        "control_groups": [
+            (
+                group["group_id"],
+                group["kind"],
+                group["label"],
+                group["selector"],
+                tuple(group["member_element_ids"]),
+                group["required"],
+            )
+            for group in snapshot["control_groups"]
+        ],
+    }
+
+
 def compile_fixture_through_api(client: TestClient, snapshot: dict[str, Any], goal: str) -> dict[str, Any]:
     response = client.post(
         "/api/live/compile",
@@ -159,6 +205,7 @@ def main() -> None:
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"],
         )
+        browser_version = browser.version
         page = browser.new_page(viewport={"width": 1440, "height": 980}, device_scale_factor=1)
         watch_browser_errors(page, browser_errors, "source")
         page.set_content(html, wait_until="load")
@@ -172,6 +219,9 @@ def main() -> None:
         page.add_script_tag(content=content_js)
         capture: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         assert capture["ok"] is True
+        repeated_capture: dict[str, Any] = page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
+        assert repeated_capture["ok"] is True
+        assert capture_identity(capture["snapshot"]) == capture_identity(repeated_capture["snapshot"])
         assert capture["scope"]["regions_checked"] == 1
         assert capture["scope"]["controls_checked"] == 12
         assert capture["scope"]["controls_left_out"] == 0
@@ -198,6 +248,9 @@ def main() -> None:
         password = next(element for element in snapshot["elements"] if element["input_type"] == "password")
         assert password["value_state"] == "sensitive-omitted"
         assert all("value" not in element for element in snapshot["elements"])
+        assert len(snapshot["control_groups"]) == 1
+        assert snapshot["control_groups"][0]["kind"] == "radio"
+        assert snapshot["control_groups"][0]["required"] is True
 
         request = LiveCompileRequest(
             page=LivePageSnapshot.model_validate(snapshot),
@@ -262,6 +315,13 @@ def main() -> None:
             "duplicate_aria_ids.html": "ambiguous_label_reference",
             "open_shadow_control.html": "unsupported_shadow_controls",
             "duplicate_buttons.html": "ambiguous_task_buttons",
+            "identity_collision.html": "ambiguous_control_identity",
+            "multiple_radio_groups.html": "ambiguous_control_group",
+            "composite_radio_fieldset.html": "ambiguous_control_group",
+            "radio_long_name_groups.html": "ambiguous_control_group",
+            "radio_whitespace_name_groups.html": "ambiguous_control_group",
+            "radio_external_peer.html": "ambiguous_control_group",
+            "radio_form_override.html": "ambiguous_control_group",
         }
         for fixture_name, failure_code in expected_failures.items():
             fixture_page = open_capture_fixture(browser, SCOPE_FIXTURES / fixture_name, content_js, browser_errors)
@@ -365,19 +425,139 @@ def main() -> None:
         radio_capture: dict[str, Any] = radio_page.evaluate(
             "window.__HumanModeLiveTest.captureTaskRegion()"
         )
+        radio_repeat_capture: dict[str, Any] = radio_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        assert capture_identity(radio_capture["snapshot"]) == capture_identity(radio_repeat_capture["snapshot"])
         radio_snapshot = safe_fixture_snapshot(radio_capture, "https://scope.example.test/reminder")
+        radio_repeat_snapshot = safe_fixture_snapshot(
+            radio_repeat_capture, "https://scope.example.test/reminder"
+        )
         radio_elements = [element for element in radio_snapshot["elements"] if element["input_type"] == "radio"]
         assert len(radio_elements) == 3
+        assert len(radio_snapshot["control_groups"]) == 1
+        radio_group = radio_snapshot["control_groups"][0]
+        assert radio_group == {
+            "group_id": radio_group["group_id"],
+            "kind": "radio",
+            "label": "How should the website remind you?",
+            "selector": radio_group["selector"],
+            "member_element_ids": ["emailReminder", "textReminder", "noReminder"],
+            "required": True,
+        }
+        assert radio_page.locator(radio_group["selector"]).count() == 1
         assert all("value" not in element and "checked" not in element for element in radio_snapshot["elements"])
         assert_canaries_absent(ADVERSARIAL_CANARIES, radio_capture, radio_snapshot)
         radio_result = compile_fixture_through_api(api_client, radio_snapshot, "Choose a reminder")
         assert radio_result["extraction"]["required_controls"] == 1
-        assert (
-            "This page has related choices. This version shows each choice separately, so check the original group before choosing."
-            in radio_result["warnings"]
+        radio_group_steps = [
+            step for step in radio_result["steps"]
+            if step["metadata"].get("source_group_id") == radio_group["group_id"]
+        ]
+        assert len(radio_group_steps) == 1
+        radio_step = radio_group_steps[0]
+        assert radio_step["metadata"]["selection_mode"] == "one"
+        assert radio_step["metadata"]["source_element_ids"] == radio_group["member_element_ids"]
+        assert radio_step["metadata"]["required_source_element_ids"] == ["emailReminder"]
+        assert [choice["label"] for choice in radio_step["choices"]] == ["Email", "Text message", "No reminder"]
+        assert {choice["metadata"]["source_selector"] for choice in radio_step["choices"]} == {
+            "#emailReminder", "#textReminder", "#noReminder"
+        }
+        assert all(choice["metadata"]["required"] is False for choice in radio_step["choices"])
+        assert all(choice["metadata"]["read_only"] is True for choice in radio_step["choices"])
+        assert not any("shows each choice separately" in warning for warning in radio_result["warnings"])
+        group_highlight = radio_page.evaluate(
+            "selector => window.__HumanModeLiveTest.highlight(selector)",
+            radio_step["metadata"]["source_selector"],
         )
+        assert group_highlight["ok"] is True
+        assert radio_page.locator("fieldset.human-mode-live-highlight").count() == 1
+        radio_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
+
+        radio_mode_results = [
+            compile_live_page(LiveCompileRequest(
+                page=LivePageSnapshot.model_validate(radio_snapshot),
+                mode=mode,
+                user_goal="Choose a reminder",
+            ))
+            for mode in Mode
+        ]
+        radio_repeat_result = compile_live_page(LiveCompileRequest(
+            page=LivePageSnapshot.model_validate(radio_repeat_snapshot),
+            mode=Mode.CLEARSTEP,
+            user_goal="Choose a reminder",
+        ))
+        semantic_ids = [
+            (
+                compiled.graph.id,
+                tuple(node.id for node in compiled.graph.nodes),
+                tuple(source.id for node in compiled.graph.nodes for source in node.source_refs),
+                frozenset(step.id for step in compiled.steps),
+                frozenset(choice.id for step in compiled.steps for choice in step.choices),
+            )
+            for compiled in radio_mode_results
+        ]
+        assert all(identity == semantic_ids[0] for identity in semantic_ids[1:])
+        assert radio_repeat_result.graph.id == radio_mode_results[0].graph.id
+        assert [node.id for node in radio_repeat_result.graph.nodes] == [
+            node.id for node in radio_mode_results[0].graph.nodes
+        ]
+        assert {step.id for step in radio_repeat_result.steps} == {
+            step.id for step in radio_mode_results[0].steps
+        }
+        assert all(not node.dependencies for node in radio_mode_results[0].graph.nodes)
+        assert radio_mode_results[0].graph.edges == []
         adversarial_panel_results.append(radio_result)
         radio_page.close()
+
+        checkbox_page = open_capture_fixture(
+            browser, SCOPE_FIXTURES / "checkbox_group.html", content_js, browser_errors
+        )
+        checkbox_capture: dict[str, Any] = checkbox_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        checkbox_repeat_capture: dict[str, Any] = checkbox_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        assert capture_identity(checkbox_capture["snapshot"]) == capture_identity(checkbox_repeat_capture["snapshot"])
+        checkbox_snapshot = safe_fixture_snapshot(
+            checkbox_capture, "https://scope.example.test/notices"
+        )
+        checkbox_group = checkbox_snapshot["control_groups"][0]
+        assert checkbox_group["kind"] == "checkbox"
+        assert checkbox_group["label"] == "How may the website send notices?"
+        assert checkbox_group["selector"] == "#noticeChannels"
+        assert checkbox_group["member_element_ids"] == ["emailNotices", "textNotices", "paperNotices"]
+        assert checkbox_group["required"] is False
+        disabled_checkbox_elements = [
+            element for element in checkbox_snapshot["elements"]
+            if element["element_id"] in {"faxNotices", "pagerNotices"}
+        ]
+        assert len(disabled_checkbox_elements) == 2
+        assert all(element["disabled"] is True for element in disabled_checkbox_elements)
+        assert not ({"faxNotices", "pagerNotices"} & set(checkbox_group["member_element_ids"]))
+        assert_canaries_absent(ADVERSARIAL_CANARIES, checkbox_capture, checkbox_snapshot)
+        checkbox_result = compile_fixture_through_api(
+            api_client, checkbox_snapshot, "Choose notice settings"
+        )
+        checkbox_group_steps = [
+            step for step in checkbox_result["steps"]
+            if step["metadata"].get("source_group_id") == checkbox_group["group_id"]
+        ]
+        assert len(checkbox_group_steps) == 1
+        checkbox_step = checkbox_group_steps[0]
+        assert checkbox_step["metadata"]["selection_mode"] == "many"
+        assert [choice["label"] for choice in checkbox_step["choices"]] == [
+            "Email notices", "Text notices", "Paper notices"
+        ]
+        assert [choice["metadata"]["required"] for choice in checkbox_step["choices"]] == [True, False, False]
+        assert {choice["metadata"]["source_selector"] for choice in checkbox_step["choices"]} == {
+            "#emailNotices", "#textNotices", "#paperNotices"
+        }
+        assert all(choice["metadata"]["read_only"] is True for choice in checkbox_step["choices"])
+        assert_canaries_absent(ADVERSARIAL_CANARIES, checkbox_result)
+        adversarial_panel_results.append(checkbox_result)
+        checkbox_page.close()
 
         group_page = open_capture_fixture(browser, SCOPE_FIXTURES / "smallest_group.html", content_js, browser_errors)
         group_capture: dict[str, Any] = group_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
@@ -389,14 +569,17 @@ def main() -> None:
         role_form_page = open_capture_fixture(browser, SCOPE_FIXTURES / "role_form.html", content_js, browser_errors)
         role_form_capture: dict[str, Any] = role_form_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         role_form_snapshot = safe_fixture_snapshot(role_form_capture, "https://scope.example.test/library")
-        assert {element["element_id"] for element in role_form_snapshot["elements"]} == {"postalCode", "element-2"}
+        role_form_ids = {element["element_id"] for element in role_form_snapshot["elements"]}
+        assert "postalCode" in role_form_ids
+        assert len(role_form_ids) == 2
+        assert len([element_id for element_id in role_form_ids if element_id.startswith("element-")]) == 1
         role_form_page.close()
 
         deep_page = open_capture_fixture(browser, SCOPE_FIXTURES / "deep_source.html", content_js, browser_errors)
         deep_capture: dict[str, Any] = deep_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         deep_snapshot = safe_fixture_snapshot(deep_capture, "https://scope.example.test/deep")
         deep_control = deep_snapshot["elements"][0]
-        assert deep_control["element_id"] == "element-1"
+        assert deep_control["element_id"].startswith("element-")
         assert deep_page.locator(deep_control["selector"]).count() == 1
         assert "Deep context may be left out" not in json.dumps(deep_snapshot["text_blocks"])
         assert deep_page.evaluate("selector => window.__HumanModeLiveTest.highlight(selector)", deep_control["selector"])["ok"] is True
@@ -426,7 +609,7 @@ def main() -> None:
         duplicate_capture: dict[str, Any] = duplicate_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         duplicate_snapshot = safe_fixture_snapshot(duplicate_capture, "https://scope.example.test/duplicate")
         duplicate_control = next(element for element in duplicate_snapshot["elements"] if element["label"] == "Request number")
-        assert duplicate_control["element_id"] == "element-1"
+        assert duplicate_control["element_id"].startswith("element-")
         assert duplicate_control["selector"] != "#sharedControl"
         assert duplicate_page.evaluate(
             "selector => document.querySelector(selector) === document.querySelector('main #sharedControl')",
@@ -477,6 +660,10 @@ def main() -> None:
         heading_limit_page.close()
 
         hostile_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hostile_highlight.html", content_js, browser_errors)
+        hostile_capture: dict[str, Any] = hostile_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        assert hostile_capture["ok"] is True
         assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
         assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
         hostile_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
@@ -494,6 +681,43 @@ def main() -> None:
         assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
         assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
         assert hostile_page.locator("#hostileHighlightTarget.human-mode-live-highlight").count() == 0
+
+        hostile_page.evaluate(
+            """() => {
+              const captured = document.querySelector('#hostileHighlightTarget');
+              const replacement = captured.cloneNode(true);
+              captured.replaceWith(replacement);
+            }"""
+        )
+        replaced_highlight = hostile_page.evaluate(
+            "window.__HumanModeLiveTest.highlight('#hostileHighlightTarget')"
+        )
+        assert replaced_highlight == {
+            "ok": False,
+            "reason": "The matching page item changed. Make the view again.",
+        }
+        assert hostile_page.locator("[id^='human-mode-live-highlight-style']").count() == 1
+        assert hostile_page.locator("#hostileHighlightTarget.human-mode-live-highlight").count() == 0
+
+        hostile_recapture: dict[str, Any] = hostile_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        assert hostile_recapture["ok"] is True
+        hostile_page.evaluate(
+            """() => {
+              const captured = document.querySelector('#hostileHighlightTarget');
+              const duplicate = captured.cloneNode(true);
+              duplicate.textContent = 'Duplicate review control';
+              captured.after(duplicate);
+            }"""
+        )
+        duplicated_highlight = hostile_page.evaluate(
+            "window.__HumanModeLiveTest.highlight('#hostileHighlightTarget')"
+        )
+        assert duplicated_highlight == replaced_highlight
+        assert hostile_page.locator("[id^='human-mode-live-highlight-style']").count() == 1
+        assert hostile_page.locator("#hostileHighlightTarget.human-mode-live-highlight").count() == 0
+        assert hostile_page.locator("[data-human-mode-live-highlight-owned]").count() == 1
         hostile_page.close()
 
         highlight = page.evaluate("window.__HumanModeLiveTest.highlight('#sendApplication')")
@@ -537,6 +761,18 @@ def main() -> None:
             tag_size = panel.locator(tag_selector).first.evaluate("element => parseFloat(getComputedStyle(element).fontSize)")
             assert tag_size >= 12, f"meaningful tag is too small: {tag_selector}={tag_size}px"
         assert panel.locator("#scopeSummary").inner_text() == "One part of this page was checked · 12 page items were included · 0 other page items were left out"
+        panel.evaluate("result => window.HumanModePanel.renderResult(result)", radio_result)
+        radio_choice_text = panel.locator(".choice-list").inner_text()
+        for label in ("Email", "Text message", "No reminder"):
+            assert label in radio_choice_text
+        assert "— required" not in radio_choice_text
+        assert panel.locator(".choice-list").evaluate("element => parseFloat(getComputedStyle(element).fontSize)") >= 12
+        panel.evaluate("result => window.HumanModePanel.renderResult(result)", checkbox_result)
+        checkbox_choice_text = panel.locator(".choice-list").inner_text()
+        assert "Email notices — required" in checkbox_choice_text
+        assert "Text notices" in checkbox_choice_text
+        assert "Paper notices" in checkbox_choice_text
+        assert checkbox_choice_text.count("— required") == 1
         panel.evaluate("result => window.HumanModePanel.renderResult(result)", result.model_dump(mode="json"))
         assert panel.locator("#scopeSummary").inner_text() == "Sample view · no live page was checked"
         sample_label = panel.locator("#verifiedPill").text_content()
@@ -685,7 +921,7 @@ def main() -> None:
               tabs: {
                 query: async () => [{id: 77, url: 'https://scope.example.test/task'}],
                 sendMessage: async (tabId, message) => {
-                  window.__hmMessages.push({tabId, type: message.type});
+                  window.__hmMessages.push({tabId, type: message.type, selector: message.selector || null});
                   if (message.type === 'HM_CAPTURE_PAGE') {
                     window.__hmCaptureCalls += 1;
                     return window.__hmCaptureResponse;
@@ -718,18 +954,55 @@ def main() -> None:
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
+        expected_choice_selectors = [
+            choice.metadata["source_selector"]
+            for step in result.steps
+            for choice in step.choices
+            if isinstance(choice.metadata.get("source_selector"), str)
+        ]
+        choice_buttons = panel_flow.locator(".choice-source-button")
+        assert choice_buttons.count() == len(expected_choice_selectors)
+        choice_messages_before = panel_flow.evaluate("window.__hmMessages.length")
+        for index, expected_selector in enumerate(expected_choice_selectors):
+            choice_buttons.nth(index).click()
+            panel_flow.wait_for_function(
+                "expected => window.__hmMessages.length >= expected",
+                arg=choice_messages_before + index + 1,
+            )
+            assert panel_flow.evaluate(
+                "index => window.__hmMessages[index]",
+                choice_messages_before + index,
+            ) == {"tabId": 77, "type": "HM_HIGHLIGHT", "selector": expected_selector}
+        clear_choice_message_index = panel_flow.evaluate("window.__hmMessages.length")
+        choice_buttons.last.click()
+        panel_flow.wait_for_function(
+            "expected => window.__hmMessages.length > expected",
+            arg=clear_choice_message_index,
+        )
+        assert panel_flow.evaluate(
+            "index => window.__hmMessages[index]",
+            clear_choice_message_index,
+        ) == {"tabId": 77, "type": "HM_CLEAR_HIGHLIGHT", "selector": None}
+        assert choice_buttons.last.inner_text() == "Show on page"
         panel_flow.locator(".source-button").first.click()
         panel_flow.wait_for_function("window.__hmMessages.some(item => item.type === 'HM_HIGHLIGHT')")
+        clear_messages_before_compile = panel_flow.evaluate(
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length"
+        )
         panel_flow.locator("#compileButton").click()
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_visible()
-        assert panel_flow.evaluate("window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length") == 1
+        assert panel_flow.evaluate(
+            "window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length"
+        ) == clear_messages_before_compile + 1
 
         for failure_code in (
             "ambiguous_task_regions",
             "ambiguous_label_reference",
             "unsupported_shadow_controls",
             "ambiguous_task_buttons",
+            "ambiguous_control_identity",
+            "ambiguous_control_group",
         ):
             fetches_before_failure = panel_flow.evaluate("window.__hmCompileFetchCount")
             panel_flow.evaluate("code => { window.__hmCaptureResponse = {ok:false, code}; }", failure_code)
@@ -799,8 +1072,11 @@ def main() -> None:
     assert_canaries_absent_from_files(ADVERSARIAL_CANARIES, screenshot_paths)
     browser_error_total = sum(browser_errors.values())
     report = {
+        "schema_version": "human-mode-live-adapter-smoke/1.1",
+        "task": "HM-043",
         "status": "pass" if browser_error_total == 0 else "fail",
         "adapter_version": "0.4.0",
+        "browser": f"Chromium {browser_version}",
         "harness": "serverless Chromium set_content execution of production content and side-panel scripts",
         "content_capture": "pass",
         "query_and_fragment_redaction": "pass",
@@ -810,6 +1086,8 @@ def main() -> None:
         "semantic_verification": "pass",
         "read_only_authority": "pass",
         "source_highlighting": "pass",
+        "choice_source_highlighting": "pass_exact_latest_captured_node_explicit_and_reversible",
+        "source_highlight_drift": "pass_replaced_hidden_removed_or_duplicate_target_fails_before_mutation",
         "source_highlight_evidence": "privacy_safe_button_crop_only",
         "raw_page_values_retained_in_screenshots": False,
         "sidepanel_rendering": "pass",
@@ -818,6 +1096,11 @@ def main() -> None:
         "scope_report": "pass_extension_side_counts_only",
         "page_chrome_links_inert_zero_size": "excluded",
         "ambiguous_unnamed_oversized_regions": "fail_closed",
+        "ambiguous_control_groups": "fail_closed_before_snapshot",
+        "semantic_id_stability": "pass_same_page_recapture_and_cross_mode",
+        "graph_fingerprint": "pass_changes_with_emitted_semantics",
+        "grouped_controls": "pass_radio_and_checkbox_one_decision",
+        "group_required_semantics": "pass_minimum_and_exact_required_members",
         "browser_error_counts": browser_errors,
         "browser_error_total": browser_error_total,
         "adversarial_scope_fixtures": [
@@ -835,17 +1118,29 @@ def main() -> None:
             "hidden_descendant_text",
             "heading_limits",
             "hostile_highlight_ownership",
+            "captured_highlight_replacement_drift",
+            "captured_highlight_duplicate_selector_drift",
             "stale_panel_result_and_malformed_scope",
             "duplicate_aria_label_references",
             "open_shadow_task_controls",
             "duplicate_enabled_button_labels",
             "hidden_control_styles",
             "dynamic_required_state",
-            "radio_choice_privacy_and_group_warning",
+            "stable_radio_group_identity_and_choice_sources",
+            "stable_checkbox_group_identity_and_choice_sources",
+            "ambiguous_control_identity",
+            "multiple_radio_groups_fail_closed",
+            "composite_radio_fieldset_fails_closed",
+            "long_prefix_radio_names_fail_closed",
+            "whitespace_distinct_radio_names_fail_closed",
+            "external_native_radio_peer_fails_closed",
+            "radio_form_override_fails_closed",
             "unrelated_shadow_controls_do_not_block",
         ],
         "mv3_unpacked_sideload_runtime": "not_run",
         "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
+        "tracked_report": "evidence/live_adapter_smoke.json",
+        "screenshot_visibility": "ignored_local_only",
         "screenshots": ["09_live_adapter_source_highlight.png", "10_live_adapter_panel.png"],
         "errors": [] if browser_error_total == 0 else ["browser_error_count_nonzero"],
     }

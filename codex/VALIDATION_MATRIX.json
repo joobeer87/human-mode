@@ -29,8 +29,20 @@
     {
       "id": "INV-EVID-001",
       "statement": "Every live step retains exact source evidence.",
-      "enforced_by": ["SourceRef.locator", "metadata.source_selector"],
-      "tests": ["test_live_page_compiles_read_only_and_source_linked", "scripts/live_adapter_smoke.py"]
+      "enforced_by": ["SourceRef.locator", "metadata.source_selector", "Choice.metadata.source_ref_id", "namespaced source-ref IDs"],
+      "tests": ["test_live_page_compiles_read_only_and_source_linked", "test_namespaced_source_ref_ids_resist_adversarial_raw_id_collisions", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-ID-001",
+      "statement": "Unchanged live source evidence keeps the same semantic IDs across recapture and mode changes; changed emitted graph content receives a different graph version ID.",
+      "enforced_by": ["stable capture IDs", "hashed semantic node IDs", "namespaced hashed source IDs", "emitted graph fingerprint"],
+      "tests": ["test_semantic_ids_stay_stable_across_capture_metadata_and_modes", "test_graph_fingerprint_changes_for_semantic_structure_changes", "test_slug_collisions_and_reversed_dom_order_keep_source_node_ids_stable", "scripts/live_adapter_smoke.py"]
+    },
+    {
+      "id": "INV-GROUP-001",
+      "statement": "A clear native radio or checkbox group becomes one read-only decision with preserved required meaning and exact per-choice sources; ambiguous groups stop before compilation.",
+      "enforced_by": ["content.js fieldset and legend gate", "LiveControlGroup strict model", "minimum_selections", "per-choice source verification", "highlight-only choice controls"],
+      "tests": ["test_grouped_radio_compiles_as_one_required_source_linked_decision", "test_grouped_checkbox_preserves_group_and_individual_required_state", "test_required_checkbox_group_without_required_members_has_one_minimum_selection", "test_live_snapshot_rejects_invalid_control_groups", "scripts/live_adapter_smoke.py"]
     },
     {
       "id": "INV-EXT-001",
@@ -64,8 +76,8 @@
     }
   ],
   "release_gates": {
-    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "116 tests"],
-    "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "exact reversible source highlight", "stale-result cleanup", "count-only side-panel render"],
+    "fast": ["compileall", "JavaScript syntax", "UI contract", "extension contract", "index-bound publication scan", "24 generated artifacts current", "schemas", "139 tests"],
+    "browser_harness": ["one labelled task area", "fail-closed ambiguity", "zero-value capture", "stable recapture and cross-mode IDs", "one-decision radio and checkbox groups", "complete native radio cohort", "required and minimum-selection meaning", "exact reversible latest-captured-node source highlight", "replacement and duplicate-selector drift refusal", "identity and group ambiguity refusal", "stale-result cleanup", "count-only side-panel render"],
     "controlled_usability": ["route-specific view controls", "complete chunked speech", "narrated demo controls", "mobile reflow", "125 percent reflow", "200 percent reflow", "12 px minimum meaningful secondary text"],
     "release_attestation": ["clean source commit", "full validation", "receipt-only commit", "v2 receipt verification"],
     "true_extension": ["HM-041 pass", "evidence/extension_e2e.json", "mapped synthetic non-local origin", "operator browser-chrome gestures with automated assertions"],

@@ -99,6 +99,21 @@
     if (!globalThis.chrome?.tabs || !state.tabId) throw new Error("No active website tab is available.");
     return chrome.tabs.sendMessage(state.tabId, message);
   };
+  const resetHighlightedSourceButton = () => {
+    if (state.highlightedSourceButton) {
+      text(
+        state.highlightedSourceButton,
+        state.highlightedSourceButton.dataset.defaultLabel || "Show on original page ↗",
+      );
+      if (state.highlightedSourceButton.dataset.defaultAriaLabel) {
+        state.highlightedSourceButton.setAttribute(
+          "aria-label",
+          state.highlightedSourceButton.dataset.defaultAriaLabel,
+        );
+      }
+    }
+    state.highlightedSourceButton = null;
+  };
 
   const SCOPE_KEYS = ["controls_checked", "controls_left_out", "main_areas_seen", "region_candidates_considered", "regions_checked"];
   const isCountOnlyScope = (scope) => {
@@ -222,23 +237,63 @@
       meta.append(make("span", step.required ? "required-tag" : "optional-tag", step.required ? "Required" : "Optional"));
       if (["medium", "high", "blocked"].includes(step.risk)) meta.append(make("span", "risk-tag", importanceLabel(step.risk)));
       card.append(meta, make("h3", "", step.title), make("p", "", step.prompt));
+      if (Array.isArray(step.choices) && step.choices.length) {
+        const choices = make("ul", "choice-list");
+        step.choices.forEach((choice) => {
+          const required = choice?.metadata?.required === true ? " — required" : "";
+          const choiceLabel = `${choice?.label || "Choice"}${required}`;
+          const item = make("li", "choice-item");
+          item.append(make("span", "choice-label", choiceLabel));
+          const choiceSelector = choice?.metadata?.source_selector;
+          if (typeof choiceSelector === "string" && choiceSelector) {
+            const showChoice = make("button", "choice-source-button", "Show on page");
+            showChoice.type = "button";
+            showChoice.dataset.defaultLabel = "Show on page";
+            showChoice.dataset.defaultAriaLabel = `Show ${choice?.label || "choice"} on original page`;
+            showChoice.setAttribute("aria-label", showChoice.dataset.defaultAriaLabel);
+            showChoice.addEventListener("click", async () => {
+              try {
+                if (state.highlightedSourceButton === showChoice) {
+                  const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" });
+                  if (cleared?.ok) {
+                    resetHighlightedSourceButton();
+                    setStatus("The highlight was removed from the original page.");
+                    return;
+                  }
+                }
+                const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: choiceSelector });
+                if (response?.ok) {
+                  resetHighlightedSourceButton();
+                  text(showChoice, "Remove highlight");
+                  showChoice.setAttribute("aria-label", `Remove the highlight from ${choice?.label || "this choice"}`);
+                  state.highlightedSourceButton = showChoice;
+                  setStatus("The matching choice is highlighted on the original page.");
+                } else setStatus(response?.reason || "The matching choice could not be highlighted.");
+              } catch { setStatus("The matching choice could not be highlighted.", "error"); }
+            });
+            item.append(showChoice);
+          }
+          choices.append(item);
+        });
+        card.append(choices);
+      }
       if (step.consequence) card.append(make("p", "consequence", step.consequence));
       const source = make("button", "source-button", "Show on original page ↗");
       source.type = "button";
+      source.dataset.defaultLabel = "Show on original page ↗";
       source.addEventListener("click", async () => {
         try {
           if (state.highlightedSourceButton === source) {
             const cleared = await sendToTab({ type: "HM_CLEAR_HIGHLIGHT" });
             if (cleared?.ok) {
-              text(source, "Show on original page ↗");
-              state.highlightedSourceButton = null;
+              resetHighlightedSourceButton();
               setStatus("The highlight was removed from the original page.");
               return;
             }
           }
           const response = await sendToTab({ type: "HM_HIGHLIGHT", selector: step.metadata?.source_selector });
           if (response?.ok) {
-            if (state.highlightedSourceButton) text(state.highlightedSourceButton, "Show on original page ↗");
+            resetHighlightedSourceButton();
             text(source, "Remove highlight");
             state.highlightedSourceButton = source;
             setStatus("The matching item is highlighted on the original page.");
@@ -322,6 +377,8 @@
         unsupported_shadow_controls: "Part of this task is inside a page section Human Mode cannot check safely yet. Human Mode stopped before reading the task. Nothing was sent.",
         ambiguous_label_reference: "One page item points to more than one label. Human Mode stopped so it would not guess. Nothing was sent.",
         ambiguous_task_buttons: "More than one website button has the same name. Human Mode stopped so it would not guess. Nothing was sent.",
+        ambiguous_control_identity: "Two page items look the same, so Human Mode cannot keep a safe link to each one. Human Mode stopped before reading the task. Nothing was sent.",
+        ambiguous_control_group: "These choices contain more than one question. Human Mode stopped so it would not mix them together. Nothing was sent.",
         task_region_too_large: "This task has too many page items to check safely at once. Human Mode stopped before reading it. Nothing was sent.",
         source_link_too_deep: "One page item could not be matched safely. Human Mode stopped before reading the task. Nothing was sent.",
       })[response?.code] || "Human Mode could not read this page safely. Nothing was sent.";

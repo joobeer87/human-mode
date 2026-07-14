@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Composite radio fieldset fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose contact details</h1><form aria-label="Contact details">
+  <fieldset><legend>Contact details</legend>
+    <label for="contactName">Name</label><input id="contactName" value="COMPOSITE_TEXT_VALUE_CANARY">
+    <label><input id="contactEmail" type="radio" name="COMPOSITE_RADIO_NAME_CANARY" value="COMPOSITE_RADIO_VALUE_CANARY"> Email</label>
+    <label><input id="contactPhone" type="radio" name="COMPOSITE_RADIO_NAME_CANARY" value="COMPOSITE_RADIO_CHECKED_CANARY" checked> Phone</label>
+  </fieldset>
+  <button type="button">Review contact details</button>
+</form></main></body></html>

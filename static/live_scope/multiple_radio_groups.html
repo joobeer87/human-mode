@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ambiguous radio groups fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose contact settings</h1><form aria-label="Contact settings">
+  <fieldset><legend>How should the website contact you?</legend>
+    <label><input id="weekdayEmail" type="radio" name="RADIO_NAME_ONE_CANARY" value="RADIO_MULTI_VALUE_CANARY"> Email on weekdays</label>
+    <label><input id="weekdayText" type="radio" name="RADIO_NAME_ONE_CANARY" value="weekday-text"> Text on weekdays</label>
+    <label><input id="weekendEmail" type="radio" name="RADIO_NAME_TWO_CANARY" value="RADIO_MULTI_CHECKED_CANARY" checked> Email on weekends</label>
+    <label><input id="weekendText" type="radio" name="RADIO_NAME_TWO_CANARY" value="weekend-text"> Text on weekends</label>
+  </fieldset>
+  <button type="button">Review contact settings</button>
+</form></main></body></html>
