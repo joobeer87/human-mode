@@ -33,12 +33,17 @@ The tested label means only that Human Mode's read-only checks passed on the sho
 
 ## Install locally
 
+Opening the Human Mode demo does not install this extension. Chrome keeps installation and website access under the reviewer's control.
+
 1. Run Human Mode: `python app.py`.
-2. Open `chrome://extensions` in a Chromium-based browser.
+2. Open `chrome://extensions` in Google Chrome.
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose this `browser_extension/` directory.
-5. Open an `http` or `https` page and select the Human Mode toolbar action.
-6. Press **Make my view**. The browser requests access only to that page's origin; access is absent until the user allows it.
+5. Open Chrome's Extensions menu and pin **Human Mode**.
+6. Open an `http` or `https` page and select the Human Mode toolbar action.
+7. Press **Make my view**. The browser requests access only to that page's origin; access is absent until the user allows it.
+
+On Windows, run `.\scripts\open_extension_review.ps1` from the repository root for read-only readiness checks. Use `-Open` only when you want the helper to open `chrome://extensions` and the extension folder. It does not load the extension, modify a Chrome profile, grant website access, or press browser controls.
 
 The backend defaults to `http://127.0.0.1:8000`. Change it under **Local runtime settings** in the side panel.
 
@@ -57,3 +62,5 @@ The smoke harness executes the production task-area selection, capture, compile,
 `python scripts/extension_e2e.py` launches a fresh headed Playwright Chromium profile, loads this directory as the real unpacked MV3 extension, and maps the synthetic `northstar.test` origin to the local runtime. An operator performs the browser-chrome toolbar, permission, highlight, and removal gestures while the runner verifies the request and result. It is a focused synthetic proof, not an arbitrary-website reliability claim. The retained local screenshots are privacy-safe crops: the highlighted action element and the installed side-panel content only.
 
 `python scripts/approved_live_extension_e2e.py` runs the separate exact-page public journey after repeating the preflight. It requires operator browser-chrome gestures, checks the complete granted-origin set, verifies two forwarded compile responses and two DOM-derived visible renders, proves reversible highlighting of the **To** field, and instruments the source page for zero trusted website actions. Its report retains counts and status only and no public-page screenshot. Run it only against the approved exact page and use `--check-evidence` for a non-interactive evidence check.
+
+Both installed runners use temporary Playwright Chromium profiles and remove those profiles afterward. Their evidence does not mean the extension is installed in the reviewer's normal Chrome profile.

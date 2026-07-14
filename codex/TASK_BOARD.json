@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-14T04:16:04Z",
+  "updated_at": "2026-07-14T04:34:05Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -528,7 +528,7 @@
       "id": "HM-055",
       "title": "Make normal-Chrome extension setup explicit and reviewable",
       "priority": "P0",
-      "status": "ready",
+      "status": "completed",
       "lane": "extension-delivery",
       "parallelizable": false,
       "dependencies": [

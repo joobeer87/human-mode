@@ -164,7 +164,7 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.set_default_timeout(15_000)
     install_speech_stub(page)
     page.goto(base_url, wait_until="networkidle")
-    page.get_by_text("Human Mode ready", exact=True).wait_for()
+    page.get_by_text("Demo ready", exact=True).wait_for()
     assert "Websites already change to fit different screens" in page.locator("body").inner_text()
     assert "Use AI wording" not in page.locator("body").inner_text()
     assert "Built-in wording" not in page.locator("body").inner_text()
@@ -387,10 +387,23 @@ def run_desktop(page: Page, base_url: str, errors: list[str]) -> dict[str, Any]:
     page.locator('[data-view="about"]').click()
     assert page.locator("#controlBar").is_hidden()
     assert "What you came to do stays the same" in page.locator("#aboutView").inner_text()
+    page.locator("#extensionSetupButton").click()
+    page.locator("#extensionSetupDialog").wait_for()
+    setup_text = page.locator("#extensionSetupDialog").inner_text()
+    assert "Opening this demo does not install the browser extension" in setup_text
+    assert "chrome://extensions" in setup_text
+    assert "Developer mode" in setup_text
+    assert "Load unpacked" in setup_text
+    assert "browser_extension" in setup_text
+    assert "pin Human Mode" in setup_text
+    assert "allow only that website" in setup_text
+    assert page.locator("#extensionSetupDialog a").get_attribute("href") == "https://www.bankofcanada.ca/rates/exchange/currency-converter/"
+    page.locator("#extensionSetupDialog").get_by_role("button", name="Done").click()
+    page.locator("#extensionSetupDialog").wait_for(state="hidden")
 
     # The visual timing is a 90-second minimum; narration is allowed to finish instead of being cut off.
     page.goto(f"{base_url}?demoSpeed=0.05", wait_until="networkidle")
-    page.get_by_text("Human Mode ready", exact=True).wait_for()
+    page.get_by_text("Demo ready", exact=True).wait_for()
     page.evaluate("__humanModeSpeechTest.durationMs = 500")
     narration_start = page.evaluate("__humanModeSpeechTest.completed.length")
     cancel_start = page.evaluate("__humanModeSpeechTest.cancelCount")
@@ -471,7 +484,7 @@ def run_zoom_reflow(context: Any, base_url: str, label: str, errors: list[str]) 
     page.set_default_timeout(15_000)
     page.on("pageerror", lambda exc: errors.append(f"{label}-pageerror: {exc}"))
     page.goto(base_url, wait_until="networkidle")
-    expect(page.locator("#serverStatus")).to_have_text("Human Mode ready")
+    expect(page.locator("#serverStatus")).to_have_text("Demo ready")
     page.evaluate("document.body.classList.add('reduce-motion')")
     page.locator("#activateButton").click()
     page.locator('[data-testid="experience-shell"]').wait_for()

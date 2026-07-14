@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T04:16:04Z",
+  "updated_at": "2026-07-14T04:34:05Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -30,6 +30,7 @@
     "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
     "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
     "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_trust_and_badge_on_both_renders",
+    "normal_chrome_reviewer_setup": "pass_explicit_setup_health_gate_and_read_only_helper_manual_install_pending",
     "live_page_trust_labels": "pass_dated_exact_page_full_scope_fingerprint_expiry_untested_and_made_up_fallback",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
   },
@@ -96,6 +97,14 @@
     "extension_static_contract": {
       "status": "pass",
       "script": "scripts/validate_extension.py"
+    },
+    "normal_chrome_reviewer_setup": {
+      "status": "pass_setup_ready",
+      "helper": "scripts/open_extension_review.ps1",
+      "main_app_status": "Demo ready",
+      "side_panel_health_gate": "pass_before_permission_capture_or_compile",
+      "normal_chrome_installation": "pending_user_gesture",
+      "pending_reason": "Chrome requires the reviewer to enable Developer mode, choose Load unpacked, pin the extension, and approve the exact website visibly."
     },
     "true_unpacked_mv3_runtime": {
       "status": "pass_true_unpacked_mv3",

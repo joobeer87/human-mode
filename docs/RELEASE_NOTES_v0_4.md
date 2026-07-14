@@ -2,7 +2,7 @@
 
 ## Delivered
 
-- Installable Chromium Manifest V3 extension.
+- Unpacked Chromium Manifest V3 extension with explicit normal-Chrome setup instructions; opening the demo does not install it.
 - Explicit per-origin permission request on user action; no global content script.
 - Redacted `LivePageSnapshot` contract.
 - Deterministic live-page-to-ActionGraph compiler.
@@ -39,7 +39,7 @@ HM-053 adds a deterministic pre-snapshot scope gate. Data-entry controls need an
 
 ## Honest limitations
 
-The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
+The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. These runs used temporary Playwright Chromium profiles that were removed afterward; they did not install Human Mode in the reviewer's everyday Chrome profile. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
 
 The task-area gate is deterministic protection against page noise, not proof that inferred meaning is correct. HM-046 now proves one dated exact public page only, and every live result remains a draft to check against the original page. Its tested badge expires on July 27, 2026 or sooner if the recorded page structure drifts.
 

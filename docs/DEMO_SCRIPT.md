@@ -119,6 +119,8 @@ Use the Bank of Canada currency converter only after `python scripts/approved_li
 
 The dated installed proof for this choreography is `evidence/approved_live_extension_e2e.json`. Check it with `python scripts/approved_live_extension_e2e.py --check-evidence`; re-run the full operator journey before recording if the page, browser, extension, or local service changed.
 
+Before the recording, install the unpacked extension in the Chrome profile that will be shown. Opening the local demo does not install it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, select `browser_extension/`, then use Chrome's Extensions menu to pin Human Mode. These are visible reviewer actions; do not replace them with command-line extension-loading flags.
+
 1. **Public page, 0–5 s:** open `https://www.bankofcanada.ca/rates/exchange/currency-converter/`. Do not type, change a field, or press **Convert**.
 2. **User launch, 5–10 s:** open Human Mode from the browser toolbar. Say: “Human Mode belongs to the person using the browser.”
 3. **Exact permission, 10–17 s:** press **Make my view**. Pause on the browser request and verify it names `www.bankofcanada.ca` and no other website; then allow it.

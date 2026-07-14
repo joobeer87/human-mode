@@ -84,6 +84,7 @@ def main() -> None:
         "0 website actions used",
         "visible text and labels in one part of the page",
         "tries to find",
+        "View only · Checking local app",
     ):
         require(phrase in panel_html, f"Side panel is missing plain-language contract: {phrase}")
     require("Human Mode finds the information" not in panel_html, "Draft wording must not claim that Human Mode always finds the right information")
@@ -97,6 +98,9 @@ def main() -> None:
         "Reading visible text and labels in one part of the page",
         "0 field values read",
         "0 website actions used",
+        "View only · Local app connected",
+        "View only · Start local app",
+        "Start the local Human Mode app before making this view. Nothing was read.",
     ):
         require(phrase in panel_js, f"Side panel script is missing plain-language contract: {phrase}")
     require(
@@ -146,6 +150,10 @@ def main() -> None:
         require(phrase not in f"{panel_html}\n{panel_js}", f"Side panel exposes technical task-scope wording: {phrase}")
     require("isCountOnlyScope(response.scope)" in panel_js, "Malformed or non-count scope evidence must stop before the API request")
     require("await clearResult()" in panel_js, "A new read must remove stale result and highlight state first")
+    health_gate = panel_js.index("if (!await checkBackend())")
+    stale_clear = panel_js.index("await clearResult()", health_gate)
+    page_capture = panel_js.index("await captureCurrentPage()", stale_clear)
+    require(health_gate < stale_clear < page_capture, "Local app health must be checked before clearing a result or requesting page access")
     require(
         "const alreadyGranted = await chrome.permissions.contains" in panel_js
         and "if (!alreadyGranted)" in panel_js,
@@ -173,6 +181,15 @@ def main() -> None:
         and ".goal-field small{font-size:12px}" in panel_css,
         "The optional marker and visible stage numbers must be at least 12px at default zoom",
     )
+
+    review_helper_path = ROOT / "scripts" / "open_extension_review.ps1"
+    require(review_helper_path.is_file(), "Missing normal-Chrome review helper")
+    review_helper = review_helper_path.read_text(encoding="utf-8")
+    for phrase in ("chrome://extensions", "browser_extension", "Invoke-RestMethod", "Start-Process", "[switch]$Open"):
+        require(phrase in review_helper, f"Normal-Chrome review helper is missing: {phrase}")
+    for forbidden in ("--load-extension", "--user-data-dir", "New-ItemProperty", "Set-ItemProperty", "Remove-ItemProperty", "reg.exe"):
+        require(forbidden.casefold() not in review_helper.casefold(), f"Review helper must not automate browser installation or policy: {forbidden}")
+    require(not re.search(r"[A-Za-z]:\\", review_helper), "Review helper must compute local paths at runtime")
 
     scope_fixtures = ROOT / "static" / "live_scope"
     required_scope_fixtures = {

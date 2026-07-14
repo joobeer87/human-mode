@@ -331,6 +331,7 @@ def main() -> None:
               permissions: { contains: async () => false, request: async () => false },
               scripting: { executeScript: async () => [] }
             };
+            window.fetch = async () => ({ok: true, json: async () => ({status: 'ok'})});
             """
         )
         panel.add_script_tag(content=panel_js)
@@ -477,7 +478,13 @@ def main() -> None:
         panel_flow.evaluate(
             """
             window.__hmMessages = [];
-            window.__hmFetchCount = 0;
+            window.__hmHealthOk = true;
+            window.__hmHealthFetchCount = 0;
+            window.__hmCompileFetchCount = 0;
+            window.__hmPermissionChecks = 0;
+            window.__hmPermissionRequests = 0;
+            window.__hmScriptExecutions = 0;
+            window.__hmCaptureCalls = 0;
             window.__hmCaptureResponse = null;
             window.__hmCompileResult = null;
             window.chrome = {
@@ -489,20 +496,31 @@ def main() -> None:
                 query: async () => [{id: 77, url: 'https://scope.example.test/task'}],
                 sendMessage: async (tabId, message) => {
                   window.__hmMessages.push({tabId, type: message.type});
-                  if (message.type === 'HM_CAPTURE_PAGE') return window.__hmCaptureResponse;
+                  if (message.type === 'HM_CAPTURE_PAGE') {
+                    window.__hmCaptureCalls += 1;
+                    return window.__hmCaptureResponse;
+                  }
                   return {ok: true};
                 }
               },
-              permissions: { contains: async () => true, request: async () => true },
-              scripting: { executeScript: async () => [] }
+              permissions: {
+                contains: async () => { window.__hmPermissionChecks += 1; return true; },
+                request: async () => { window.__hmPermissionRequests += 1; return true; }
+              },
+              scripting: { executeScript: async () => { window.__hmScriptExecutions += 1; return []; } }
             };
-            window.fetch = async () => {
-              window.__hmFetchCount += 1;
+            window.fetch = async (url) => {
+              if (String(url).endsWith('/api/health')) {
+                window.__hmHealthFetchCount += 1;
+                return {ok: window.__hmHealthOk, json: async () => ({status: window.__hmHealthOk ? 'ok' : 'offline'})};
+              }
+              window.__hmCompileFetchCount += 1;
               return {ok: true, json: async () => window.__hmCompileResult};
             };
             """
         )
         panel_flow.add_script_tag(content=panel_js)
+        panel_flow.wait_for_function("document.querySelector('#runtimeStateText')?.textContent === 'View only · Local app connected'")
         panel_flow.evaluate(
             "payload => { window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; }",
             {"capture": capture, "result": result.model_dump(mode="json")},
@@ -525,7 +543,7 @@ def main() -> None:
         assert panel_flow.locator(".source-button").count() == 0
         assert panel_flow.locator("#statusText").inner_text().endswith("Nothing was sent.")
 
-        fetches_before_bad_scope = panel_flow.evaluate("window.__hmFetchCount")
+        fetches_before_bad_scope = panel_flow.evaluate("window.__hmCompileFetchCount")
         panel_flow.evaluate(
             "payload => { window.__hmCaptureResponse = {ok:true, snapshot:payload, scope:{regions_checked:1,controls_checked:2,controls_left_out:0,main_areas_seen:1,region_candidates_considered:1,selector:'#must-not-pass'}}; }",
             snapshot,
@@ -534,7 +552,44 @@ def main() -> None:
         panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
         assert panel_flow.locator("#resultPanel").is_hidden()
         assert panel_flow.locator("#statusText").inner_text() == "Human Mode stopped because the page check was incomplete. Nothing was sent."
-        assert panel_flow.evaluate("window.__hmFetchCount") == fetches_before_bad_scope
+        assert panel_flow.evaluate("window.__hmCompileFetchCount") == fetches_before_bad_scope
+
+        # An unavailable local app must preserve the current result and stop before any page permission or capture work.
+        panel_flow.evaluate(
+            "payload => { window.__hmHealthOk = true; window.__hmCaptureResponse = payload.capture; window.__hmCompileResult = payload.result; }",
+            {"capture": capture, "result": result.model_dump(mode="json")},
+        )
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        protected_result = panel_flow.locator("#resultPanel").inner_text()
+        offline_before = panel_flow.evaluate(
+            """() => ({
+              permissionChecks: __hmPermissionChecks,
+              permissionRequests: __hmPermissionRequests,
+              scriptExecutions: __hmScriptExecutions,
+              captureCalls: __hmCaptureCalls,
+              compileFetches: __hmCompileFetchCount,
+            })"""
+        )
+        panel_flow.evaluate("window.__hmHealthOk = false")
+        panel_flow.locator("#compileButton").click()
+        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+        panel_flow.wait_for_function("document.querySelector('#runtimeStateText')?.textContent === 'View only · Start local app'")
+        assert panel_flow.locator("#resultPanel").is_visible()
+        assert panel_flow.locator("#resultPanel").inner_text() == protected_result
+        assert panel_flow.locator("#runtimeStateText").text_content() == "View only · Start local app"
+        assert panel_flow.locator("#statusText").inner_text() == "Start the local Human Mode app before making this view. Nothing was read."
+        offline_after = panel_flow.evaluate(
+            """() => ({
+              permissionChecks: __hmPermissionChecks,
+              permissionRequests: __hmPermissionRequests,
+              scriptExecutions: __hmScriptExecutions,
+              captureCalls: __hmCaptureCalls,
+              compileFetches: __hmCompileFetchCount,
+            })"""
+        )
+        assert offline_after == offline_before
         panel_flow.close()
         browser.close()
 
@@ -553,6 +608,7 @@ def main() -> None:
         "source_highlight_evidence": "privacy_safe_button_crop_only",
         "raw_page_values_retained_in_screenshots": False,
         "sidepanel_rendering": "pass",
+        "offline_backend_stops_before_permission_or_capture": "pass",
         "task_region_selection": "pass_one_clear_labelled_main_region",
         "scope_report": "pass_extension_side_counts_only",
         "page_chrome_links_inert_zero_size": "excluded",

@@ -133,12 +133,18 @@ python app.py
 
 ## Install the browser extension
 
+Opening the local demo does not install the browser extension. Chrome keeps installation and website access under your control.
+
 1. Start the local Human Mode application.
-2. Open `chrome://extensions` in an unrestricted Chromium-based browser.
+2. Open `chrome://extensions` in Google Chrome.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select `browser_extension/`.
-5. Open an `http` or `https` page.
-6. Select the Human Mode toolbar action and press **Make my view**.
+5. Open Chrome's Extensions menu and pin **Human Mode**.
+6. Open an `http` or `https` page.
+7. Select the Human Mode toolbar action and press **Make my view**.
+8. Approve access only to the website named by Chrome.
+
+On Windows, `.\scripts\open_extension_review.ps1` checks the local app, Chrome, and extension folder without changing anything. Add `-Open` to open Chrome's extensions page and the extension folder; the reviewer still performs every installation and permission step.
 
 Arbitrary-site origin access is optional and requested only for the active site when the user presses compile. The fixed host permissions cover only the local compiler.
 
@@ -159,7 +165,7 @@ The default suite checks:
 7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
 8. The full inherited browser journey when the environment permits localhost navigation.
 
-The focused browser harness executes the production extension scripts without installing the extension. Separate installed-extension evidence covers the toolbar, exact-site permission, side panel, source highlight, and Trust view on one dated exact public page. This is not proof that arbitrary websites work.
+The focused browser harness executes the production extension scripts without installing the extension. Separate installed-extension evidence uses temporary Playwright Chromium profiles that are deleted after the test. It covers the toolbar, exact-site permission, side panel, source highlight, and Trust view on one dated exact public page, but it does not install Human Mode in an everyday Chrome profile and is not proof that arbitrary websites work.
 
 Public releases also use an index-bound scan, a non-writing generated-artifact check, and a two-commit source/attestation workflow. See [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
 

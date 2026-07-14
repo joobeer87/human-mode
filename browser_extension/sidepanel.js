@@ -1,7 +1,7 @@
 (() => {
   class UserMessage extends Error {}
   const $ = (selector) => document.querySelector(selector);
-  const state = { result: null, scope: null, tabId: null, backend: "http://127.0.0.1:8000", highlightedSourceButton: null };
+  const state = { result: null, scope: null, tabId: null, backend: "http://127.0.0.1:8000", backendConnected: null, highlightedSourceButton: null };
   const elements = {
     compile: $("#compileButton"), status: $("#statusText"), empty: $("#emptyStage"), result: $("#resultPanel"),
     goal: $("#goalInput"), backend: $("#backendInput"), saveBackend: $("#saveBackendButton"),
@@ -9,6 +9,7 @@
     trustNote: $("#trustNote"),
     verified: $("#verifiedPill"), proof: $("#proofStrip"), steps: $("#stepList"),
     warningBox: $("#warningBox"), warnings: $("#warningList"),
+    runtime: $("#runtimeState"), runtimeText: $("#runtimeStateText"),
   };
 
   const text = (node, value) => { if (node) node.textContent = value; };
@@ -16,6 +17,32 @@
   const setStatus = (message, tone = "neutral") => {
     text(elements.status, message);
     if (elements.status) elements.status.dataset.tone = tone;
+  };
+  const setRuntimeState = (connection) => {
+    const messages = {
+      checking: "View only · Checking local app",
+      connected: "View only · Local app connected",
+      offline: "View only · Start local app",
+    };
+    state.backendConnected = connection === "connected" ? true : connection === "offline" ? false : null;
+    if (elements.runtime) elements.runtime.dataset.connection = connection;
+    text(elements.runtimeText, messages[connection] || messages.checking);
+  };
+  const checkBackend = async () => {
+    setRuntimeState("checking");
+    try {
+      const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/health`, {
+        method: "GET",
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Local app unavailable");
+      setRuntimeState("connected");
+      return true;
+    } catch {
+      setRuntimeState("offline");
+      return false;
+    }
   };
   const hostFrom = (url) => { try { return new URL(url).host; } catch { return "Original website"; } };
   const itemCount = (count, other = false) => `${count} ${other ? "other " : ""}page ${count === 1 ? "item" : "items"}`;
@@ -305,9 +332,13 @@
 
   const compile = async () => {
     elements.compile.disabled = true;
-    await clearResult();
-    setStatus("Reading visible text and labels in one part of the page…");
     try {
+      if (!await checkBackend()) {
+        setStatus("Start the local Human Mode app before making this view. Nothing was read.", "error");
+        return;
+      }
+      await clearResult();
+      setStatus("Reading visible text and labels in one part of the page…");
       const { snapshot, scope } = await captureCurrentPage();
       setStatus("Checking each item against the page…");
       const response = await fetch(`${state.backend.replace(/\/$/, "")}/api/live/compile`, {
@@ -342,7 +373,8 @@
       state.backend = candidate;
       if (globalThis.chrome?.storage?.local) await chrome.storage.local.set({ humanModeBackend: candidate });
       else localStorage.setItem("humanModeBackend", candidate);
-      setStatus("Human Mode service address saved.", "success");
+      const connected = await checkBackend();
+      setStatus(connected ? "Local app address saved and connected." : "Local app address saved, but the app is not available.", connected ? "success" : "error");
     } catch { setStatus("Enter a valid http or https service address.", "error"); }
   };
 
@@ -365,6 +397,6 @@
     if (state.result) setStatus("View changed. Choose Make my view again to update this page.");
   }));
 
-  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, isCountOnlyScope, trustLabelFor, trustNoteFor, matchesTestedPageFingerprint });
-  loadBackend().then(preview);
+  window.HumanModePanel = Object.freeze({ renderResult, setStatus, clearResult, checkBackend, isCountOnlyScope, trustLabelFor, trustNoteFor, matchesTestedPageFingerprint });
+  loadBackend().then(async () => { await checkBackend(); await preview(); });
 })();

@@ -184,6 +184,7 @@ def main() -> None:
         "showcaseButton", "demoDirector", "directorProgress", "stageCaption",
         "evidenceRibbon", "evidenceLabel", "modeTransition", "controlBar", "directorMute",
         "picturePathSetupDialog", "childRequestDialog", "startPicturePathButton",
+        "extensionSetupButton", "extensionSetupDialog",
     }
     missing = [item for item in sorted(required) if f'id="{item}"' not in index]
     if missing:
@@ -234,6 +235,13 @@ def main() -> None:
             raise AssertionError(f"missing complete narration contract: {speech_contract}")
     if "About 90 seconds" not in index:
         raise AssertionError("guided demo must not promise an exact duration by cutting narration")
+    for setup_phrase in (
+        "Opening this demo does not install the browser extension",
+        "chrome://extensions", "Developer mode", "Load unpacked", "browser_extension",
+        "pin <strong>Human Mode</strong>", "allow only that website",
+    ):
+        if setup_phrase not in index:
+            raise AssertionError(f"missing normal-Chrome setup wording: {setup_phrase}")
     if "--public-small:12px" not in css or "--public-body:14px" not in css:
         raise AssertionError("missing readable public type scale")
     validate_readable_selectors(

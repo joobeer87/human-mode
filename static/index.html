@@ -130,6 +130,7 @@
           <span class="eyebrow">One task, shown in different ways</span>
           <h1>Websites already change to fit different screens. <em>Human Mode helps them fit different people.</em></h1>
           <p>Human Mode can show the same website task in different ways. It does not guess why someone wants help, and it cannot use website buttons on its own.</p>
+          <button class="secondary-button extension-setup-button" id="extensionSetupButton" type="button">Set up the Chrome extension</button>
         </div>
         <div class="platform-principles">
           <article><span>01</span><h2>Controlled by you</h2><p>You choose how the page is shown. In this demo, the sample website receives no preferences.</p></article>
@@ -171,6 +172,24 @@
     <div class="form-grid"><label>Language<select id="passportLanguage"><option value="en-CA">English (Canada)</option><option value="fr-CA">Français (Canada)</option></select></label><label>How much detail<select id="passportDensity"><option value="low">Brief</option><option value="standard">Standard</option></select></label><label>Steps visible<select id="passportSteps"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select></label><label>Before important actions<select id="passportConfirmation"><option value="explicit">Always ask me clearly</option><option value="standard">Use normal checks</option></select></label></div>
     <div class="toggle-list"><label><input id="passportAudio" type="checkbox"> Spoken instructions</label><label><input id="passportSymbols" type="checkbox"> Picture and symbol support</label><label><input id="passportShare" type="checkbox"> Allow help with one question</label><label><input id="passportMotion" type="checkbox"> Reduce motion</label></div>
     <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="savePassportButton" value="default">Use these preferences</button></footer>
+  </form>
+</dialog>
+
+<dialog id="extensionSetupDialog" class="dialog wide-dialog">
+  <form method="dialog">
+    <header class="dialog-header"><div><div class="eyebrow">One-time Chrome setup</div><h2>Put Human Mode in your browser</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></header>
+    <p class="dialog-intro"><strong>Opening this demo does not install the browser extension.</strong> Chrome keeps installation and website access under your control.</p>
+    <ol class="extension-setup-steps">
+      <li>Start Human Mode and leave the local app running.</li>
+      <li>Open <code>chrome://extensions</code> in Chrome.</li>
+      <li>Turn on <strong>Developer mode</strong>, then choose <strong>Load unpacked</strong>.</li>
+      <li>Choose the <code>browser_extension</code> folder in this project.</li>
+      <li>Open Chrome's Extensions menu and pin <strong>Human Mode</strong>.</li>
+      <li>Open the exact <a href="https://www.bankofcanada.ca/rates/exchange/currency-converter/" target="_blank" rel="noreferrer">Bank of Canada currency converter</a>.</li>
+      <li>Open Human Mode, choose <strong>Make my view</strong>, and allow only that website.</li>
+    </ol>
+    <div class="scope-box"><span class="scope-icon" aria-hidden="true">✓</span><div><strong>You stay in control</strong><p>The extension remains view only. It cannot type, click, submit, buy, or send anything.</p></div></div>
+    <footer class="dialog-footer"><button class="primary-button" value="cancel">Done</button></footer>
   </form>
 </dialog>
 

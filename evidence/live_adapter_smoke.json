@@ -13,6 +13,7 @@
   "source_highlight_evidence": "privacy_safe_button_crop_only",
   "raw_page_values_retained_in_screenshots": false,
   "sidepanel_rendering": "pass",
+  "offline_backend_stops_before_permission_or_capture": "pass",
   "task_region_selection": "pass_one_clear_labelled_main_region",
   "scope_report": "pass_extension_side_counts_only",
   "page_chrome_links_inert_zero_size": "excluded",

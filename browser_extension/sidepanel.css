@@ -17,3 +17,5 @@
 .scope-summary{margin:10px 0 0!important;padding:9px 10px;border-radius:10px;background:#e9eee9;color:var(--forest)!important;font-size:13px!important;font-weight:750}
 .trust-note{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
 .goal-field small{font-size:12px}
+.runtime-state[data-connection="checking"] .pulse{background:var(--sun);box-shadow:0 0 0 4px rgba(239,189,85,.18)}
+.runtime-state[data-connection="offline"]{color:var(--danger)}.runtime-state[data-connection="offline"] .pulse{background:var(--danger);box-shadow:0 0 0 4px rgba(164,73,54,.14)}
