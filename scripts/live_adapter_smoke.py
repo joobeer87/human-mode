@@ -8,12 +8,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from fastapi.testclient import TestClient
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from playwright.sync_api import sync_playwright
 
+from human_mode.api import app
 from human_mode.live_adapter import compile_live_page
 from human_mode.live_models import LiveCompileRequest, LivePageSnapshot
 from human_mode.models import Mode
@@ -21,6 +24,27 @@ from human_mode.models import Mode
 SCREENSHOTS = ROOT / "evidence" / "screenshots"
 REPORT = ROOT / "evidence" / "live_adapter_smoke.json"
 SCOPE_FIXTURES = ROOT / "static" / "live_scope"
+ADVERSARIAL_CANARIES = (
+    "OUTSIDE_SCOPE_CANARY",
+    "SHADOW_VALUE_CANARY",
+    "HIDDEN_TYPE_CANARY",
+    "DISPLAY_NONE_CANARY",
+    "VISIBILITY_HIDDEN_CANARY",
+    "OPACITY_ZERO_CANARY",
+    "ZERO_SIZE_CANARY",
+    "RADIO_VALUE_CANARY",
+    "RADIO_CHECKED_CANARY",
+)
+BROWSER_ERROR_CATEGORIES = (
+    "source_console",
+    "source_page",
+    "fixture_console",
+    "fixture_page",
+    "panel_console",
+    "panel_page",
+    "panel_flow_console",
+    "panel_flow_page",
+)
 
 
 def browser_path(playwright: Any) -> str:
@@ -40,10 +64,60 @@ def browser_path(playwright: Any) -> str:
     raise RuntimeError("No Chromium executable is available for the serverless browser harness")
 
 
-def open_capture_fixture(browser: Any, path: Path, content_js: str, errors: list[str]) -> Any:
+def record_browser_error(counts: dict[str, int], category: str) -> None:
+    counts[category] += 1
+
+
+def watch_browser_errors(page: Any, counts: dict[str, int], category: str) -> None:
+    page.on("pageerror", lambda _error: record_browser_error(counts, f"{category}_page"))
+    page.on(
+        "console",
+        lambda message: record_browser_error(counts, f"{category}_console") if message.type == "error" else None,
+    )
+
+
+def assert_canaries_absent(canaries: tuple[str, ...], *surfaces: object) -> None:
+    for surface in surfaces:
+        serialized = surface if isinstance(surface, str) else json.dumps(surface, ensure_ascii=False, sort_keys=True)
+        for canary in canaries:
+            assert canary not in serialized
+
+
+def assert_canaries_absent_from_files(canaries: tuple[str, ...], paths: tuple[Path, ...]) -> None:
+    for path in paths:
+        payload = path.read_bytes()
+        for canary in canaries:
+            assert canary.encode("utf-8") not in payload
+
+
+def assert_read_only_source_linked(result: dict[str, Any]) -> None:
+    assert result["read_only"] is True
+    assert result["verification"]["passed"] is True
+    assert result["steps"]
+    for step in result["steps"]:
+        assert step["action_id"] is None
+        assert step["metadata"]["read_only"] is True
+        assert step["source_node_ids"]
+        assert step["source_refs"]
+        assert step["metadata"]["source_selector"] == step["source_refs"][0]["locator"]
+
+
+def compile_fixture_through_api(client: TestClient, snapshot: dict[str, Any], goal: str) -> dict[str, Any]:
+    response = client.post(
+        "/api/live/compile",
+        json={"page": snapshot, "mode": "clearstep", "user_goal": goal, "prefer_live_ai": False},
+    )
+    assert response.status_code == 200
+    assert_canaries_absent(ADVERSARIAL_CANARIES, response.text)
+    result = response.json()
+    assert_read_only_source_linked(result)
+    assert_canaries_absent(ADVERSARIAL_CANARIES, result)
+    return result
+
+
+def open_capture_fixture(browser: Any, path: Path, content_js: str, browser_errors: dict[str, int]) -> Any:
     page = browser.new_page(viewport={"width": 1000, "height": 800}, device_scale_factor=1)
-    page.on("pageerror", lambda exc: errors.append(f"{path.name}-pageerror: {exc}"))
-    page.on("console", lambda msg: errors.append(f"{path.name}-console-error: {msg.text}") if msg.type == "error" else None)
+    watch_browser_errors(page, browser_errors, "fixture")
     page.set_content(path.read_text(encoding="utf-8"), wait_until="load")
     page.evaluate(
         """
@@ -70,7 +144,7 @@ def safe_fixture_snapshot(capture: dict[str, Any], source_url: str) -> dict[str,
 
 def main() -> None:
     SCREENSHOTS.mkdir(parents=True, exist_ok=True)
-    errors: list[str] = []
+    browser_errors = {category: 0 for category in BROWSER_ERROR_CATEGORIES}
     html = (ROOT / "static" / "live_application.html").read_text(encoding="utf-8")
     sidepanel_html = (ROOT / "browser_extension" / "sidepanel.html").read_text(encoding="utf-8")
     sidepanel_html = re.sub(r"\s*<link[^>]+sidepanel\.css[^>]*>", "", sidepanel_html)
@@ -79,15 +153,14 @@ def main() -> None:
     content_js = (ROOT / "browser_extension" / "content.js").read_text(encoding="utf-8")
     panel_js = (ROOT / "browser_extension" / "sidepanel.js").read_text(encoding="utf-8")
 
-    with sync_playwright() as playwright:
+    with TestClient(app) as api_client, sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             executable_path=browser_path(playwright),
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"],
         )
         page = browser.new_page(viewport={"width": 1440, "height": 980}, device_scale_factor=1)
-        page.on("pageerror", lambda exc: errors.append(f"source-pageerror: {exc}"))
-        page.on("console", lambda msg: errors.append(f"source-console-error: {msg.text}") if msg.type == "error" else None)
+        watch_browser_errors(page, browser_errors, "source")
         page.set_content(html, wait_until="load")
         page.evaluate(
             """
@@ -140,7 +213,7 @@ def main() -> None:
         assert all(step.action_id is None for step in result.steps)
         assert "This is a draft based on the page. Check every step against the original website." in result.warnings
 
-        nav_page = open_capture_fixture(browser, SCOPE_FIXTURES / "nav_heavy.html", content_js, errors)
+        nav_page = open_capture_fixture(browser, SCOPE_FIXTURES / "nav_heavy.html", content_js, browser_errors)
         nav_capture: dict[str, Any] = nav_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         nav_snapshot = safe_fixture_snapshot(nav_capture, "https://scope.example.test/workshop")
         nav_ids = {element["element_id"] for element in nav_snapshot["elements"]}
@@ -160,7 +233,7 @@ def main() -> None:
             "query-canary",
         ):
             assert canary not in nav_serialized
-        assert nav_snapshot["privacy"]["hidden_controls_omitted"] == 1
+        assert nav_snapshot["privacy"]["hidden_controls_omitted"] == 4
         assert nav_snapshot["privacy"]["password_controls_omitted"] == 1
         nav_result = compile_live_page(LiveCompileRequest(
             page=LivePageSnapshot.model_validate(nav_snapshot),
@@ -186,28 +259,140 @@ def main() -> None:
             "unlabelled_control.html": "unnamed_task_controls",
             "oversized_region.html": "task_region_too_large",
             "option_label_canary.html": "unnamed_task_controls",
+            "duplicate_aria_ids.html": "ambiguous_label_reference",
+            "open_shadow_control.html": "unsupported_shadow_controls",
+            "duplicate_buttons.html": "ambiguous_task_buttons",
         }
         for fixture_name, failure_code in expected_failures.items():
-            fixture_page = open_capture_fixture(browser, SCOPE_FIXTURES / fixture_name, content_js, errors)
+            fixture_page = open_capture_fixture(browser, SCOPE_FIXTURES / fixture_name, content_js, browser_errors)
             failure = fixture_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
             assert failure == {"ok": False, "code": failure_code}
             assert "OPTION_TEXT_MUST_NOT_BECOME_A_LABEL" not in json.dumps(failure)
+            assert_canaries_absent(ADVERSARIAL_CANARIES, failure)
             fixture_page.close()
 
-        group_page = open_capture_fixture(browser, SCOPE_FIXTURES / "smallest_group.html", content_js, errors)
+        adversarial_panel_results: list[dict[str, Any]] = []
+
+        hidden_styles_page = open_capture_fixture(
+            browser, SCOPE_FIXTURES / "hidden_styles.html", content_js, browser_errors
+        )
+        hidden_styles_capture: dict[str, Any] = hidden_styles_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        hidden_styles_snapshot = safe_fixture_snapshot(
+            hidden_styles_capture, "https://scope.example.test/booking"
+        )
+        assert hidden_styles_capture["scope"]["controls_checked"] == 2
+        assert hidden_styles_snapshot["privacy"]["hidden_controls_omitted"] == 5
+        assert_canaries_absent(ADVERSARIAL_CANARIES, hidden_styles_capture, hidden_styles_snapshot)
+        hidden_styles_result = compile_fixture_through_api(
+            api_client, hidden_styles_snapshot, "Check a booking"
+        )
+        adversarial_panel_results.append(hidden_styles_result)
+        hidden_styles_page.close()
+
+        unrelated_shadow_page = open_capture_fixture(
+            browser, SCOPE_FIXTURES / "unrelated_shadow_control.html", content_js, browser_errors
+        )
+        unrelated_shadow_capture: dict[str, Any] = unrelated_shadow_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        unrelated_shadow_snapshot = safe_fixture_snapshot(
+            unrelated_shadow_capture, "https://scope.example.test/library-card"
+        )
+        assert unrelated_shadow_capture["scope"]["controls_checked"] == 2
+        assert all(
+            element["label"] != "Unrelated page widget"
+            for element in unrelated_shadow_snapshot["elements"]
+        )
+        unrelated_shadow_result = compile_fixture_through_api(
+            api_client, unrelated_shadow_snapshot, "Check a library card"
+        )
+        adversarial_panel_results.append(unrelated_shadow_result)
+        unrelated_shadow_page.close()
+
+        dynamic_page = open_capture_fixture(
+            browser, SCOPE_FIXTURES / "dynamic_required.html", content_js, browser_errors
+        )
+        dynamic_before_capture: dict[str, Any] = dynamic_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        dynamic_before_snapshot = safe_fixture_snapshot(
+            dynamic_before_capture, "https://scope.example.test/notice"
+        )
+        dynamic_before = next(
+            element for element in dynamic_before_snapshot["elements"] if element["element_id"] == "noticeDate"
+        )
+        dynamic_before_code = next(
+            element for element in dynamic_before_snapshot["elements"] if element["element_id"] == "noticeCode"
+        )
+        assert dynamic_before["required"] is False
+        assert dynamic_before_code["required"] is False
+        dynamic_before_result = compile_fixture_through_api(
+            api_client, dynamic_before_snapshot, "Update a notice"
+        )
+        dynamic_page.evaluate("window.setNoticeDateRequired(true)")
+        dynamic_after_capture: dict[str, Any] = dynamic_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        dynamic_after_snapshot = safe_fixture_snapshot(
+            dynamic_after_capture, "https://scope.example.test/notice"
+        )
+        dynamic_after = next(
+            element for element in dynamic_after_snapshot["elements"] if element["element_id"] == "noticeDate"
+        )
+        dynamic_after_code = next(
+            element for element in dynamic_after_snapshot["elements"] if element["element_id"] == "noticeCode"
+        )
+        assert dynamic_after["required"] is True
+        assert dynamic_after_code["required"] is True
+        dynamic_after_result = compile_fixture_through_api(
+            api_client, dynamic_after_snapshot, "Update a notice"
+        )
+        assert_canaries_absent(
+            ADVERSARIAL_CANARIES,
+            dynamic_before_capture,
+            dynamic_before_result,
+            dynamic_after_capture,
+            dynamic_after_result,
+        )
+        adversarial_panel_results.extend((dynamic_before_result, dynamic_after_result))
+        dynamic_page.close()
+
+        radio_page = open_capture_fixture(
+            browser, SCOPE_FIXTURES / "radio_group.html", content_js, browser_errors
+        )
+        radio_capture: dict[str, Any] = radio_page.evaluate(
+            "window.__HumanModeLiveTest.captureTaskRegion()"
+        )
+        radio_snapshot = safe_fixture_snapshot(radio_capture, "https://scope.example.test/reminder")
+        radio_elements = [element for element in radio_snapshot["elements"] if element["input_type"] == "radio"]
+        assert len(radio_elements) == 3
+        assert all("value" not in element and "checked" not in element for element in radio_snapshot["elements"])
+        assert_canaries_absent(ADVERSARIAL_CANARIES, radio_capture, radio_snapshot)
+        radio_result = compile_fixture_through_api(api_client, radio_snapshot, "Choose a reminder")
+        assert radio_result["extraction"]["required_controls"] == 1
+        assert (
+            "This page has related choices. This version shows each choice separately, so check the original group before choosing."
+            in radio_result["warnings"]
+        )
+        adversarial_panel_results.append(radio_result)
+        radio_page.close()
+
+        group_page = open_capture_fixture(browser, SCOPE_FIXTURES / "smallest_group.html", content_js, browser_errors)
         group_capture: dict[str, Any] = group_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         group_snapshot = safe_fixture_snapshot(group_capture, "https://scope.example.test/contact")
         assert [element["element_id"] for element in group_snapshot["elements"]] == ["phoneChoice"]
         assert group_capture["scope"]["controls_left_out"] == 1
         group_page.close()
 
-        role_form_page = open_capture_fixture(browser, SCOPE_FIXTURES / "role_form.html", content_js, errors)
+        role_form_page = open_capture_fixture(browser, SCOPE_FIXTURES / "role_form.html", content_js, browser_errors)
         role_form_capture: dict[str, Any] = role_form_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         role_form_snapshot = safe_fixture_snapshot(role_form_capture, "https://scope.example.test/library")
         assert {element["element_id"] for element in role_form_snapshot["elements"]} == {"postalCode", "element-2"}
         role_form_page.close()
 
-        deep_page = open_capture_fixture(browser, SCOPE_FIXTURES / "deep_source.html", content_js, errors)
+        deep_page = open_capture_fixture(browser, SCOPE_FIXTURES / "deep_source.html", content_js, browser_errors)
         deep_capture: dict[str, Any] = deep_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         deep_snapshot = safe_fixture_snapshot(deep_capture, "https://scope.example.test/deep")
         deep_control = deep_snapshot["elements"][0]
@@ -219,7 +404,7 @@ def main() -> None:
         deep_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
         deep_page.close()
 
-        ownership_page = open_capture_fixture(browser, SCOPE_FIXTURES / "form_ownership.html", content_js, errors)
+        ownership_page = open_capture_fixture(browser, SCOPE_FIXTURES / "form_ownership.html", content_js, browser_errors)
         ownership_capture: dict[str, Any] = ownership_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         ownership_snapshot = safe_fixture_snapshot(ownership_capture, "https://scope.example.test/service-date")
         ownership_ids = {element["element_id"] for element in ownership_snapshot["elements"]}
@@ -237,7 +422,7 @@ def main() -> None:
         assert ownership_result.extraction.required_controls == 2
         ownership_page.close()
 
-        duplicate_page = open_capture_fixture(browser, SCOPE_FIXTURES / "duplicate_id.html", content_js, errors)
+        duplicate_page = open_capture_fixture(browser, SCOPE_FIXTURES / "duplicate_id.html", content_js, browser_errors)
         duplicate_capture: dict[str, Any] = duplicate_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         duplicate_snapshot = safe_fixture_snapshot(duplicate_capture, "https://scope.example.test/duplicate")
         duplicate_control = next(element for element in duplicate_snapshot["elements"] if element["label"] == "Request number")
@@ -252,7 +437,7 @@ def main() -> None:
         assert duplicate_page.locator("header #sharedControl.human-mode-live-highlight").count() == 0
         duplicate_page.close()
 
-        aria_page = open_capture_fixture(browser, SCOPE_FIXTURES / "aria_label_region.html", content_js, errors)
+        aria_page = open_capture_fixture(browser, SCOPE_FIXTURES / "aria_label_region.html", content_js, browser_errors)
         aria_capture: dict[str, Any] = aria_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         aria_snapshot = safe_fixture_snapshot(aria_capture, "https://scope.example.test/housing")
         assert aria_snapshot["headings"][0] == {
@@ -269,7 +454,7 @@ def main() -> None:
         assert aria_result.goal == "Apply for a housing benefit"
         aria_page.close()
 
-        hidden_text_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hidden_text_canary.html", content_js, errors)
+        hidden_text_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hidden_text_canary.html", content_js, browser_errors)
         hidden_text_capture: dict[str, Any] = hidden_text_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         hidden_text_snapshot = safe_fixture_snapshot(hidden_text_capture, "https://scope.example.test/hidden-text")
         hidden_text_serialized = json.dumps(hidden_text_snapshot)
@@ -283,7 +468,7 @@ def main() -> None:
         assert next(element for element in hidden_text_snapshot["elements"] if element["element_id"] == "visibleField")["label"] == "Visible label"
         hidden_text_page.close()
 
-        heading_limit_page = open_capture_fixture(browser, SCOPE_FIXTURES / "heading_limit.html", content_js, errors)
+        heading_limit_page = open_capture_fixture(browser, SCOPE_FIXTURES / "heading_limit.html", content_js, browser_errors)
         heading_limit_capture: dict[str, Any] = heading_limit_page.evaluate("window.__HumanModeLiveTest.captureTaskRegion()")
         heading_limit_snapshot = safe_fixture_snapshot(heading_limit_capture, "https://scope.example.test/headings")
         assert len(heading_limit_snapshot["headings"]) == 40
@@ -291,7 +476,7 @@ def main() -> None:
         LivePageSnapshot.model_validate(heading_limit_snapshot)
         heading_limit_page.close()
 
-        hostile_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hostile_highlight.html", content_js, errors)
+        hostile_page = open_capture_fixture(browser, SCOPE_FIXTURES / "hostile_highlight.html", content_js, browser_errors)
         assert hostile_page.locator("#human-mode-live-highlight-style").count() == 1
         assert hostile_page.locator("#pageOwnedHighlight.human-mode-live-highlight[data-human-mode-live-highlight-owned]").count() == 1
         hostile_page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
@@ -319,8 +504,7 @@ def main() -> None:
         page.evaluate("window.__HumanModeLiveTest.clearHighlight()")
 
         panel = browser.new_page(viewport={"width": 430, "height": 980}, device_scale_factor=1)
-        panel.on("pageerror", lambda exc: errors.append(f"panel-pageerror: {exc}"))
-        panel.on("console", lambda msg: errors.append(f"panel-console-error: {msg.text}") if msg.type == "error" else None)
+        watch_browser_errors(panel, browser_errors, "panel")
         panel.set_content(sidepanel_html, wait_until="load")
         panel.add_style_tag(content=css)
         panel.evaluate(
@@ -357,6 +541,13 @@ def main() -> None:
         assert panel.locator("#scopeSummary").inner_text() == "Sample view · no live page was checked"
         sample_label = panel.locator("#verifiedPill").text_content()
         assert sample_label == "Sample view — draft to check", f"unexpected sample trust label: {sample_label!r}"
+        for adversarial_result in adversarial_panel_results:
+            panel.evaluate("result => window.HumanModePanel.renderResult(result)", adversarial_result)
+            assert_canaries_absent(
+                ADVERSARIAL_CANARIES,
+                panel.locator("#resultPanel").inner_text(),
+                panel.locator("body").inner_text(),
+            )
         panel.evaluate(
             """() => {
               window.__hmTestedScope = {
@@ -471,8 +662,7 @@ def main() -> None:
         panel.screenshot(path=str(SCREENSHOTS / "10_live_adapter_panel.png"), full_page=True)
 
         panel_flow = browser.new_page(viewport={"width": 430, "height": 980}, device_scale_factor=1)
-        panel_flow.on("pageerror", lambda exc: errors.append(f"panel-flow-pageerror: {exc}"))
-        panel_flow.on("console", lambda msg: errors.append(f"panel-flow-console-error: {msg.text}") if msg.type == "error" else None)
+        watch_browser_errors(panel_flow, browser_errors, "panel_flow")
         panel_flow.set_content(sidepanel_html, wait_until="load")
         panel_flow.add_style_tag(content=css)
         panel_flow.evaluate(
@@ -535,13 +725,22 @@ def main() -> None:
         assert panel_flow.locator("#resultPanel").is_visible()
         assert panel_flow.evaluate("window.__hmMessages.filter(item => item.type === 'HM_CLEAR_HIGHLIGHT').length") == 1
 
-        panel_flow.evaluate("window.__hmCaptureResponse = {ok:false, code:'ambiguous_task_regions'}")
-        panel_flow.locator("#compileButton").click()
-        panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
-        assert panel_flow.locator("#resultPanel").is_hidden()
-        assert panel_flow.locator("#emptyStage").is_visible()
-        assert panel_flow.locator(".source-button").count() == 0
-        assert panel_flow.locator("#statusText").inner_text().endswith("Nothing was sent.")
+        for failure_code in (
+            "ambiguous_task_regions",
+            "ambiguous_label_reference",
+            "unsupported_shadow_controls",
+            "ambiguous_task_buttons",
+        ):
+            fetches_before_failure = panel_flow.evaluate("window.__hmCompileFetchCount")
+            panel_flow.evaluate("code => { window.__hmCaptureResponse = {ok:false, code}; }", failure_code)
+            panel_flow.locator("#compileButton").click()
+            panel_flow.wait_for_function("!document.querySelector('#compileButton').disabled")
+            assert panel_flow.locator("#resultPanel").is_hidden()
+            assert panel_flow.locator("#emptyStage").is_visible()
+            assert panel_flow.locator(".source-button").count() == 0
+            assert panel_flow.locator("#statusText").inner_text().endswith("Nothing was sent.")
+            assert panel_flow.evaluate("window.__hmCompileFetchCount") == fetches_before_failure
+            assert_canaries_absent(ADVERSARIAL_CANARIES, panel_flow.locator("body").inner_text())
 
         fetches_before_bad_scope = panel_flow.evaluate("window.__hmCompileFetchCount")
         panel_flow.evaluate(
@@ -593,8 +792,14 @@ def main() -> None:
         panel_flow.close()
         browser.close()
 
+    screenshot_paths = (
+        SCREENSHOTS / "09_live_adapter_source_highlight.png",
+        SCREENSHOTS / "10_live_adapter_panel.png",
+    )
+    assert_canaries_absent_from_files(ADVERSARIAL_CANARIES, screenshot_paths)
+    browser_error_total = sum(browser_errors.values())
     report = {
-        "status": "pass" if not errors else "fail",
+        "status": "pass" if browser_error_total == 0 else "fail",
         "adapter_version": "0.4.0",
         "harness": "serverless Chromium set_content execution of production content and side-panel scripts",
         "content_capture": "pass",
@@ -613,6 +818,8 @@ def main() -> None:
         "scope_report": "pass_extension_side_counts_only",
         "page_chrome_links_inert_zero_size": "excluded",
         "ambiguous_unnamed_oversized_regions": "fail_closed",
+        "browser_error_counts": browser_errors,
+        "browser_error_total": browser_error_total,
         "adversarial_scope_fixtures": [
             "nav_heavy_with_header_search",
             "tied_forms",
@@ -629,15 +836,23 @@ def main() -> None:
             "heading_limits",
             "hostile_highlight_ownership",
             "stale_panel_result_and_malformed_scope",
+            "duplicate_aria_label_references",
+            "open_shadow_task_controls",
+            "duplicate_enabled_button_labels",
+            "hidden_control_styles",
+            "dynamic_required_state",
+            "radio_choice_privacy_and_group_warning",
+            "unrelated_shadow_controls_do_not_block",
         ],
         "mv3_unpacked_sideload_runtime": "not_run",
         "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",
         "screenshots": ["09_live_adapter_source_highlight.png", "10_live_adapter_panel.png"],
-        "errors": errors,
+        "errors": [] if browser_error_total == 0 else ["browser_error_count_nonzero"],
     }
+    assert_canaries_absent(ADVERSARIAL_CANARIES, report)
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if errors:
-        raise AssertionError("; ".join(errors))
+    if browser_error_total:
+        raise AssertionError("Browser errors were recorded by safe category and count.")
     print("PASS: scoped live capture, fail-closed fixtures, zero-value privacy, read-only compilation, source highlight, and side-panel rendering")
 
 

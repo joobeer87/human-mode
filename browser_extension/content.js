@@ -3,6 +3,7 @@
   window.__HUMAN_MODE_LIVE_ADAPTER__ = true;
 
   const MAX = { headings: 40, textBlocks: 100, elements: 40 };
+  const ALL_CONTROL_QUERY = "input, select, textarea, button";
   const CONTROL_QUERY = "input:not([type='hidden']), select, textarea, button";
   const DATA_CONTROL_QUERY = "input:not([type='hidden']), select, textarea";
   const MAIN_QUERY = "main, [role='main']";
@@ -26,6 +27,9 @@
   const visible = (element) => {
     if (!(element instanceof Element)) return false;
     if (element.closest("[hidden], [aria-hidden='true'], [inert]")) return false;
+    for (let current = element; current instanceof Element; current = current.parentElement) {
+      if (Number.parseFloat(getComputedStyle(current).opacity) === 0) return false;
+    }
     const style = getComputedStyle(element);
     if (["none"].includes(style.display) || ["hidden", "collapse"].includes(style.visibility)) return false;
     if (!element.getClientRects().length) return false;
@@ -37,11 +41,25 @@
   const isDataControl = (element) => element.matches(DATA_CONTROL_QUERY);
   const isDisabled = (element) => Boolean(element.disabled || element.getAttribute("aria-disabled") === "true");
 
+  const uniqueElementById = (id) => {
+    if (!id) return null;
+    const matches = document.querySelectorAll(`#${CSS.escape(id)}`);
+    return matches.length === 1 ? matches[0] : null;
+  };
+
+  const hasAmbiguousIdReference = (ids) => ids.split(/\s+/).filter(Boolean).some((id) => (
+    document.querySelectorAll(`#${CSS.escape(id)}`).length > 1
+  ));
+
+  const hasAmbiguousLabelReference = (element) => {
+    const labelledBy = element.getAttribute("aria-labelledby");
+    return Boolean(labelledBy && hasAmbiguousIdReference(labelledBy));
+  };
+
   const uniqueIdSelector = (element) => {
     if (!element.id) return null;
     const selector = `#${CSS.escape(element.id)}`;
-    const matches = document.querySelectorAll(selector);
-    return matches.length === 1 && matches[0] === element ? selector : null;
+    return uniqueElementById(element.id) === element ? selector : null;
   };
 
   const selectorFor = (element) => {
@@ -83,7 +101,7 @@
 
   const textFromIds = (ids) => clean(
     ids.split(/\s+/).map((id) => {
-      const node = document.getElementById(id);
+      const node = uniqueElementById(id);
       return node ? visibleText(node, 400, true) : "";
     }).join(" "),
     400,
@@ -152,7 +170,7 @@
     const labelledBy = region.getAttribute("aria-labelledby");
     if (labelledBy) {
       const labelled = textFromIds(labelledBy);
-      if (labelled) return { text: labelled, node: document.getElementById(labelledBy.split(/\s+/)[0]) || null };
+      if (labelled) return { text: labelled, node: uniqueElementById(labelledBy.split(/\s+/)[0]) };
     }
     const directLegend = region.matches("fieldset") ? region.querySelector(":scope > legend") : null;
     if (directLegend && visible(directLegend)) {
@@ -169,10 +187,13 @@
     return null;
   };
 
+  const controlSourceFor = (region) => (
+    region instanceof HTMLFormElement ? [...region.elements] : [...region.querySelectorAll(ALL_CONTROL_QUERY)]
+  );
+
   const controlsFor = (region) => {
     const mainArea = region.closest(MAIN_QUERY);
-    const source = region instanceof HTMLFormElement ? [...region.elements] : [...region.querySelectorAll(CONTROL_QUERY)];
-    return source.filter((element) => (
+    return controlSourceFor(region).filter((element) => (
       element.matches?.(CONTROL_QUERY)
       && visible(element)
       && !inPageChrome(element)
@@ -206,6 +227,31 @@
     return [...byControls.values()];
   };
 
+  const hasOpenShadowTaskControls = (root) => {
+    const pending = [root, ...root.querySelectorAll("*")];
+    while (pending.length) {
+      const node = pending.shift();
+      const shadow = node?.shadowRoot;
+      if (!shadow) continue;
+      if (shadow.querySelector(ALL_CONTROL_QUERY)) return true;
+      pending.push(...shadow.querySelectorAll("*"));
+    }
+    return false;
+  };
+
+  const isActionControl = (control) => (
+    control instanceof HTMLButtonElement
+    || (control instanceof HTMLInputElement && ["button", "submit", "reset", "image"].includes(control.type))
+  );
+
+  const hasDuplicateEnabledActionLabels = (controls) => {
+    const labels = controls
+      .filter((control) => isActionControl(control) && !isDisabled(control))
+      .map((control) => clean(explicitNameFor(control), 400).toLowerCase())
+      .filter(Boolean);
+    return new Set(labels).size !== labels.length;
+  };
+
   const selectTaskRegion = () => {
     const mainAreas = unique([...document.querySelectorAll(MAIN_QUERY)].filter((main) => visible(main) && !inPageChrome(main)));
     if (!mainAreas.length) return { ok: false, code: "no_main_task_region" };
@@ -232,9 +278,14 @@
     if (winners.length !== 1) return { ok: false, code: "ambiguous_task_regions" };
 
     const selected = winners[0];
+    if (hasOpenShadowTaskControls(selected.region)) return { ok: false, code: "unsupported_shadow_controls" };
     if (selected.controls.length > MAX.elements) return { ok: false, code: "task_region_too_large" };
+    if (hasAmbiguousLabelReference(selected.region) || selected.controls.some(hasAmbiguousLabelReference)) {
+      return { ok: false, code: "ambiguous_label_reference" };
+    }
     const unnamedEnabled = selected.controls.filter((control) => !isDisabled(control) && !explicitNameFor(control));
     if (unnamedEnabled.length) return { ok: false, code: "unnamed_task_controls" };
+    if (hasDuplicateEnabledActionLabels(selected.controls)) return { ok: false, code: "ambiguous_task_buttons" };
     const missingSourceLink = selected.controls.some((control) => !selectorFor(control)) || !selectorFor(selected.region);
     if (missingSourceLink) return { ok: false, code: "source_link_too_deep" };
     return { ok: true, mainAreas, selected, candidatesConsidered: candidates.length };
@@ -310,15 +361,12 @@
       control_count: capturedControls.length,
     }] : [];
 
-    const hiddenSource = selected.region instanceof HTMLFormElement
-      ? [...selected.region.elements]
-      : [...selected.region.querySelectorAll("input[type='hidden']")];
     const selectedMain = selected.region.closest(MAIN_QUERY);
-    const hiddenControls = hiddenSource.filter((control) => (
-      control instanceof HTMLInputElement
-      && control.type === "hidden"
+    const hiddenControls = controlSourceFor(selected.region).filter((control) => (
+      control.matches?.(ALL_CONTROL_QUERY)
       && control.closest(MAIN_QUERY) === selectedMain
-      && !control.closest("[inert], [aria-hidden='true']")
+      && !inPageChrome(control)
+      && !visible(control)
     )).length;
     const manifestLink = document.querySelector("link[rel='human-mode']");
     const publicUrl = sanitizeUrl(location.href);

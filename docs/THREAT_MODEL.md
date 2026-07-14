@@ -44,7 +44,7 @@ Required controls:
 - no `.value`, `.checked`, `FormData`, file contents, or credential APIs;
 - password controls represented only as `sensitive-omitted`;
 - hidden controls counted, not serialized;
-- malicious canary values tested through capture, API, result, logs, and screenshots;
+- malicious canary values stored in excluded form-value, checked-state, hidden-control, and hostile-console sources are tested through capture, API, result, logs, and retained evidence;
 - strict Pydantic models reject unknown capture properties.
 
 ### T2 — Visible personal-text capture
@@ -60,7 +60,7 @@ Required controls:
 - no raw captured text in logs, receipts, telemetry, or retained evidence;
 - future work evaluates whether free text can be reduced to local-only derived evidence.
 
-Current status: partially mitigated by one-area selection and bounds. Public-page gating and text minimization remain roadmap work.
+Current status: partially mitigated by one-area selection and bounds. A website can still copy a typed value into visible text, a label, or an alert; generic capture cannot reliably distinguish that reflection from ordinary page instructions. Public-page gating and text minimization remain roadmap work.
 
 ### T3 — Private URL disclosure
 
@@ -89,6 +89,8 @@ Required controls:
 - no fallback to values, checked state, technical identifiers, or hidden text;
 - stale source mappings invalidated after relevant DOM change;
 - adversarial fixtures for every supported and unsupported class.
+
+Current status: duplicate ARIA references, duplicate enabled action names, open-shadow controls inside the selected task, hidden styles, and changing native or ARIA required state have browser regressions. Closed shadow roots, cross-origin frames, clipped or deliberately off-screen controls, and wider SPA mutation patterns remain unsupported or unproven.
 
 ### T5 — Stale source highlight
 
@@ -183,7 +185,7 @@ Required controls:
 
 - synthetic fixtures for retained screenshots;
 - public-page evidence stores counts/status or privacy-safe crops only;
-- error messages do not include captured labels or text;
+- browser and validation errors retain only safe categories, counts, schema locations, and fixed messages—not rejected input, console text, captured labels, or page text;
 - publication scan rejects secrets and private paths;
 - local ignored artifacts are reviewed before sharing or worktree cleanup.
 

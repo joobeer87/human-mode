@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T07:02:02Z",
+  "updated_at": "2026-07-14T07:42:17Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -28,14 +28,15 @@
     "index_bound_publication_scan": "pass",
     "byte_stable_generated_artifacts": "pass_24_files",
     "public_receipt_v2_workflow": "pass_two_commit_source_then_attestation_contract",
-    "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension",
+    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm042_not_rerun",
     "approved_public_demo_preflight": "pass_exact_currency_converter_page_counts_and_status_only",
-    "approved_public_extension_e2e": "pass_exact_page_toolbar_permission_clearstep_highlight_removal_trust_and_badge_on_both_renders",
+    "approved_public_extension_e2e": "pass_hm046_prior_source_exact_page_current_hm042_not_rerun",
     "normal_chrome_reviewer_setup": "pass_explicit_setup_health_gate_helper_and_operator_reported_extension_working",
     "normal_chrome_operator_report": "pass_extension_working_reported_2026_07_14_exact_page_and_audible_review_not_reverified",
     "architecture_foundation": "pass_current_target_threat_model_supported_profile_read_only_presentation_and_documentation_map",
     "product_surface_boundary": "pass_extension_is_read_only_live_pilot_controlled_demo_is_synthetic_vision_surface",
-    "visible_text_privacy": "bounded_selected_area_not_field_values_public_no_login_pages_recommended_hm042_hm059_pending",
+    "visible_text_privacy": "pass_hm042_direct_value_canaries_absent_visible_text_reflection_still_possible_public_no_login_only_hm059_pending",
+    "adversarial_capture_boundary": "pass_hm042_22_browser_fixtures_zero_browser_errors_fixed_api_errors_and_fail_closed_ambiguity",
     "service_address_policy": "current_http_https_configurable_target_loopback_only_hm058",
     "live_page_trust_labels": "pass_dated_exact_page_full_scope_fingerprint_expiry_untested_and_made_up_fallback",
     "optional_gpt56_wording_api": "implemented_not_live_smoke_tested"
@@ -43,15 +44,15 @@
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_168_indexed_blobs_hm057_staged_source",
+    "public_repository_scan": "pass_176_indexed_blobs_hm042_staged_source",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
-    "true_unpacked_mv3_runtime": "pass_windows_playwright_chromium_unpacked_extension"
+    "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm042_not_rerun"
   },
   "validation": {
     "unit_and_api_tests": {
       "status": "pass",
-      "count": 114
+      "count": 116
     },
     "json_schemas": {
       "status": "pass",
@@ -68,14 +69,14 @@
     "live_browser_harness": {
       "status": "pass",
       "report": "evidence/live_adapter_smoke.json",
-      "task_scope_cases": 15,
+      "task_scope_cases": 22,
       "source_screenshot": "privacy_safe_button_crop_only"
     },
     "live_task_area_gate": {
       "status": "pass",
       "max_selected_controls": 40,
       "api_schema_changed": false,
-      "fail_closed": ["tied_task_areas", "unnamed_enabled_page_item", "oversized_task_area", "unresolved_source_link"]
+      "fail_closed": ["tied_task_areas", "unnamed_enabled_page_item", "oversized_task_area", "unresolved_source_link", "duplicate_aria_label_reference", "selected_task_open_shadow_control", "duplicate_enabled_action_name", "duplicate_api_element_id"]
     },
     "approved_public_demo_preflight": {
       "status": "pass_read_only",
@@ -113,7 +114,7 @@
       "pending_reason": "The operator reports that the extension now works in normal Chrome. Exact-page visual approval and audible narration quality remain user review items."
     },
     "true_unpacked_mv3_runtime": {
-      "status": "pass_true_unpacked_mv3",
+      "status": "pass_hm041_prior_source_current_hm042_not_rerun",
       "report": "evidence/extension_e2e.json",
       "browser": "Playwright Chromium 148",
       "interaction": "Operator performed toolbar, permission, highlight, and removal gestures; the runner asserted capture, privacy, authority, and visible state."
@@ -188,6 +189,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-042",
+  "recommended_next_task": "HM-043",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

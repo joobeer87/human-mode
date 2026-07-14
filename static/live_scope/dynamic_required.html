@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dynamic required-state fixture</title><style>body{font:16px system-ui}main,form{padding:20px}label{display:block}</style></head>
+<body><main><h1>Update a notice</h1><form aria-label="Notice update">
+  <label for="noticeDate">Notice date</label><input id="noticeDate" type="date">
+  <label for="noticeCode">Notice code</label><input id="noticeCode" aria-required="false">
+  <button type="button">Review notice</button>
+</form></main>
+<script>
+  window.setNoticeDateRequired = (required) => {
+    document.getElementById("noticeDate").toggleAttribute("required", Boolean(required));
+    document.getElementById("noticeCode").setAttribute("aria-required", String(Boolean(required)));
+  };
+</script></body></html>

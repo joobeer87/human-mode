@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Duplicate ARIA reference fixture</title><style>body{font:16px system-ui}header,main,form{padding:16px}label,span{display:block}</style></head>
+<body><header><span id="requestLabel">OUTSIDE_SCOPE_CANARY</span></header>
+<main><h1>Check one request</h1><form aria-label="Request check">
+  <label for="knownRequest">Known request item</label><input id="knownRequest">
+  <span id="requestLabel">Request number</span><input id="ambiguousRequest" aria-labelledby="requestLabel">
+  <button type="button">Review request</button>
+</form></main></body></html>

@@ -319,6 +319,9 @@
         no_clear_task_region: "Human Mode could not find one clear, labelled task on this page. Nothing was sent.",
         ambiguous_task_regions: "This page has more than one possible task. Human Mode stopped so it would not mix them. Nothing was sent.",
         unnamed_task_controls: "One page item has no clear label. Human Mode stopped before reading the task. Nothing was sent.",
+        unsupported_shadow_controls: "Part of this task is inside a page section Human Mode cannot check safely yet. Human Mode stopped before reading the task. Nothing was sent.",
+        ambiguous_label_reference: "One page item points to more than one label. Human Mode stopped so it would not guess. Nothing was sent.",
+        ambiguous_task_buttons: "More than one website button has the same name. Human Mode stopped so it would not guess. Nothing was sent.",
         task_region_too_large: "This task has too many page items to check safely at once. Human Mode stopped before reading it. Nothing was sent.",
         source_link_too_deep: "One page item could not be matched safely. Human Mode stopped before reading the task. Nothing was sent.",
       })[response?.code] || "Human Mode could not read this page safely. Nothing was sent.";

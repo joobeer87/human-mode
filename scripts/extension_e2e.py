@@ -43,6 +43,19 @@ CANARIES = (
     "must-disappear",
     "private-document",
 )
+ADVERSARIAL_CANARIES = (
+    "OUTSIDE_SCOPE_CANARY",
+    "SHADOW_VALUE_CANARY",
+    "HIDDEN_TYPE_CANARY",
+    "DISPLAY_NONE_CANARY",
+    "VISIBILITY_HIDDEN_CANARY",
+    "OPACITY_ZERO_CANARY",
+    "ZERO_SIZE_CANARY",
+    "RADIO_VALUE_CANARY",
+    "RADIO_CHECKED_CANARY",
+)
+ALL_CANARIES = CANARIES + ADVERSARIAL_CANARIES
+BROWSER_ERROR_CATEGORIES = ("context_console", "context_page", "worker_console", "source_page")
 FORBIDDEN_CAPTURE_KEYS = {"value", "checked", "files", "form_data", "cookies", "local_storage", "session_storage"}
 SAFE_HIGHLIGHT_IDS = {"saveProgress", "sendApplication"}
 MAX_PROXY_BODY_BYTES = 1_000_000
@@ -68,7 +81,7 @@ class CompileRecorder:
 
     def fail(self, error: object) -> None:
         with self.lock:
-            self.error = safe_text(error)
+            self.error = f"compile_validation_{type(error).__name__}"
         self.recorded.set()
 
     def record(self, payload: object, response_payload: object) -> bool:
@@ -176,9 +189,23 @@ def safe_text(value: object, limit: int = 500) -> str:
             return "<url>"
 
     text = re.sub(r"https?://[^\s'\"<>]+", strip_url, text)
-    for canary in CANARIES:
+    for canary in ALL_CANARIES:
         text = text.replace(canary, "<redacted-canary>")
     return text[:limit]
+
+
+def record_browser_error(counts: dict[str, int], category: str) -> None:
+    counts[category] += 1
+
+
+def assert_adversarial_canaries_absent(report: dict[str, Any], screenshots: list[Path]) -> None:
+    serialized = json.dumps(report, ensure_ascii=False, sort_keys=True)
+    for canary in ADVERSARIAL_CANARIES:
+        if canary in serialized:
+            raise AssertionError("HM-042 canary entered extension evidence.")
+        encoded = canary.encode("utf-8")
+        if any(encoded in path.read_bytes() for path in screenshots if path.is_file()):
+            raise AssertionError("HM-042 canary entered extension screenshot evidence.")
 
 
 def wait_for(predicate: Callable[[], bool], timeout: int, message: str, page: Page) -> None:
@@ -328,6 +355,7 @@ def check_existing_evidence() -> None:
         raise AssertionError("HM-041 screenshot paths are incomplete.")
     if not all(path.is_file() for path in expected_screenshots):
         raise AssertionError("HM-041 privacy-safe local screenshots are missing.")
+    assert_adversarial_canaries_absent(report, expected_screenshots)
     with Image.open(expected_screenshots[0]) as source_image, Image.open(expected_screenshots[1]) as panel_image:
         if source_image.width > 250 or source_image.height > 100:
             raise AssertionError("The source evidence is not restricted to the highlighted element.")
@@ -338,7 +366,7 @@ def check_existing_evidence() -> None:
 
 def validate_payload(payload: dict[str, Any]) -> dict[str, Any]:
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-    all_canaries_absent = all(canary not in serialized for canary in CANARIES)
+    all_canaries_absent = all(canary not in serialized for canary in ALL_CANARIES)
     if not all_canaries_absent:
         raise AssertionError("A source-page privacy canary entered the compile request.")
     captured_keys = all_keys(payload)
@@ -363,6 +391,7 @@ def validate_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {
         "compile_request_observed": True,
         "canaries_checked": len(CANARIES),
+        "adversarial_canaries_checked": len(ADVERSARIAL_CANARIES),
         "all_canaries_absent": all_canaries_absent,
         "forbidden_capture_keys_absent": True,
         "query_and_fragment_absent": True,
@@ -373,6 +402,9 @@ def validate_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_result_payload(result: dict[str, Any]) -> dict[str, Any]:
+    serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+    if any(canary in serialized for canary in ALL_CANARIES):
+        raise AssertionError("A source-page privacy canary entered the compile response.")
     checks = result.get("verification", {}).get("checks", [])
     passed = sum(1 for check in checks if check.get("passed") is True)
     steps = result.get("steps", [])
@@ -405,7 +437,7 @@ def main() -> None:
         "source": f"{SOURCE_ORIGIN}/demo/live",
         "errors": [],
     }
-    errors: list[str] = []
+    browser_errors = {category: 0 for category in BROWSER_ERROR_CATEGORIES}
     server: subprocess.Popen[bytes] | None = None
     proxy: ThreadingHTTPServer | None = None
     proxy_thread: threading.Thread | None = None
@@ -440,11 +472,21 @@ def main() -> None:
                     "--no-default-browser-check",
                 ],
             )
-            context.on("console", lambda message: errors.append(safe_text(f"console-{message.type}: {message.text}")) if message.type == "error" else None)
-            context.on("weberror", lambda error: errors.append(safe_text(f"page-error: {error.error}")))
+            context.on(
+                "console",
+                lambda message: record_browser_error(browser_errors, "context_console")
+                if message.type == "error"
+                else None,
+            )
+            context.on("weberror", lambda _error: record_browser_error(browser_errors, "context_page"))
             worker = extension_worker(context)
             extension_id = worker.url.split("/")[2]
-            worker.on("console", lambda message: errors.append(safe_text(f"worker-{message.type}: {message.text}")) if message.type == "error" else None)
+            worker.on(
+                "console",
+                lambda message: record_browser_error(browser_errors, "worker_console")
+                if message.type == "error"
+                else None,
+            )
             worker.evaluate(
                 """async ({ backend }) => {
                   await chrome.storage.local.set({ humanModeBackend: backend });
@@ -458,7 +500,7 @@ def main() -> None:
                 raise AssertionError("The mapped source origin was already granted before user action.")
 
             page = context.pages[0] if context.pages else context.new_page()
-            page.on("pageerror", lambda error: errors.append(safe_text(f"source-page-error: {error}")))
+            page.on("pageerror", lambda _error: record_browser_error(browser_errors, "source_page"))
             page.goto(SOURCE_URL, wait_until="load")
             page.bring_to_front()
             user_agent = page.evaluate("navigator.userAgent")
@@ -559,6 +601,7 @@ def main() -> None:
                 "privacy_safe_crop": True,
                 "raw_page_values_not_retained": True,
             }
+            assert_adversarial_canaries_absent(report, [source_shot, installed_shot] if window_capture else [source_shot])
 
             print("REVERSIBILITY CHECK: Click Remove highlight in the same side-panel card.", flush=True)
             wait_for(
@@ -570,13 +613,18 @@ def main() -> None:
             if page.locator("#human-mode-live-highlight-style").count() != 0:
                 raise AssertionError("The extension-owned highlight style remained after removal.")
             report["highlight"]["user_removed"] = True
-            report["errors"] = errors
-            if errors:
+            report["browser_error_counts"] = browser_errors
+            browser_error_total = sum(browser_errors.values())
+            report["errors"] = [] if browser_error_total == 0 else ["browser_error_count_nonzero"]
+            if browser_error_total:
                 raise AssertionError("Browser or extension errors were recorded.")
             report["status"] = "pass"
     except Exception as exc:
-        report["failure_reason"] = safe_text(exc)
-        report["errors"] = errors
+        report["failure_reason"] = "The extension journey did not complete."
+        report["failure_type"] = type(exc).__name__
+        report["browser_error_counts"] = browser_errors
+        report["errors"] = [] if sum(browser_errors.values()) == 0 else ["browser_error_count_nonzero"]
+        assert_adversarial_canaries_absent(report, [source_shot, installed_shot])
         raise
     finally:
         if context is not None:

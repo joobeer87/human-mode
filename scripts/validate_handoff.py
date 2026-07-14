@@ -115,7 +115,7 @@ def main() -> None:
 
     state = load("codex/CURRENT_STATE.json")
     require(state["version"] == "0.4.0", "Current state version mismatch")
-    require(state["validation"]["unit_and_api_tests"]["count"] == 114, "Current-state test count mismatch")
+    require(state["validation"]["unit_and_api_tests"]["count"] == 116, "Current-state test count mismatch")
     extension_task = next(task for task in tasks if task["id"] == "HM-041")
     extension_runtime = state["working_product"]["true_unpacked_mv3_runtime"]
     if extension_task["status"] == "completed":
@@ -149,7 +149,13 @@ def main() -> None:
     handoff = load("codex/HANDOFF_MANIFEST.json")
     require(handoff["start_file"] == "AGENTS.md", "Codex must start from AGENTS.md")
     ready_ids = {task["id"] for task in tasks if task["status"] == "ready"}
-    require(handoff["next_task"] in ready_ids, "Handoff next task must name an existing ready task")
+    in_progress_ids = {task["id"] for task in tasks if task["status"] == "in_progress"}
+    require(len(in_progress_ids) <= 1, "Only one task may be in progress in the primary handoff")
+    selectable_ids = in_progress_ids or ready_ids
+    require(
+        handoff["next_task"] in selectable_ids,
+        "Handoff next task must name the active task, or an existing ready task when none is active",
+    )
     for path in handoff["required_reading"] + handoff["machine_contracts"]:
         require((ROOT / path).exists(), f"Handoff references missing path: {path}")
 

@@ -5,9 +5,11 @@ import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .compiler import compile_experience
@@ -29,6 +31,32 @@ app = FastAPI(
     version="0.4.0",
     description="User-owned interaction runtime that compiles website tasks into verified human interfaces.",
 )
+
+
+def _redacted_live_validation_location(error: dict[str, Any]) -> list[str | int]:
+    """Keep useful schema locations without reflecting unsupported field names."""
+    location = list(error.get("loc", ()))
+    if error.get("type") == "extra_forbidden" and location:
+        location[-1] = "<unsupported-field>"
+    return [part for part in location if isinstance(part, (str, int))] or ["body"]
+
+
+@app.exception_handler(RequestValidationError)
+async def redact_live_request_validation(request: Request, exc: RequestValidationError) -> Response:
+    if request.url.path != "/api/live/compile":
+        return await request_validation_exception_handler(request, exc)
+
+    detail = [
+        {
+            "type": str(error.get("type", "validation_error")),
+            "loc": _redacted_live_validation_location(error),
+            "msg": "Input does not match the live-page contract.",
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"^(chrome-extension://[a-z]{32}|https?://(?:localhost|127\.0\.0\.1)(?::\d+)?)$",

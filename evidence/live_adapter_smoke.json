@@ -18,6 +18,17 @@
   "scope_report": "pass_extension_side_counts_only",
   "page_chrome_links_inert_zero_size": "excluded",
   "ambiguous_unnamed_oversized_regions": "fail_closed",
+  "browser_error_counts": {
+    "source_console": 0,
+    "source_page": 0,
+    "fixture_console": 0,
+    "fixture_page": 0,
+    "panel_console": 0,
+    "panel_page": 0,
+    "panel_flow_console": 0,
+    "panel_flow_page": 0
+  },
+  "browser_error_total": 0,
   "adversarial_scope_fixtures": [
     "nav_heavy_with_header_search",
     "tied_forms",
@@ -33,7 +44,14 @@
     "hidden_descendant_text",
     "heading_limits",
     "hostile_highlight_ownership",
-    "stale_panel_result_and_malformed_scope"
+    "stale_panel_result_and_malformed_scope",
+    "duplicate_aria_label_references",
+    "open_shadow_task_controls",
+    "duplicate_enabled_button_labels",
+    "hidden_control_styles",
+    "dynamic_required_state",
+    "radio_choice_privacy_and_group_warning",
+    "unrelated_shadow_controls_do_not_block"
   ],
   "mv3_unpacked_sideload_runtime": "not_run",
   "mv3_unpacked_sideload_reason": "This focused smoke runs the production scripts in a serverless browser page. HM-041 owns the separate toolbar and installed side-panel journey.",

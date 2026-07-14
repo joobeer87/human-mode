@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Radio privacy fixture</title><style>body{font:16px system-ui}main,form,fieldset{padding:20px}label{display:block}</style></head>
+<body><main><h1>Choose a reminder</h1><form aria-label="Reminder choice">
+  <fieldset><legend>How should the website remind you?</legend>
+    <label><input id="emailReminder" type="radio" name="reminder" value="RADIO_VALUE_CANARY" required> Email</label>
+    <label><input id="textReminder" type="radio" name="reminder" value="RADIO_CHECKED_CANARY" checked> Text message</label>
+    <label><input id="noReminder" type="radio" name="reminder" value="none"> No reminder</label>
+  </fieldset>
+  <button type="button">Review reminder</button>
+</form></main></body></html>

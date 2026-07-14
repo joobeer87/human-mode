@@ -5,8 +5,8 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 | ID | Priority | Status | Lane | Outcome |
 |---|---:|---|---|---|
 | HM-041 | P0 | Completed | extension-runtime | Run a true unpacked-extension end-to-end smoke |
-| HM-042 | P0 | Ready | privacy-verification | Add adversarial privacy and structure fixtures |
-| HM-043 | P0 | Blocked by dependency | graph-fidelity | Stabilize semantic IDs and group related controls |
+| HM-042 | P0 | Completed | privacy-verification | Add adversarial privacy and structure fixtures |
+| HM-043 | P0 | Ready | graph-fidelity | Stabilize semantic IDs and group related controls |
 | HM-044 | P0 | Authorization blocked | model-integration | Smoke-test GPT-5.6 wording adaptation with semantic diff evidence |
 | HM-045 | P1 | Ready | partner-protocol | Implement authoritative website-manifest fusion |
 | HM-046 | P1 | Completed | product-demo | Create the competition live-adapter demo sequence |
@@ -28,8 +28,8 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 
 ## Current dependency order
 
-1. Complete HM-042 privacy and hostile-structure proof.
-2. Unblock and complete HM-043 stable identity and grouped controls.
+1. Use the completed HM-042 privacy and hostile-structure proof as the regression floor.
+2. Complete HM-043 stable identity and grouped controls.
 3. Choose HM-047 documentation or HM-058 runtime isolation based on remaining validation risk.
 4. Complete HM-059 and HM-060 after their dependencies.
 5. Start HM-045 manifest fusion only after privacy, identity, and provenance foundations are green.

@@ -426,6 +426,13 @@ def verify_live_compilation(
         warnings.append("The website lists a Human Mode instructions file, but this version has not checked it yet.")
     if request.page.privacy.password_controls_omitted:
         warnings.append("The page has a password box. Human Mode found the box but never read or sent what was typed in it.")
+    radio_controls = sum(
+        1 for element in request.page.elements if (element.input_type or "").casefold() == "radio" and not element.disabled
+    )
+    if radio_controls > 1:
+        warnings.append(
+            "This page has related choices. This version shows each choice separately, so check the original group before choosing."
+        )
     if not steps:
         warnings.append("Human Mode could not find any page controls it can show safely.")
     return VerificationResult(passed=all(check.passed for check in checks), checks=checks, warnings=warnings)

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hidden control styles fixture</title><style>
+body{font:16px system-ui}main,form{padding:20px}label{display:block}.display-none{display:none}.visibility-hidden{visibility:hidden}.opacity-zero{opacity:0}.zero-size{width:0;height:0;padding:0;border:0}
+</style></head>
+<body><main><h1>Check a booking</h1><form aria-label="Booking check">
+  <label for="visibleBooking">Visible booking item</label><input id="visibleBooking">
+  <input id="hiddenType" type="hidden" value="HIDDEN_TYPE_CANARY">
+  <label class="display-none" for="displayHidden">Display hidden</label><input class="display-none" id="displayHidden" value="DISPLAY_NONE_CANARY">
+  <label class="visibility-hidden" for="visibilityHidden">Visibility hidden</label><input class="visibility-hidden" id="visibilityHidden" value="VISIBILITY_HIDDEN_CANARY">
+  <label class="opacity-zero" for="opacityHidden">Opacity hidden</label><input class="opacity-zero" id="opacityHidden" value="OPACITY_ZERO_CANARY">
+  <label for="zeroHidden">Zero-size hidden</label><input class="zero-size" id="zeroHidden" value="ZERO_SIZE_CANARY">
+  <button type="button">Review booking</button>
+</form></main></body></html>

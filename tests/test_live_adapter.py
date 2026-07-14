@@ -91,6 +91,13 @@ def test_live_element_rejects_raw_value_property() -> None:
         LivePageSnapshot.model_validate(data)
 
 
+def test_live_snapshot_rejects_duplicate_element_ids() -> None:
+    data = sample()
+    data["elements"][1]["element_id"] = data["elements"][0]["element_id"]
+    with pytest.raises(ValidationError, match="Live element IDs must be unique"):
+        LivePageSnapshot.model_validate(data)
+
+
 def test_live_compile_api() -> None:
     response = client.post(
         "/api/live/compile",
@@ -102,6 +109,29 @@ def test_live_compile_api() -> None:
     assert result["verification"]["passed"] is True
     assert result["privacy"]["values_transmitted"] is False
     assert all(step["action_id"] is None for step in result["steps"])
+
+
+def test_live_compile_validation_response_does_not_reflect_forbidden_values() -> None:
+    canary = "private-value-must-not-return-91d7"
+    page = sample()
+    page["elements"][0]["value"] = canary
+
+    response = client.post(
+        "/api/live/compile",
+        json={"page": page, "mode": "clearstep", "prefer_live_ai": False},
+    )
+
+    assert response.status_code == 422
+    assert canary not in response.text
+    detail = response.json()["detail"]
+    assert detail == [
+        {
+            "type": "extra_forbidden",
+            "loc": ["body", "page", "elements", 0, "<unsupported-field>"],
+            "msg": "Input does not match the live-page contract.",
+        }
+    ]
+    assert set(detail[0]) == {"type", "loc", "msg"}
 
 
 def test_live_capabilities_are_explicitly_non_agentic() -> None:

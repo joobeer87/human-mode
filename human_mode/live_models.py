@@ -141,6 +141,9 @@ class LivePageSnapshot(StrictModel):
             raise ValueError("origin must match the sanitized page URL")
         if self.privacy.values_transmitted is not False:
             raise ValueError("Live capture must never transmit field values")
+        element_ids = [element.element_id for element in self.elements]
+        if len(element_ids) != len(set(element_ids)):
+            raise ValueError("Live element IDs must be unique")
         return self
 
 

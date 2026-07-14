@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Open shadow task fixture</title><style>body{font:16px system-ui}main,form,shadow-task{display:block;padding:16px}label{display:block}</style></head>
+<body><main><h1>Check a service request</h1><section id="serviceRequest" aria-label="Service request">
+  <label for="visibleRequest">Visible request item</label><input id="visibleRequest">
+  <button type="button">Review request</button>
+</section></main>
+<script>
+  const root = document.getElementById("serviceRequest").attachShadow({mode: "open"});
+  root.append(document.createElement("slot"));
+  const label = document.createElement("label");
+  label.textContent = "Required shadow item";
+  const input = document.createElement("input");
+  input.id = "shadowRequired";
+  input.required = true;
+  input.setAttribute("value", "SHADOW_VALUE_CANARY");
+  label.append(input);
+  root.append(label);
+</script></body></html>

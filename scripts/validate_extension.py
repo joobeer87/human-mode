@@ -66,6 +66,9 @@ def main() -> None:
         "rect.width > 0 && rect.height > 0",
         "unnamed_task_controls",
         "ambiguous_task_regions",
+        "ambiguous_label_reference",
+        "unsupported_shadow_controls",
+        "ambiguous_task_buttons",
         "task_region_too_large",
         "captureTaskRegion",
     ):
@@ -143,6 +146,9 @@ def main() -> None:
         "more than one possible task",
         "page item has no clear label",
         "too many page items",
+        "more than one label",
+        "same name",
+        "cannot check safely yet",
         "Nothing was sent.",
     ):
         require(phrase in panel_js, f"Side panel is missing a plain fail-closed explanation: {phrase}")
@@ -207,9 +213,61 @@ def main() -> None:
         "aria_label_region.html",
         "hidden_text_canary.html",
         "heading_limit.html",
+        "duplicate_aria_ids.html",
+        "open_shadow_control.html",
+        "duplicate_buttons.html",
+        "hidden_styles.html",
+        "dynamic_required.html",
+        "radio_group.html",
+        "unrelated_shadow_control.html",
     }
     missing_scope_fixtures = sorted(name for name in required_scope_fixtures if not (scope_fixtures / name).is_file())
     require(not missing_scope_fixtures, f"Missing task-region fixtures: {missing_scope_fixtures}")
+
+    live_harness = (ROOT / "scripts" / "live_adapter_smoke.py").read_text(encoding="utf-8")
+    extension_harness = (ROOT / "scripts" / "extension_e2e.py").read_text(encoding="utf-8")
+    for fixture_name in (
+        "duplicate_aria_ids.html",
+        "open_shadow_control.html",
+        "duplicate_buttons.html",
+        "hidden_styles.html",
+        "dynamic_required.html",
+        "radio_group.html",
+        "unrelated_shadow_control.html",
+    ):
+        require(fixture_name in live_harness, f"Live harness is missing HM-042 fixture: {fixture_name}")
+    for canary in (
+        "OUTSIDE_SCOPE_CANARY",
+        "SHADOW_VALUE_CANARY",
+        "HIDDEN_TYPE_CANARY",
+        "DISPLAY_NONE_CANARY",
+        "VISIBILITY_HIDDEN_CANARY",
+        "OPACITY_ZERO_CANARY",
+        "ZERO_SIZE_CANARY",
+        "RADIO_VALUE_CANARY",
+        "RADIO_CHECKED_CANARY",
+    ):
+        require(canary in live_harness, f"Live harness is missing HM-042 canary assertion: {canary}")
+        require(canary in extension_harness, f"Extension evidence checker is missing HM-042 canary: {canary}")
+    for phrase in (
+        "compile_fixture_through_api",
+        "assert_read_only_source_linked",
+        'hidden_controls_omitted"] == 5',
+        'dynamic_before["required"] is False',
+        'dynamic_before_code["required"] is False',
+        'dynamic_after["required"] is True',
+        'dynamic_after_code["required"] is True',
+        '"value" not in element and "checked" not in element',
+        'radio_result["extraction"]["required_controls"] == 1',
+        "browser_error_counts",
+        "assert_canaries_absent_from_files",
+    ):
+        require(phrase in live_harness, f"Live harness is missing HM-042 evidence gate: {phrase}")
+    require("browser_error_counts" in extension_harness, "Extension harness must retain category/count-only browser errors")
+    require("message.text" not in extension_harness, "Extension harness must not retain raw browser console text")
+    require('self.error = safe_text' not in extension_harness, "Extension harness must not retain raw compile exception text")
+    require('failure_reason\"] = safe_text' not in extension_harness, "Extension harness must not retain raw failure exception text")
+    require("msg.text" not in live_harness, "Live harness must not retain raw browser console text")
 
     for script in ("background.js", "content.js", "sidepanel.js"):
         subprocess.run(["node", "--check", str(EXT / script)], check=True, capture_output=True, text=True)

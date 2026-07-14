@@ -1013,7 +1013,8 @@
     ],
     "warnings": [
       "This is a draft based on the page. Check every step against the original website.",
-      "The page has a password box. Human Mode found the box but never read or sent what was typed in it."
+      "The page has a password box. Human Mode found the box but never read or sent what was typed in it.",
+      "This page has related choices. This version shows each choice separately, so check the original group before choosing."
     ]
   },
   "privacy": {
@@ -1044,6 +1045,7 @@
   "warnings": [
     "This is a draft based on the page. Check every step against the original website.",
     "The page has a password box. Human Mode found the box but never read or sent what was typed in it.",
+    "This page has related choices. This version shows each choice separately, so check the original group before choosing.",
     "Human Mode only made a view of this page. It did not click, type, submit, buy, send, or change the original page."
   ],
   "compiler": "deterministic-live"

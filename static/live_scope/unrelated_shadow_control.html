@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Unrelated shadow control fixture</title><style>body{font:16px system-ui}main,form,aside{padding:20px}label{display:block}</style></head>
+<body><main><h1>Check a library card</h1>
+<form aria-label="Library card check">
+  <label for="cardNumber">Library card number</label><input id="cardNumber">
+  <button type="button">Review library card</button>
+</form>
+<aside><shadow-widget id="unrelatedWidget"></shadow-widget></aside>
+</main>
+<script>
+  const root = document.getElementById("unrelatedWidget").attachShadow({mode: "open"});
+  const input = document.createElement("input");
+  input.setAttribute("aria-label", "Unrelated page widget");
+  root.append(input);
+</script></body></html>
