@@ -42,7 +42,7 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 2. Completed runtime boundary: `HM-058` isolates the loopback-only extension service and negotiates versions plus zero-action authority before page access.
 3. Completed profile boundary: `HM-059` moves page checks into strict versioned data, narrows only an independently safe task area, and requires exact ordered choice labels. The Bank profile remains migration pending and **Untested**.
 4. Completed presentation wave: `HM-060` brings one-step ClearStep, distinct Focus and Trust hierarchy, local-only narration, readable narrow-panel reflow, and a safe review end to the extension without importing simulated task actions.
-5. Next: `HM-061` decides or explicitly defers the production runtime topology. It is a documentation and privacy decision, not a hosted-service implementation.
+5. Active architecture review: `HM-061` proposes bundled extension-local deterministic compilation as the production target. Operator acceptance and the parity, privacy, performance, installed-browser, update, and rollback gates remain pending. The current Python loopback service remains the development oracle and pilot bridge. Hosted page compilation is prohibited for this pilot. Read `docs/RUNTIME_TOPOLOGY.md` before proposing runtime work.
 6. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
 7. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
@@ -56,3 +56,4 @@ HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labell
 - Do not claim efficacy or accessibility compliance.
 - Do not use a real child, account, payment method, or application.
 - Do not add a generic chat panel.
+- Do not implement a companion or hosted compiler as a shortcut around the extension-local evidence gates.

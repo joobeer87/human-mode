@@ -771,7 +771,7 @@
       "id": "HM-061",
       "title": "Decide the production runtime topology",
       "priority": "P1",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "architecture-spike",
       "parallelizable": true,
       "dependencies": [

@@ -22,8 +22,10 @@ This is a checkpointed coding session, not a 48-hour process left running.
 3. The demo's visual clarity may inform extension presentation.
 4. Demo answer collection, simulated actions, support previews, receipts, and transaction controls may not move into the extension.
 5. The source website remains the only real transaction surface.
-6. The normal pilot is public-page, no-login, loopback-first, and exact-origin permission only.
-7. Generic page output remains an untested candidate.
+6. The current normal pilot is public-page, no-login, loopback-first, and exact-origin permission only.
+7. The proposed production target is bundled extension-local deterministic compilation, pending operator review; the current loopback service remains the development oracle until cutover evidence passes.
+8. Hosted page compilation is rejected for the read-only pilot. A packaged companion is contingency-only and needs a separate decision.
+9. Generic page output remains an untested candidate.
 
 ## Wave A — architecture and contract foundation
 
@@ -96,7 +98,15 @@ Waves A–C and this implementation wave are green:
 2. Completed `HM-059`: moved exact-page evidence into strict versioned supported-site profiles. The Bank profile remains migration pending and Untested.
 3. Completed `HM-060`: added one-step ClearStep, local Back and Next, complete visible help, local-only narration, distinct Focus and Trust hierarchy, a 12 px meaningful-text floor, narrow-panel reflow, and reduced motion without adding answers or website actions.
 
-The next task is `HM-061`: compare extension-local compilation, a packaged local companion, and a hosted service, then record a privacy-grounded topology decision or bounded evidence plan. Do not implement a hosted service during that task.
+`HM-061` recorded a decision-ready topology proposal:
+
+- target extension-local deterministic compilation in a bundled worker owned by the open side panel;
+- retain Python loopback as the semantic oracle and bounded pilot bridge during migration;
+- stop cutover unless exact semantic/privacy parity, bounded performance, offline/no-network, true-extension, update, and rollback evidence passes;
+- keep a packaged companion as a separately approved contingency only;
+- reject hosted page compilation and any silent fallback.
+
+The architecture task remains active for operator handoff review. It did not change runtime code, permissions, or deployment. Detailed gates are in `docs/RUNTIME_TOPOLOGY.md`.
 
 `HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 
@@ -109,6 +119,7 @@ The next task is `HM-061`: compare extension-local compilation, a packaged local
 - normal-Chrome visual and audible approval;
 - worktree deletion before ignored evidence and branch backup are reviewed;
 - remote compiler deployment;
+- production packaging or extension-local cutover before the HM-061 evidence gates are implemented in a separately scoped task;
 - new extension permissions;
 - real actions, child-readiness, effectiveness, compliance, or arbitrary-site claims;
 - final publication receipt until all source work is complete.

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-14T14:15:38Z",
+  "updated_at": "2026-07-16T03:34:36Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -46,6 +46,8 @@
     "live_graph_dependency_policy": "pass_explicit_source_and_presentation_order_without_inferred_requires_edges",
     "service_address_policy": "pass_exact_http_loopback_only_remote_alias_credential_path_query_fragment_https_and_ipv6_forms_rejected_before_request",
     "extension_runtime_boundary": "pass_separate_four_route_versioned_service_without_demo_action_support_receipt_studio_static_or_docs_routes",
+    "production_runtime_topology": "proposed_extension_local_deterministic_worker_operator_review_and_implementation_pending_current_loopback_remains_development_oracle_and_pilot_bridge",
+    "hosted_page_compilation": "rejected_for_read_only_pilot_no_silent_remote_fallback",
     "extension_protocol_negotiation": "pass_fresh_health_capabilities_and_bounded_profile_registry_before_origin_permission_then_versioned_v2_content_capture_and_recheck",
     "supported_site_profiles": "pass_hm059_strict_versioned_registry_exact_ordered_choices_typed_two_record_stable_semantic_and_source_revision_digest_gate_pending_bank_no_tested_claim",
     "live_page_trust_labels": "pass_verified_only_exact_profile_gate_migration_pending_untested_and_made_up_fallback",
@@ -54,7 +56,7 @@
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_198_indexed_blobs_hm060_staged_source",
+    "public_repository_scan": "pass_200_indexed_blobs_hm061_staged_source",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm060_not_rerun"
@@ -148,6 +150,20 @@
       "manifest_permissions_changed": false,
       "true_unpacked_extension_rerun": false
     },
+    "runtime_topology_decision": {
+      "status": "proposal_recorded_hm061_operator_review_and_migration_pending",
+      "decision_document": "docs/RUNTIME_TOPOLOGY.md",
+      "proposed_target": "extension_local_deterministic_worker",
+      "current_runtime": "python_loopback_development_oracle_and_bounded_pilot_bridge",
+      "contingency": "packaged_local_companion_requires_new_architecture_and_permission_review",
+      "hosted_page_compilation": "rejected_for_read_only_pilot",
+      "silent_remote_fallback": false,
+      "runtime_files_changed": false,
+      "manifest_permissions_changed": false,
+      "operator_architecture_and_privacy_review": "pending",
+      "cost_evidence": "qualitative_component_and_operating_burden_only_no_vendor_quote_staffing_plan_support_volume_or_measured_migration_estimate",
+      "cutover_evidence": "pending_semantic_privacy_performance_offline_no_network_true_extension_update_and_rollback"
+    },
     "supported_site_profiles": {
       "status": "pass_hm059_strict_registry_and_browser_gates",
       "registry_schema": "human-mode-supported-profiles/1",
@@ -206,17 +222,19 @@
       "normal_chrome_review": "pending_reviewer_feedback"
     },
     "architecture_handoff": {
-      "status": "pass_hm060_handoff_current",
+      "status": "pass_hm061_topology_proposal_active_operator_review",
       "task_contracts": 21,
       "required_handoff_files": 34,
       "task_board_markdown_drift_gate": "pass",
       "documents": [
         "docs/TARGET_ARCHITECTURE.md",
+        "docs/RUNTIME_TOPOLOGY.md",
         "docs/THREAT_MODEL.md",
         "docs/READ_ONLY_PRESENTATION.md",
         "docs/SUPPORTED_SITE_PROFILE.md",
         "docs/DOCUMENTATION_MAP.md",
-        "codex/AUTONOMOUS_ROADMAP.md"
+        "codex/AUTONOMOUS_ROADMAP.md",
+        "codex/HM-061_EVIDENCE.md"
       ]
     },
     "generated_artifact_freshness": {

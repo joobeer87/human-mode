@@ -92,7 +92,15 @@ After privacy, identity, and provenance foundations:
 
 ### HM-061 — runtime topology decision
 
-Recommended next. Compare extension-local compilation, a packaged local companion, and a hosted service. No hosted implementation begins without a new privacy and deployment decision.
+Decision proposal recorded for operator review:
+
+- target bundled extension-local deterministic compilation;
+- retain the Python loopback service as the development oracle and bounded pilot bridge during migration;
+- use a packaged companion only as a separately approved contingency if parity or performance fails;
+- reject hosted page compilation for the read-only pilot;
+- require exact semantic/privacy parity, offline and no-network proof, true-extension evidence, and update/rollback review before cutover.
+
+The migration is not implemented. Detailed evidence gates and stop rules live in `docs/RUNTIME_TOPOLOGY.md`.
 
 ## Co-design and research readiness
 

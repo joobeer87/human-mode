@@ -95,3 +95,11 @@
 **Decision:** export the read-only extension API as a separate four-route loopback application. Negotiate exact API, adapter, snapshot, and result versions plus zero-action authority before requesting website access. Keep deterministic compilation only on this surface.
 
 **Reason:** a server being reachable does not prove that it understands the extension contract or preserves the read-only boundary. A narrow service prevents controlled demo actions, support previews, receipts, Studio routes, and optional model processing from becoming part of the live pilot contract. The showcase remains a separate local application.
+
+## ADR-017 — Propose extension-local deterministic compilation as the production target
+
+**Status:** proposed by `HM-061`; operator architecture and privacy review pending.
+
+**Decision:** package the deterministic live compiler, verifier, supported profiles, and read-only presentation-plan builder with the extension and run compilation in an extension-owned worker while the side panel is open. Keep the Python loopback service as the development oracle and bounded pilot bridge until exact parity, privacy, performance, installed-browser, update, and rollback evidence passes. Do not silently fall back to loopback or remote processing. Treat a packaged local companion as a separately approved contingency and reject hosted page compilation for the read-only pilot.
+
+**Reason:** extension-local compilation keeps bounded page evidence inside the browser, needs no new permission, works offline, removes local-process impersonation, and gives users one install and release channel. A companion preserves the current Python code but creates a second installer, updater, trust boundary, and support surface. A hosted compiler offers central updates but sends potentially personal visible page text off-device and creates permanent privacy, security, availability, incident, and operating-cost obligations. The migration risk is bounded by retaining Python as an oracle and stopping on any failed semantic, privacy, authority, performance, or release gate.

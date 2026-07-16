@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "handoff_id": "human-mode-v0.4-codex-20260714T141538Z",
+  "handoff_id": "human-mode-v0.4-codex-20260715-hm061",
   "product": "Human Mode",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
@@ -13,10 +13,12 @@
     "codex/DEFINITION_OF_DONE.md",
     "codex/AUTONOMOUS_ROADMAP.md",
     "docs/TARGET_ARCHITECTURE.md",
+    "docs/RUNTIME_TOPOLOGY.md",
     "docs/THREAT_MODEL.md",
     "codex/HM-058_EVIDENCE.md",
     "codex/HM-059_EVIDENCE.md",
-    "codex/HM-060_EVIDENCE.md"
+    "codex/HM-060_EVIDENCE.md",
+    "codex/HM-061_EVIDENCE.md"
   ],
   "setup": ".codex/setup.sh",
   "setup_windows": ".codex/setup.ps1",
@@ -49,6 +51,10 @@
     "Focus and Trust may change information hierarchy, but every live step remains read-only and source linked.",
     "GPT-5.6 may adapt wording only.",
     "Do not claim automatic accessibility compliance."
+  ],
+  "pending_operator_decisions": [
+    "Accept, revise, or reject HM-061's proposed extension-local deterministic production compiler target.",
+    "Keep hosted page compilation prohibited for the read-only pilot and a packaged companion contingency-only."
   ],
   "next_task": "HM-061",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"

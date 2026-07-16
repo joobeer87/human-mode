@@ -53,18 +53,15 @@ The original website remains the source of truth and the only place where the us
 ## Current risks to resolve
 
 1. Bounded paragraphs, list items, notices, and legends still create a visible-text privacy surface even though field values are never read.
-2. The isolated runtime is still a developer-run Python process. Packaging, updates, authentication against other local callers, and a production topology remain an explicit `HM-061` decision.
+2. The isolated runtime is still a developer-run Python process. `HM-061` proposes extension-local deterministic compilation as the production target, pending operator review; the Python-to-extension parity, performance, installed-browser, update, and rollback gates also remain unproven.
 3. The first versioned public-page profile is migration pending because the retained historical evidence does not attest the richer container, control, and semantic fingerprint.
 4. English keyword inference is useful for a candidate view but is not authoritative transaction meaning.
 
 These are architecture risks, not permission to expand capture or authority.
 
-## Target flow
+## Proposed production flow
 
 ```text
-loopback protocol and authority negotiation
-                  │
-                  ▼
 user gesture and exact-origin permission
                   │
                   ▼
@@ -78,6 +75,10 @@ user gesture and exact-origin permission
                   ▼
       privacy-minimized page snapshot
  no values · no private URL data · minimum free text
+                  │
+                  ▼
+ bundled extension-local worker
+ no compiler network request · no persistent page content
                   │
                   ▼
          evidence provider resolver
@@ -101,6 +102,8 @@ user gesture and exact-origin permission
                   ▼
  original website remains the only transaction surface
 ```
+
+The proposed topology is documented in `docs/RUNTIME_TOPOLOGY.md`. It is pending operator architecture and privacy review and is not current behavior. The present loopback service remains the development oracle and pilot bridge until the proposal is accepted and exact parity and installed-browser gates pass. A packaged companion is contingency-only; hosted page compilation remains prohibited for this pilot.
 
 ## Component ownership
 
@@ -147,6 +150,8 @@ Controlled scenario actions, support previews, receipts, Studio analytics, and f
 
 The panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots. It negotiates on every **Make my view** action before asking Chrome for website access. The compile envelope omits model wording, passports, answers, and commands; the service constructs a deterministic `LiveCompileRequest` with model use disabled. A response is rendered only when versions match, verification passes, the result is read-only, and every step has no action ID.
 
+This API remains the current development and pilot boundary. The production target ports only its deterministic contracts and behavior into a bundled extension worker. FastAPI, model calls, controlled-demo routes, answers, receipts, and support flows do not move into the extension.
+
 ## Trust states
 
 | State | Meaning | Public wording boundary |
@@ -160,7 +165,7 @@ The panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots. It n
 
 ## Data lifecycle
 
-For the production pilot:
+For the current loopback pilot:
 
 1. The panel validates the exact loopback service root and negotiates protocol versions and zero-action authority without page content.
 2. Capture begins only after a visible user action, a successful fresh negotiation, and exact-origin permission.
@@ -173,6 +178,15 @@ For the production pilot:
 
 Any remote service, persistence, telemetry, or aggregate reporting needs a new architecture decision, privacy review, public explanation, and tests before implementation.
 
+For the proposed extension-local production target:
+
+1. Capture still begins only after a visible user action and exact-origin permission.
+2. The bounded snapshot moves from the content adapter to an extension-owned compiler worker while the side panel is open.
+3. Compilation, profile resolution, verification, and presentation-plan construction make no application network request.
+4. The worker returns only a verified read-only result and is discarded with the current view.
+5. Page content, source selectors, and results remain out of extension storage, logs, diagnostics, crash reports, and retained evidence.
+6. The loopback address setting and fixed localhost host permissions are removed only after the full cutover evidence passes.
+
 ## Delivery phases
 
 1. Architecture and threat-model foundation (`HM-057`).
@@ -182,7 +196,7 @@ Any remote service, persistence, telemetry, or aggregate reporting needs a new a
 5. Versioned supported-site profiles (`HM-059`).
 6. Extension presentation parity with the demo (`HM-060`).
 7. Website-manifest fusion (`HM-045`) after provenance foundations are green.
-8. Production runtime topology decision (`HM-061`).
+8. Production runtime topology decision (`HM-061`): extension-local target proposed; operator review and migration evidence pending.
 
 The co-design protocol (`HM-047`) can be drafted independently, but effectiveness, accessibility, and child-readiness claims remain blocked on qualified external review.
 
@@ -193,5 +207,6 @@ The co-design protocol (`HM-047`) can be drafted independently, but effectivenes
 - no broad background page access;
 - no live website execution in the read-only pilot;
 - no hidden remote page delivery;
+- no silent fallback from extension-local compilation to loopback or hosted processing;
 - no website-approval or accessibility-compliance claim from a tested profile;
 - no model authority over semantics, policy, or actions.

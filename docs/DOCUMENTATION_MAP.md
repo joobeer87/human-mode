@@ -10,6 +10,7 @@ Use the narrowest source of truth below. When documents disagree, the higher-aut
 | Task status, acceptance, tests, rollback | `codex/TASK_BOARD.json` | Machine-readable work queue |
 | Human task summary | `codex/TASK_BOARD.md` | Synchronized readable view; validated against JSON |
 | Target product architecture | `docs/TARGET_ARCHITECTURE.md` | Current versus target boundaries and delivery phases |
+| Production compiler topology | `docs/RUNTIME_TOPOLOGY.md` | Selected target, option comparison, migration gates, and rejected alternatives |
 | Current implementation architecture | `docs/ARCHITECTURE.md` | What the present code does |
 | Threats and required controls | `docs/THREAT_MODEL.md` | Security and privacy design input |
 | Extension UX boundary | `docs/READ_ONLY_PRESENTATION.md` | What clarity may move from demo to extension |

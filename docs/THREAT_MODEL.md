@@ -39,6 +39,8 @@ hostile or ambiguous website DOM
 
 Future supported-site profiles and partner manifests add evidence boundaries. They never remove the website, extension, compiler, or verifier boundaries.
 
+`HM-061` proposes a bundled extension-local compiler as the production target, pending operator review. The diagram above remains the current pilot boundary until the proposal is accepted and parity and cutover evidence passes. The target would remove the loopback process boundary; it would not loosen capture, permission, retention, or authority controls.
+
 ## Threats and required controls
 
 ### T1 — Field-value capture
@@ -133,7 +135,37 @@ Required controls:
 - no remote exception hidden behind a convenience setting;
 - a future hosted service requires informed consent, authentication, encryption, retention rules, abuse controls, and a new threat model.
 
-Current status: the panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots, and validates stored settings before any request. HTTPS, credentials, paths, queries, fragments, other loopback spellings, LAN addresses, and remote hosts fail closed. IPv6 loopback is deferred because the unchanged extension host permissions do not include it. A future remote compiler remains prohibited without a new architecture decision.
+Current status: the panel accepts only exact HTTP `127.0.0.1` or `localhost` service roots, and validates stored settings before any request. HTTPS, credentials, paths, queries, fragments, other loopback spellings, LAN addresses, and remote hosts fail closed. IPv6 loopback is deferred because the unchanged extension host permissions do not include it. The proposed production target would compile inside the packaged extension and remove loopback host permissions after verified cutover. Hosted page compilation remains prohibited without a new operator-approved architecture decision, privacy impact review, threat model, and consent design.
+
+### T7A — Local compiler impersonation during migration
+
+Threat: another local process occupies the configured loopback port or calls the current service. Host checks, CORS, and version negotiation do not prove process or caller identity.
+
+Required controls:
+
+- treat the current loopback service as a development oracle and bounded pilot bridge, not the proposed consumer production runtime;
+- negotiate and fail before page permission or capture, as the current pilot already does;
+- never package the HTTP companion for production without a new decision covering authenticated, replay-resistant pairing and port-impersonation tests;
+- keep snapshots and results memory-only and exclude request/response bodies from all logs;
+- do not add `nativeMessaging` without the existing permission-change review and operator approval.
+
+Current status: unresolved for a packaged production companion. Extension-local compilation removes this boundary after the full cutover gates pass.
+
+### T7B — Extension-local compiler drift or stale state
+
+Threat: a port of the Python contracts changes required/optional meaning, stable identity, source evidence, warnings, trust state, or read-only authority; extension suspension or worker failure leaves a stale result.
+
+Required controls:
+
+- keep the Python implementation as the semantic oracle during migration;
+- compare canonical results across every current fixture and browser-harness case;
+- package all executable compiler code and profiles with the extension;
+- run each compile as a self-contained, bounded worker request while the side panel is open;
+- fail closed on cancellation, timeout, worker termination, extension reload, corrupt assets, or version mismatch;
+- prove zero compiler network requests and zero page content in storage, logs, telemetry, diagnostics, crash reports, and retained evidence;
+- remove loopback settings and permissions only after true-extension, offline, update, rollback, and normal-Chrome evidence passes.
+
+Current status: target controls recorded in `docs/RUNTIME_TOPOLOGY.md`; implementation and proof are pending.
 
 ### T8 — Model semantic or authority injection
 
