@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "handoff_id": "human-mode-v0.4-codex-20260715-hm061",
+  "handoff_id": "human-mode-v0.4-codex-20260719-hm062",
   "product": "Human Mode",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
@@ -49,13 +49,18 @@
     "ClearStep Back and Next change local panel presentation only; they never navigate or act on the website.",
     "Side-panel narration uses bounded completion-aware chunks, only a browser-provided local voice, a stall watchdog, complete visible wording, and no network fallback.",
     "Focus and Trust may change information hierarchy, but every live step remains read-only and source linked.",
+    "Extension-local deterministic compilation is the proposed production target; the Python loopback remains the development oracle and bounded pilot bridge until explicit acceptance and verified cutover.",
+    "Hosted page compilation is prohibited for the read-only pilot; a packaged companion remains contingency-only.",
     "GPT-5.6 may adapt wording only.",
     "Do not claim automatic accessibility compliance."
   ],
   "pending_operator_decisions": [
     "Accept, revise, or reject HM-061's proposed extension-local deterministic production compiler target.",
-    "Keep hosted page compilation prohibited for the read-only pilot and a packaged companion contingency-only."
+    "Keep hosted page compilation prohibited for the read-only pilot and a packaged companion contingency-only.",
+    "Record the OpenAI or Devpost response on Quebec eligibility before final competition submission.",
+    "Complete or explicitly defer the current normal-Chrome visual, keyboard, audible, and recording review.",
+    "Confirm final public repository and video URLs before pasting the submission."
   ],
-  "next_task": "HM-061",
+  "next_task": "HM-062",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

@@ -1,6 +1,6 @@
 # Human Mode Production Runtime Topology
 
-Status: `HM-061` decision proposal, recorded 2026-07-15 for operator architecture and privacy review. It does not claim that the decision is accepted or that the migration is implemented.
+Status: `HM-061` decision proposal completed on 2026-07-19. Explicit operator architecture and privacy acceptance remains pending, and the migration is not implemented.
 
 ## Proposed decision
 
@@ -131,6 +131,6 @@ Field-value capture, broad permissions, background browsing, hidden remote deliv
 
 - The current loopback service remains supported only for development, automated comparison, and the bounded pilot while migration evidence is built.
 - No packaging work, native-messaging permission, cloud service, or remote compiler is authorized by `HM-061`.
-- Operator acceptance of this proposal is required before a follow-up implementation task is registered.
-- That follow-up task must preserve the Python compiler as the oracle and make the extension-local cutover reversible.
+- Explicit operator architecture and privacy acceptance is required before `HM-063` can move from planned to ready. The registered detached spike does not authorize integration or cutover.
+- Any implementation and later cutover task must preserve the Python compiler as the oracle and make the extension-local work reversible.
 - The first public production claim remains blocked until extension-local parity, installed-browser, release, and operator review evidence exists.

@@ -36,6 +36,14 @@
 
 > Compare extension-local deterministic compilation, a packaged local companion, and a hosted service. Evaluate page-data exposure, update and rollback, browser-store constraints, offline use, support, observability, and cost. Reject any option that requires values, broad permissions, background capture, or hidden remote delivery. Produce a decision or bounded evidence plan only; do not implement hosted processing in this task.
 
+## HM-062 — Build Week release-candidate freeze
+
+> Freeze feature work except for evidence-backed submission blockers. Turn the current product and extension into a truthful paste-ready Build Week release candidate: final fields, controlled 90-second primary story, bounded read-only extension proof, current screenshots and recording instructions, public-link status, manual-review checklist, full validation, and a fresh version-2 source-plus-attestation receipt. Do not invent URLs or claim arbitrary-site reliability, accessibility compliance, partner approval, child readiness, or extension-local production cutover. Keep competition_entry_go false while the published rules exclude Quebec; track gallery readiness separately.
+
+## HM-063 — bounded extension-local compiler feasibility
+
+> Start only after explicit operator acceptance of the HM-061 proposal and protection of the HM-062 release anchor, in a separate clean worktree. Build a bundled but unconnected deterministic compiler candidate and compare a bounded canonical corpus with the unchanged Python oracle. Do not reference it from extension entry points, change the manifest, add dependencies or permissions, use network or storage, remove loopback, claim full parity, or claim production cutover. Stop on any unresolved semantic, privacy, authority, or source-evidence mismatch.
+
 ## Review prompt
 
 > Review this diff against AGENTS.md. Look specifically for field-value access, broader extension permissions, global content scripts, source-derived innerHTML, action execution, semantic drift, optionality loss, unverifiable claims, generated-file edits without generator changes, and tests that confuse a harness with a true extension runtime. Return blocking findings first with file and line references.

@@ -42,9 +42,11 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 2. Completed runtime boundary: `HM-058` isolates the loopback-only extension service and negotiates versions plus zero-action authority before page access.
 3. Completed profile boundary: `HM-059` moves page checks into strict versioned data, narrows only an independently safe task area, and requires exact ordered choice labels. The Bank profile remains migration pending and **Untested**.
 4. Completed presentation wave: `HM-060` brings one-step ClearStep, distinct Focus and Trust hierarchy, local-only narration, readable narrow-panel reflow, and a safe review end to the extension without importing simulated task actions.
-5. Active architecture review: `HM-061` proposes bundled extension-local deterministic compilation as the production target. Operator acceptance and the parity, privacy, performance, installed-browser, update, and rollback gates remain pending. The current Python loopback service remains the development oracle and pilot bridge. Hosted page compilation is prohibited for this pilot. Read `docs/RUNTIME_TOPOLOGY.md` before proposing runtime work.
-6. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
-7. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
+5. Completed architecture planning: `HM-061` proposes bundled extension-local deterministic compilation as the production target. Explicit operator architecture and privacy acceptance plus every implementation and cutover gate remain pending. The current Python loopback service remains the development oracle and pilot bridge. Hosted page compilation is prohibited for this pilot.
+6. Next release task: `HM-062` freezes the Build Week release candidate, refreshes current-source evidence and assets, reconciles public links, and creates a fresh two-commit attestation before the July 21 deadline.
+7. Keep `HM-063` planned until the architecture proposal is explicitly accepted and the submission release anchor is protected; it is a detached feasibility spike, not a cutover.
+8. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
+9. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
 HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not attest the richer HM-059 profile fingerprint, establish arbitrary-site reliability, or verify the current HM-060 extension source. The HM-060 finite browser report proves the presentation contract against controlled fixtures, not installed normal-Chrome behavior or audible voice quality. The historical evidence remains unchanged; the migrated profile remains **Untested** until a current operator journey passes. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.
 

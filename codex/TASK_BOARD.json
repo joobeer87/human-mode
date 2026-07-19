@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "release": "0.4.0",
-  "updated_at": "2026-07-14T09:29:57Z",
+  "updated_at": "2026-07-19T15:25:07Z",
   "selection_rule": "Select one ready task per worktree. Do not broaden scope without operator approval.",
   "tasks": [
     {
@@ -771,7 +771,7 @@
       "id": "HM-061",
       "title": "Decide the production runtime topology",
       "priority": "P1",
-      "status": "in_progress",
+      "status": "completed",
       "lane": "architecture-spike",
       "parallelizable": true,
       "dependencies": [
@@ -779,7 +779,8 @@
       ],
       "allowed_paths": [
         "docs/**",
-        "codex/**"
+        "codex/**",
+        "scripts/validate_handoff.py"
       ],
       "goal": "Choose or explicitly defer the long-term compiler deployment model using privacy, security, update, support, and operating-cost evidence.",
       "acceptance": [
@@ -790,11 +791,107 @@
         "Do not implement a hosted topology during this planning task."
       ],
       "tests": [
-        "manual architecture and privacy review",
+        "three independent read-only architecture and privacy reviews",
         "python scripts/validate_handoff.py",
         "python scripts/validate_publication.py"
       ],
-      "rollback": "Revert the topology decision document and return the task to planned; no runtime code changes are allowed."
+      "rollback": "Revert the HM-061 planning closeout and topology decision document, then return the task to in progress; no runtime code rollback is required."
+    },
+    {
+      "id": "HM-062",
+      "title": "Prepare and attest the Build Week release candidate",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "competition-release",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-050",
+        "HM-060",
+        "HM-061"
+      ],
+      "allowed_paths": [
+        "README.md",
+        "app_io_manifest.json",
+        "static/assets/**",
+        "scripts/capture_showcase.py",
+        "docs/**",
+        "evidence/**",
+        "codex/**"
+      ],
+      "goal": "Freeze the proven product, make every Build Week field and asset paste-ready, and create a fresh reproducible release receipt without expanding product claims, permissions, or authority.",
+      "acceptance": [
+        "Feature work is frozen except for evidence-backed submission blockers; no extension-local compiler port, new permission, remote processing, field-value capture, or website action is introduced.",
+        "The submission package contains exact paste-ready title, tagline, short and long descriptions, technology and Codex explanations, safety statement, setup path, repository status, video plan, asset inventory, and final checklist without invented URLs.",
+        "The controlled 90-second demo is the primary judge story and the extension is described as the read-only live-page pilot; arbitrary-site reliability, accessibility compliance, partner approval, child readiness, and production-cutover claims remain absent.",
+        "Current screenshots, thumbnail or contact sheet, captions, narration script, and recording checklist match the current source and remain readable at the required capture sizes; the final video file, hash, and public URL are either recorded or explicitly operator pending.",
+        "Automated browser and extension evidence is refreshed against current source where safe; normal-Chrome visual, keyboard, audible, and public-page checks are recorded as passed, failed, or operator pending rather than inferred.",
+        "The public repository state and final revision are reconciled before a URL is presented; absent remote access or operator-only credentials remain explicit blockers rather than fabricated completion.",
+        "competition_entry_go remains false while the published rules exclude Quebec; only official written eligibility confirmation or amended rules may change it, and public-gallery or repository readiness is tracked separately.",
+        "A clean source commit passes full validation, then a receipt-only attestation commit is created and verified using the version-2 publication workflow.",
+        "The final checklist separately reports release_candidate_ready, public_gallery_ready, and competition_entry_go, and covers repository URL, demo video URL, gallery assets, acknowledgements, eligibility response, deadline, manual browser review, and rollback."
+      ],
+      "tests": [
+        ".\\.codex\\setup.ps1",
+        "python scripts/generate_artifacts.py --check",
+        "python scripts/validate_publication.py",
+        "git diff --cached --check",
+        "git commit -m \"Prepare Human Mode Build Week release candidate\"",
+        "$started = Get-Date -AsUTC -Format \"yyyy-MM-ddTHH:mm:ssZ\"",
+        ".\\.codex\\validate_full.ps1",
+        "$completed = Get-Date -AsUTC -Format \"yyyy-MM-ddTHH:mm:ssZ\"",
+        "python scripts/validate_publication.py --create-receipt --validation-command \".\\\\.codex\\\\validate_full.ps1\" --started-at $started --completed-at $completed",
+        "git add evidence/public_build_receipt.json",
+        "if ((git diff --cached --name-only) -ne \"evidence/public_build_receipt.json\") { throw \"Receipt-only attestation required\" }",
+        "git commit -m \"Attest Human Mode public build\"",
+        "python scripts/validate_publication.py --verify-receipt",
+        "manual normal-Chrome visual keyboard audible and recording review"
+      ],
+      "rollback": "Revert the HM-062 source-and-asset commit and its receipt-only attestation commit; retain the last validated candidate and do not reuse a receipt for changed source."
+    },
+    {
+      "id": "HM-063",
+      "title": "Measure bounded extension-local compiler feasibility",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "runtime-feasibility-spike",
+      "parallelizable": false,
+      "dependencies": [
+        "HM-061",
+        "HM-062"
+      ],
+      "allowed_paths": [
+        "browser_extension/compiler/**",
+        "scripts/extension_compiler_parity.py",
+        "scripts/validate_extension.py",
+        "tests/test_extension_compiler_parity.py",
+        "tests/fixtures/extension_compiler_parity/**",
+        "evidence/extension_compiler_parity.json",
+        "docs/RUNTIME_TOPOLOGY.md",
+        "codex/**"
+      ],
+      "goal": "Measure whether a bundled, detached extension-local deterministic compiler can match the unchanged Python oracle on a bounded canonical corpus without changing the working extension, permissions, or loopback pilot.",
+      "acceptance": [
+        "The task remains planned until the operator explicitly accepts the HM-061 topology and confirms that work will occur in a separate clean worktree without moving the attested competition release branch.",
+        "Keep every file under human_mode unchanged; Python compile_live_page remains the semantic oracle.",
+        "Add a dependency-free bundled ECMAScript module candidate with no network calls, remote imports, eval, WebAssembly, storage, telemetry, or Node-only production APIs.",
+        "Do not reference the candidate from manifest.json, sidepanel.js, content.js, or background.js; this task performs no runtime cutover.",
+        "Run both compilers with fixed compilation_id and generated_at values and require deep structural equality of complete valid results.",
+        "Cover at least 12 canonical snapshots across ClearStep, PicturePath, Focus, and Trust, including required and optional controls, choices, action consequences, files, disclosures, radio and checkbox groups, disabled items, source-ID collisions, sensitive-omitted state, and reordered presentation.",
+        "Require both implementations to fail closed for unknown fields including value or checked, values_transmitted true, duplicate IDs or selectors, invalid groups, malformed URLs, and unsupported modes.",
+        "Assert every successful result remains deterministic-live, verified, source-linked, action_id null, metadata.read_only true, and free of privacy canaries.",
+        "Generate privacy-safe evidence containing only corpus counts, hashes, timings, and mismatch paths, never snapshots, labels, selectors, URLs, or raw errors.",
+        "Record this only as bounded feasibility evidence; HM-061 Gates 2 through 4, worker integration, offline proof, performance qualification, installed-browser validation, permission removal, and cutover remain pending."
+      ],
+      "tests": [
+        "python scripts/extension_compiler_parity.py --check",
+        "pytest -q tests/test_extension_compiler_parity.py",
+        "python scripts/validate_extension.py",
+        "python scripts/live_adapter_smoke.py",
+        "python scripts/validate_publication.py",
+        ".\\.codex\\validate_fast.ps1",
+        "git diff --check"
+      ],
+      "rollback": "Revert the HM-063 candidate module, parity harness, fixtures, evidence, and handoff updates; no runtime rollback is required because the loopback pilot, extension entry points, manifest, and Python oracle remain unchanged."
     }
   ]
 }

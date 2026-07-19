@@ -98,7 +98,7 @@
 
 ## ADR-017 — Propose extension-local deterministic compilation as the production target
 
-**Status:** proposed by `HM-061`; operator architecture and privacy review pending.
+**Status:** proposal completed by `HM-061`; explicit operator architecture and privacy acceptance, implementation, and cutover evidence remain pending.
 
 **Decision:** package the deterministic live compiler, verifier, supported profiles, and read-only presentation-plan builder with the extension and run compilation in an extension-owned worker while the side panel is open. Keep the Python loopback service as the development oracle and bounded pilot bridge until exact parity, privacy, performance, installed-browser, update, and rollback evidence passes. Do not silently fall back to loopback or remote processing. Treat a packaged local companion as a separately approved contingency and reject hosted page compilation for the read-only pilot.
 

@@ -11,7 +11,7 @@ Task `HM-061` only. This architecture spike compares extension-local determinist
 - **Contingency:** consider a signed packaged companion only through a new architecture and permission review if the extension-local spike fails.
 - **Rejected for this pilot:** hosted page-snapshot compilation and every silent remote fallback.
 
-The full comparison, consequences, gates, and stop rules are in `docs/RUNTIME_TOPOLOGY.md`. ADR-017 records the proposal and its pending operator-review status.
+The full comparison, consequences, gates, and stop rules are in `docs/RUNTIME_TOPOLOGY.md`. ADR-017 records the completed proposal and its pending explicit operator-review status.
 
 ## Evidence reviewed
 
@@ -45,6 +45,10 @@ Three read-only reviews independently scored the options against page-data expos
 
 The proposed decision prioritizes long-term product privacy and support while addressing the dissent through a fail-closed migration: Python remains the oracle, there is no production cutover until parity passes, and a companion remains a separately reviewed contingency.
 
+## Closeout status
+
+On 2026-07-19, the operator asked Codex to continue building after the HM-061 planning wave. That authorizes the next deadline-safe release work, but it is not recorded as explicit architecture and privacy acceptance. HM-061 is complete as a planning deliverable; its extension-local target remains proposed. `HM-062` owns the competition release candidate, while `HM-063` remains planned and unauthorized until the operator explicitly accepts the topology and protects the submitted release anchor.
+
 ## Acceptance review
 
 | Requirement | Result |
@@ -53,9 +57,9 @@ The proposed decision prioritizes long-term product privacy and support while ad
 | Document page exposure, update/rollback, browser-store constraints, observability, offline use, support, and cost | Covered — every topic is recorded for every option; cost evidence is explicitly qualitative. |
 | Reject values, broad permissions, background browsing, and hidden remote capture | Covered — permanent rejection rules apply to every topology. |
 | Record a decision and migration consequences or bounded evidence plan | Covered — extension-local proposed; four cutover gates and a stop rule recorded. |
-| Do not implement hosted topology | Covered — documentation and handoff files only; no runtime or permission changes. |
+| Do not implement hosted topology | Covered — documentation, handoff state, and its validator only; no runtime or permission changes. |
 
-The proposal passed three independent read-only architecture/privacy critiques. Manual operator architecture and privacy acceptance remains pending, so `HM-061` is intentionally still `in_progress` and is not reported as complete.
+The proposal passed three independent read-only architecture/privacy critiques. `HM-061` is complete because its comparison, decision proposal, consequences, and bounded evidence plan are recorded. Explicit operator architecture and privacy acceptance remains pending, so completion does not authorize the compiler migration or production cutover.
 
 ## Validation
 
@@ -64,7 +68,7 @@ Pre-change clean baseline:
 - `.\.codex\setup.ps1` — pass; 26 generated artifacts unchanged, extension validation passed, and 234 tests passed with one existing Starlette/httpx deprecation warning.
 - `.\.codex\validate_fast.ps1` — pass; UI and extension contracts, 34 handoff files, 21 task contracts, 198 indexed blobs, 26 generated artifacts, 8 schemas, 8 controlled routes, 1 live route, and 234 tests passed.
 
-Post-change staged validation:
+Proposal validation on 2026-07-15:
 
 - three independent read-only architecture/privacy reviews — complete; two recommended extension-local as the long-term target, one recommended companion-first, and all rejected hosted page compilation;
 - independent working-diff audit — initial changes requested for task-state honesty, browser process wording, and qualitative cost evidence; all three findings corrected before final validation;
@@ -73,12 +77,21 @@ Post-change staged validation:
 - `.\.venv\Scripts\python.exe scripts\validate_publication.py` — pass; 200 staged Git-index blobs contained no secret patterns, private paths, or private habitat metadata;
 - `.\.codex\validate_fast.ps1` — pass; UI and extension contracts, 34 handoff files, 21 task contracts, 200 indexed blobs, 26 current generated artifacts, 8 schemas, 8 controlled routes, 1 live route, supported profiles, and 234 tests passed. The only warning was the existing Starlette/httpx deprecation warning.
 
+Planning closeout validation on 2026-07-19:
+
+- three independent read-only closeout reviews — complete; unsupported operator-acceptance wording, competition-eligibility fail-closed handling, release-scope breadth, attestation commands, parity overclaim, and future task-state dead ends were corrected before final validation;
+- `.\.codex\setup.ps1` — pass; 26 generated artifacts unchanged, extension validation passed, and 234 tests passed;
+- `git diff --cached --check` — pass;
+- `.\.venv\Scripts\python.exe scripts\validate_handoff.py` — pass; 34 handoff files, 23 task contracts, validation matrix, and no secret patterns;
+- `.\.venv\Scripts\python.exe scripts\validate_publication.py` — pass; 200 staged Git-index blobs contained no secret patterns, private paths, or private habitat metadata;
+- `.\.codex\validate_fast.ps1` — pass; UI and extension contracts, 34 handoff files, 23 task contracts, 200 indexed blobs, 26 current generated artifacts, 8 schemas, 8 controlled routes, 1 live route, supported profiles, and 234 tests passed. The only warning was the existing Starlette/httpx deprecation warning.
+
 ## Evidence boundary
 
 This task does not prove that a JavaScript/TypeScript compiler exists, matches Python, meets the proposed latency target, makes zero network requests, works offline, survives extension lifecycle events, or rolls back safely. It also does not package a companion, authenticate a local process, create a hosted service, change permissions, or update the installed extension.
 
-The task stays active for operator handoff review. A separately scoped implementation task is required before any production cutover.
+`HM-063` registers a separately scoped, detached feasibility spike after the competition release. It remains planned until explicit operator acceptance and submission-anchor protection. A later explicit integration and cutover task is still required before any production runtime change.
 
 ## Rollback
 
-Revert the HM-061 documentation commit. This returns the topology to an explicit decision-required state and leaves the current Python loopback pilot unchanged. No runtime rollback is needed because HM-061 changes no runtime file.
+Revert the HM-061 planning closeout and the earlier topology documentation commit. This returns the topology to an explicit decision-required state and leaves the current Python loopback pilot unchanged. No runtime rollback is needed because HM-061 changes no runtime file.

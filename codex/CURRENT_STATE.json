@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-16T03:34:36Z",
+  "updated_at": "2026-07-19T15:25:07Z",
   "release_state": "candidate",
   "working_product": {
     "controlled_runtime": "pass",
@@ -151,7 +151,7 @@
       "true_unpacked_extension_rerun": false
     },
     "runtime_topology_decision": {
-      "status": "proposal_recorded_hm061_operator_review_and_migration_pending",
+      "status": "proposal_complete_hm061_operator_review_and_migration_pending",
       "decision_document": "docs/RUNTIME_TOPOLOGY.md",
       "proposed_target": "extension_local_deterministic_worker",
       "current_runtime": "python_loopback_development_oracle_and_bounded_pilot_bridge",
@@ -160,7 +160,7 @@
       "silent_remote_fallback": false,
       "runtime_files_changed": false,
       "manifest_permissions_changed": false,
-      "operator_architecture_and_privacy_review": "pending",
+      "operator_architecture_and_privacy_review": "pending_explicit_acceptance",
       "cost_evidence": "qualitative_component_and_operating_burden_only_no_vendor_quote_staffing_plan_support_volume_or_measured_migration_estimate",
       "cutover_evidence": "pending_semantic_privacy_performance_offline_no_network_true_extension_update_and_rollback"
     },
@@ -222,8 +222,8 @@
       "normal_chrome_review": "pending_reviewer_feedback"
     },
     "architecture_handoff": {
-      "status": "pass_hm061_topology_proposal_active_operator_review",
-      "task_contracts": 21,
+      "status": "pass_hm061_topology_proposal_complete_operator_review_pending",
+      "task_contracts": 23,
       "required_handoff_files": 34,
       "task_board_markdown_drift_gate": "pass",
       "documents": [
@@ -265,6 +265,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-061",
+  "recommended_next_task": "HM-062",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

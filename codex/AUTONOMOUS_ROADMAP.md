@@ -23,7 +23,7 @@ This is a checkpointed coding session, not a 48-hour process left running.
 4. Demo answer collection, simulated actions, support previews, receipts, and transaction controls may not move into the extension.
 5. The source website remains the only real transaction surface.
 6. The current normal pilot is public-page, no-login, loopback-first, and exact-origin permission only.
-7. The proposed production target is bundled extension-local deterministic compilation, pending operator review; the current loopback service remains the development oracle until cutover evidence passes.
+7. The proposed production target is bundled extension-local deterministic compilation, pending explicit operator architecture and privacy acceptance; the current loopback service remains the development oracle until cutover evidence passes.
 8. Hosted page compilation is rejected for the read-only pilot. A packaged companion is contingency-only and needs a separate decision.
 9. Generic page output remains an untested candidate.
 
@@ -98,7 +98,7 @@ Waves A–C and this implementation wave are green:
 2. Completed `HM-059`: moved exact-page evidence into strict versioned supported-site profiles. The Bank profile remains migration pending and Untested.
 3. Completed `HM-060`: added one-step ClearStep, local Back and Next, complete visible help, local-only narration, distinct Focus and Trust hierarchy, a 12 px meaningful-text floor, narrow-panel reflow, and reduced motion without adding answers or website actions.
 
-`HM-061` recorded a decision-ready topology proposal:
+Completed `HM-061` recorded a decision-ready topology proposal:
 
 - target extension-local deterministic compilation in a bundled worker owned by the open side panel;
 - retain Python loopback as the semantic oracle and bounded pilot bridge during migration;
@@ -106,7 +106,7 @@ Waves A–C and this implementation wave are green:
 - keep a packaged companion as a separately approved contingency only;
 - reject hosted page compilation and any silent fallback.
 
-The architecture task remains active for operator handoff review. It did not change runtime code, permissions, or deployment. Detailed gates are in `docs/RUNTIME_TOPOLOGY.md`.
+The architecture task completed its planning deliverable without changing runtime code, permissions, or deployment. Explicit operator architecture and privacy acceptance remains pending. `HM-062` now owns the competition release-candidate freeze and attestation. `HM-063` stays planned until both the architecture decision and release anchor are explicitly cleared. Detailed gates are in `docs/RUNTIME_TOPOLOGY.md`.
 
 `HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 

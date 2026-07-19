@@ -32,7 +32,7 @@ The completed foundation sequence was intentionally sequential:
 2. `HM-042` adversarial privacy and structure.
 3. `HM-043` stable identity and grouped controls.
 
-HM-042 and HM-043 both touched capture and semantic contracts, so they were integrated one after the other. HM-058 then isolated the live runtime in the active worktree. The next implementation task is HM-059 supported-site profiles. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
+HM-042 and HM-043 both touched capture and semantic contracts, so they were integrated one after the other. HM-058 isolated the live runtime, HM-059 added supported-site profiles, HM-060 brought the demo hierarchy into the side panel, and HM-061 completed the production-topology proposal. The next task is HM-062 in the active worktree because it freezes and attests the deadline-bound release candidate. HM-063 stays planned and must use a separate clean worktree only after explicit topology acceptance and release-anchor protection. HM-047 research planning may use a separate documentation worktree later, but its qualified external review cannot be automated.
 
 ## Validation after each task
 

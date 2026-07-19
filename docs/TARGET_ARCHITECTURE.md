@@ -53,7 +53,7 @@ The original website remains the source of truth and the only place where the us
 ## Current risks to resolve
 
 1. Bounded paragraphs, list items, notices, and legends still create a visible-text privacy surface even though field values are never read.
-2. The isolated runtime is still a developer-run Python process. `HM-061` proposes extension-local deterministic compilation as the production target, pending operator review; the Python-to-extension parity, performance, installed-browser, update, and rollback gates also remain unproven.
+2. The isolated runtime is still a developer-run Python process. `HM-061` proposes extension-local deterministic compilation as the production target, pending explicit operator architecture and privacy acceptance; the Python-to-extension parity, performance, installed-browser, update, and rollback gates remain unproven.
 3. The first versioned public-page profile is migration pending because the retained historical evidence does not attest the richer container, control, and semantic fingerprint.
 4. English keyword inference is useful for a candidate view but is not authoritative transaction meaning.
 
@@ -103,7 +103,7 @@ user gesture and exact-origin permission
  original website remains the only transaction surface
 ```
 
-The proposed topology is documented in `docs/RUNTIME_TOPOLOGY.md`. It is pending operator architecture and privacy review and is not current behavior. The present loopback service remains the development oracle and pilot bridge until the proposal is accepted and exact parity and installed-browser gates pass. A packaged companion is contingency-only; hosted page compilation remains prohibited for this pilot.
+The proposed topology is documented in `docs/RUNTIME_TOPOLOGY.md`. It is pending explicit operator architecture and privacy acceptance and is not current behavior. The present loopback service remains the development oracle and pilot bridge until the proposal is accepted and exact parity and installed-browser gates pass. A packaged companion is contingency-only; hosted page compilation remains prohibited for this pilot.
 
 ## Component ownership
 
@@ -196,7 +196,7 @@ For the proposed extension-local production target:
 5. Versioned supported-site profiles (`HM-059`).
 6. Extension presentation parity with the demo (`HM-060`).
 7. Website-manifest fusion (`HM-045`) after provenance foundations are green.
-8. Production runtime topology decision (`HM-061`): extension-local target proposed; operator review and migration evidence pending.
+8. Production runtime topology proposal (`HM-061`): planning deliverable complete; explicit operator acceptance and migration evidence pending.
 
 The co-design protocol (`HM-047`) can be drafted independently, but effectiveness, accessibility, and child-readiness claims remain blocked on qualified external review.
 

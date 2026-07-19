@@ -39,7 +39,7 @@ hostile or ambiguous website DOM
 
 Future supported-site profiles and partner manifests add evidence boundaries. They never remove the website, extension, compiler, or verifier boundaries.
 
-`HM-061` proposes a bundled extension-local compiler as the production target, pending operator review. The diagram above remains the current pilot boundary until the proposal is accepted and parity and cutover evidence passes. The target would remove the loopback process boundary; it would not loosen capture, permission, retention, or authority controls.
+`HM-061` proposes a bundled extension-local compiler as the production target, pending explicit operator architecture and privacy acceptance. The diagram above remains the current pilot boundary until the proposal is accepted and parity and cutover evidence passes. The target would remove the loopback process boundary; it would not loosen capture, permission, retention, or authority controls.
 
 ## Threats and required controls
 

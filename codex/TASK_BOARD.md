@@ -24,16 +24,20 @@ This table is a readable mirror of `TASK_BOARD.json`. `scripts/validate_handoff.
 | HM-058 | P0 | Completed | runtime-boundary | Isolate the extension-facing read-only runtime |
 | HM-059 | P1 | Completed | supported-site-profiles | Create a versioned supported-site profile registry |
 | HM-060 | P1 | Completed | extension-presentation | Bring demo clarity to the read-only extension |
-| HM-061 | P1 | In progress | architecture-spike | Decide the production runtime topology |
+| HM-061 | P1 | Completed | architecture-spike | Decide the production runtime topology |
+| HM-062 | P0 | Ready | competition-release | Prepare and attest the Build Week release candidate |
+| HM-063 | P1 | Planned | runtime-feasibility-spike | Measure bounded extension-local compiler feasibility |
 
 ## Current dependency order
 
 1. Use completed HM-042 privacy hardening and HM-043 stable identity/grouping as the regression floor.
 2. Keep completed HM-058 runtime isolation and version negotiation as the service regression floor.
 3. Keep completed HM-060 extension presentation on top of HM-059's trust-label and capture-narrowing floor.
-4. Review HM-061's proposed extension-local production target and bounded migration gates. Runtime code, localhost permissions, and the Python pilot remain unchanged until the proposal is accepted and a separately scoped cutover task passes every gate.
-5. Keep HM-047 available as a separate documentation lane that still needs qualified external review.
-6. Start HM-045 manifest fusion only while privacy, identity, and provenance foundations remain green.
-7. Keep HM-044 blocked until explicit API authorization.
+4. Keep completed HM-061's extension-local target as a proposal pending explicit operator architecture and privacy acceptance; runtime code, localhost permissions, and the Python pilot remain unchanged.
+5. Run HM-062 before the July 21 deadline to freeze truthful claims, refresh current evidence and assets, reconcile public links, and create a fresh two-commit release attestation. Competition entry remains no-go while the published rules exclude Quebec.
+6. Keep HM-063 planned until the topology is explicitly accepted and the attested competition release branch is protected; it measures bounded feasibility, not full parity or production cutover.
+7. Keep HM-047 available as a separate documentation lane that still needs qualified external review.
+8. Start HM-045 manifest fusion only while privacy, identity, and provenance foundations remain green.
+9. Keep HM-044 blocked until explicit API authorization.
 
 Every public release uses HM-050's source commit, full validation, receipt-only commit, and receipt verification workflow.

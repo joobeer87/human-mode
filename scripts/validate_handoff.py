@@ -139,6 +139,13 @@ def main() -> None:
     hm059 = tasks_by_id["HM-059"]
     hm060 = tasks_by_id["HM-060"]
     hm061 = tasks_by_id["HM-061"]
+    hm062 = tasks_by_id["HM-062"]
+    hm063 = tasks_by_id["HM-063"]
+    release_fallbacks = [
+        task["id"]
+        for task in tasks
+        if task["id"] not in {"HM-062", "HM-063"} and task["status"] in {"in_progress", "ready"}
+    ]
     if hm043["status"] == "completed":
         require(hm058["status"] in {"ready", "in_progress", "completed"}, "Completed HM-043 must unlock HM-058")
         if hm058["status"] == "completed":
@@ -147,7 +154,19 @@ def main() -> None:
                 require(hm060["status"] in {"ready", "in_progress", "completed"}, "Completed HM-059 must unlock HM-060")
                 if hm060["status"] == "completed":
                     require(hm061["status"] in {"ready", "in_progress", "completed"}, "Completed HM-060 must unlock HM-061")
-                    require(state["recommended_next_task"] == "HM-061", "Completed HM-060 must recommend HM-061")
+                    if hm061["status"] == "completed":
+                        require(hm062["status"] in {"ready", "in_progress", "completed"}, "Completed HM-061 must unlock HM-062")
+                        if hm062["status"] == "completed":
+                            if hm063["status"] in {"ready", "in_progress"}:
+                                require(state["recommended_next_task"] == "HM-063", "Active HM-063 must remain the recommended task")
+                            else:
+                                require(hm063["status"] in {"planned", "completed"}, "HM-063 has an unsupported state")
+                                require(release_fallbacks, "A planned or completed HM-063 requires another selectable task")
+                                require(state["recommended_next_task"] == release_fallbacks[0], "A planned or completed HM-063 must recommend the first selectable fallback")
+                        else:
+                            require(state["recommended_next_task"] == "HM-062", "Completed HM-061 must recommend HM-062")
+                    else:
+                        require(state["recommended_next_task"] == "HM-061", "Active HM-061 must remain the recommended task")
                 else:
                     require(state["recommended_next_task"] == "HM-060", "Active HM-060 must remain the recommended task")
             else:
@@ -316,7 +335,16 @@ def main() -> None:
         handoff["next_task"] in selectable_ids,
         "Handoff next task must name the active task, or an existing ready task when none is active",
     )
-    if hm060["status"] == "completed":
+    if hm061["status"] == "completed":
+        if hm062["status"] != "completed":
+            expected_handoff = "HM-062"
+        elif hm063["status"] in {"ready", "in_progress"}:
+            expected_handoff = "HM-063"
+        else:
+            require(release_fallbacks, "A planned or completed HM-063 requires another handoff task")
+            expected_handoff = release_fallbacks[0]
+        require(handoff["next_task"] == expected_handoff, "Completed HM-061 must hand off to the active release, feasibility, or partner task")
+    elif hm060["status"] == "completed":
         require(handoff["next_task"] == "HM-061", "Completed HM-060 must hand off to HM-061")
     elif hm059["status"] == "completed":
         require(handoff["next_task"] == "HM-060", "Completed HM-059 must hand off to HM-060")

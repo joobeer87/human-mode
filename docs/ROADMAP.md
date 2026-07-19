@@ -92,7 +92,7 @@ After privacy, identity, and provenance foundations:
 
 ### HM-061 — runtime topology decision
 
-Decision proposal recorded for operator review:
+Decision proposal completed; explicit operator architecture and privacy acceptance remains pending:
 
 - target bundled extension-local deterministic compilation;
 - retain the Python loopback service as the development oracle and bounded pilot bridge during migration;
@@ -101,6 +101,20 @@ Decision proposal recorded for operator review:
 - require exact semantic/privacy parity, offline and no-network proof, true-extension evidence, and update/rollback review before cutover.
 
 The migration is not implemented. Detailed evidence gates and stop rules live in `docs/RUNTIME_TOPOLOGY.md`.
+
+### HM-062 — Build Week release-candidate freeze
+
+Before the July 21 deadline:
+
+- freeze feature work except evidence-backed submission blockers;
+- make every submission field, asset, claim, link state, and recording instruction paste-ready;
+- use the controlled 90-second demo as the primary story and the read-only extension as the bounded live pilot;
+- refresh current-source evidence and record manual Chrome and audio review honestly;
+- reconcile the public repository and create a fresh source-plus-attestation release receipt.
+
+### HM-063 — bounded extension-local feasibility spike
+
+After HM-062, compare a bundled but unconnected extension-local compiler candidate with the unchanged Python oracle. This is feasibility evidence only: no manifest entry point, permission change, loopback removal, production cutover, or new product claim is allowed.
 
 ## Co-design and research readiness
 
