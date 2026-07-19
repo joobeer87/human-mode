@@ -3,7 +3,7 @@
   "task": "HM-060",
   "status": "pass",
   "adapter_version": "0.4.0",
-  "browser": "Chromium 148.0.7778.96",
+  "browser": "Chromium 150.0.7871.128",
   "harness": "serverless Chromium set_content and routed HTTPS execution of production content and side-panel scripts",
   "content_capture": "pass",
   "query_and_fragment_redaction": "pass",

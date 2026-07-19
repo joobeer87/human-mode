@@ -38,7 +38,7 @@
 
 ## ADR-007 — Candidate versus authoritative graphs
 
-**Decision:** inferred live graphs are labeled candidate unless backed by a validated website manifest.
+**Decision:** inferred live graphs are labeled candidates. Only a future validated website-authored manifest could make meaning authoritative; v0.4 does not fetch or verify such a manifest, so every current live graph remains a candidate.
 
 **Reason:** DOM structure can be incomplete, ambiguous, or adversarial. Confidence must not be confused with authority.
 

@@ -12,8 +12,8 @@
 - Synthetic source websites and source PDF.
 - Responsive browser-stage UI, Action Map, Studio, and partner manifests.
 - Visible compiler, progressive source evidence, and state-preserving mode transitions.
-- Built-in 12-scene, exactly 90-second Demo Director.
-- Automated preview, contact-sheet, and MP4 showcase capture.
+- Built-in 12-scene Demo Director with 90 seconds of minimum scene time and completion-aware narration.
+- Automated current preview, contact-sheet, and silent storyboard capture; final narrated video remains operator-reviewed.
 - JSON Schemas, fixtures, API tests, and Playwright journeys.
 
 ## Validation-driven patches
@@ -32,11 +32,11 @@ Changing interaction mode originally risked restarting the user’s work. Mode c
 
 ### Demo truth boundary
 
-The guided demo was explicitly isolated as a presentation controller. It invokes ordinary controls and routes, scales timing only, and cannot modify canonical meaning or bypass consequence policy. Automated tests assert 12 scenes and exactly 90 nominal seconds.
+The guided demo was explicitly isolated as a presentation controller. It invokes ordinary controls and routes, scales timing only, and cannot modify canonical meaning or bypass consequence policy. Automated tests assert 12 scenes and exactly 90 seconds of nominal minimum scene time. Spoken playback may take longer so complete sentences are not cut off.
 
 ### Video-capture dependency
 
-Playwright’s optional bundled video encoder was unavailable in the validation environment. The recorder was patched to capture deterministic browser frames and encode them with system FFmpeg. The final MP4 is validated independently with `ffprobe`.
+The inherited v0.3 recorder could encode deterministic browser frames with system FFmpeg and validate an MP4 with `ffprobe`. HM-062 found that neither tool is available in the current environment and does not relabel a silent draft as final. The v0.4 release capture now produces current stills and a 12-scene captioned storyboard; final narration, export, duration check, and public upload remain operator tasks.
 
 ### Artifact validator path
 

@@ -2,7 +2,7 @@
 
 ## Current objective
 
-Turn the v0.4 read-only adapter into a competition-grade proof that Human Mode can compile a live page without becoming an accessibility overlay or autonomous browser agent.
+Protect and review the v0.4 Build Week release candidate without turning the read-only live-page pilot into an accessibility overlay or autonomous browser agent.
 
 ## First ten minutes
 
@@ -36,6 +36,8 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 10. Switch to Focus or Trust and show the same read-only steps in a different information hierarchy.
 11. If a local browser voice is available, use **Read this step**. Keep the full instruction visible and explain that there is no network speech fallback.
 
+For the competition package, begin with `docs/CHALLENGE_SUBMISSION.md`, `docs/DEMO_SCRIPT.md`, and `codex/HM-062_EVIDENCE.md`. The controlled 90-second demo is the primary story. Final video, audible review, Codex Session ID, and Quebec eligibility remain separate operator or organizer checks.
+
 ## P0 order
 
 1. Completed foundation: `HM-057` architecture, `HM-042` adversarial privacy, and `HM-043` stable identity and grouped controls.
@@ -43,9 +45,9 @@ Then select one `ready` task from `codex/TASK_BOARD.json`. Do not begin an unlis
 3. Completed profile boundary: `HM-059` moves page checks into strict versioned data, narrows only an independently safe task area, and requires exact ordered choice labels. The Bank profile remains migration pending and **Untested**.
 4. Completed presentation wave: `HM-060` brings one-step ClearStep, distinct Focus and Trust hierarchy, local-only narration, readable narrow-panel reflow, and a safe review end to the extension without importing simulated task actions.
 5. Completed architecture planning: `HM-061` proposes bundled extension-local deterministic compilation as the production target. Explicit operator architecture and privacy acceptance plus every implementation and cutover gate remain pending. The current Python loopback service remains the development oracle and pilot bridge. Hosted page compilation is prohibited for this pilot.
-6. Next release task: `HM-062` freezes the Build Week release candidate, refreshes current-source evidence and assets, reconciles public links, and creates a fresh two-commit attestation before the July 21 deadline.
-7. Keep `HM-063` planned until the architecture proposal is explicitly accepted and the submission release anchor is protected; it is a detached feasibility spike, not a cutover.
-8. Start `HM-045` manifest fusion only after privacy, identity, and provenance foundations stay green.
+6. Completed release task: `HM-062` freezes the Build Week release candidate, refreshes current-source evidence and assets, reconciles the public repository, and uses a fresh two-commit attestation before the July 21 deadline.
+7. Next selectable engineering task: `HM-045` manifest fusion, while keeping privacy, identity, and provenance foundations green.
+8. Keep `HM-063` planned until the architecture proposal is explicitly accepted and the submitted release anchor is protected; it is a detached feasibility spike, not a cutover.
 9. Keep `HM-044` live GPT-5.6 evidence authorization-blocked.
 
 HM-041, HM-046, and HM-053 prove an earlier unpacked-extension build, one labelled page area, and one dated exact public page. They do not attest the richer HM-059 profile fingerprint, establish arbitrary-site reliability, or verify the current HM-060 extension source. The HM-060 finite browser report proves the presentation contract against controlled fixtures, not installed normal-Chrome behavior or audible voice quality. The historical evidence remains unchanged; the migrated profile remains **Untested** until a current operator journey passes. HM-050 provides index-bound scans, stable generated files, and a two-commit receipt workflow. HM-044 requires an explicitly authorized API key.

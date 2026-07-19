@@ -106,7 +106,7 @@ Completed `HM-061` recorded a decision-ready topology proposal:
 - keep a packaged companion as a separately approved contingency only;
 - reject hosted page compilation and any silent fallback.
 
-The architecture task completed its planning deliverable without changing runtime code, permissions, or deployment. Explicit operator architecture and privacy acceptance remains pending. `HM-062` now owns the competition release-candidate freeze and attestation. `HM-063` stays planned until both the architecture decision and release anchor are explicitly cleared. Detailed gates are in `docs/RUNTIME_TOPOLOGY.md`.
+The architecture task completed its planning deliverable without changing runtime code, permissions, or deployment. Explicit operator architecture and privacy acceptance remains pending. Completed `HM-062` owns the frozen competition release source, current controlled-demo assets, submission copy, and attestation boundary. Final video, Session ID, normal-Chrome/audio review, and eligibility remain separate pending checks. `HM-063` stays planned until both the architecture decision and release anchor are explicitly cleared. Detailed gates are in `docs/RUNTIME_TOPOLOGY.md`.
 
 `HM-047` can prepare the ClearStep co-design protocol in a separate documentation lane, but completion still needs qualified review.
 
@@ -122,7 +122,7 @@ The architecture task completed its planning deliverable without changing runtim
 - production packaging or extension-local cutover before the HM-061 evidence gates are implemented in a separately scoped task;
 - new extension permissions;
 - real actions, child-readiness, effectiveness, compliance, or arbitrary-site claims;
-- final publication receipt until all source work is complete.
+- final narrated video, public video URL, primary Codex Session ID, and Quebec eligibility or gallery confirmation.
 
 The normal-Chrome review must reload the current HM-060 source. The earlier operator report that the extension worked does not verify the new presentation, local-voice behavior, or the migration-pending Bank profile.
 
@@ -135,7 +135,7 @@ Current audit:
 - all five worktrees are clean;
 - their task changes are integrated by exact or component patch equivalence in the active branch;
 - ignored local screenshots, virtual environments, caches, or logs may still exist;
-- no remote is configured, so branch backup must be deliberate.
+- the public `origin` is configured for the attested active integration history; legacy task branch names are not separately pushed.
 
 No worktree is deleted during this unattended session. Later cleanup should first preserve any wanted ignored evidence, remove folders with `git worktree remove` without `--force`, retain the branches, and run `git worktree prune`.
 

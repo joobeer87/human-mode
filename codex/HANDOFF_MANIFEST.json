@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "handoff_id": "human-mode-v0.4-codex-20260719-hm062",
+  "handoff_id": "human-mode-v0.4-codex-20260719-post-hm062",
   "product": "Human Mode",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
@@ -18,7 +18,8 @@
     "codex/HM-058_EVIDENCE.md",
     "codex/HM-059_EVIDENCE.md",
     "codex/HM-060_EVIDENCE.md",
-    "codex/HM-061_EVIDENCE.md"
+    "codex/HM-061_EVIDENCE.md",
+    "codex/HM-062_EVIDENCE.md"
   ],
   "setup": ".codex/setup.sh",
   "setup_windows": ".codex/setup.ps1",
@@ -52,15 +53,17 @@
     "Extension-local deterministic compilation is the proposed production target; the Python loopback remains the development oracle and bounded pilot bridge until explicit acceptance and verified cutover.",
     "Hosted page compilation is prohibited for the read-only pilot; a packaged companion remains contingency-only.",
     "GPT-5.6 may adapt wording only.",
-    "Do not claim automatic accessibility compliance."
+    "Do not claim automatic accessibility compliance.",
+    "The controlled 90-second demo is the primary Build Week story; the extension remains the secondary read-only pilot.",
+    "Release readiness, gallery readiness, and competition eligibility are separate states."
   ],
   "pending_operator_decisions": [
     "Accept, revise, or reject HM-061's proposed extension-local deterministic production compiler target.",
     "Keep hosted page compilation prohibited for the read-only pilot and a packaged companion contingency-only.",
     "Record the OpenAI or Devpost response on Quebec eligibility before final competition submission.",
     "Complete or explicitly defer the current normal-Chrome visual, keyboard, audible, and recording review.",
-    "Confirm final public repository and video URLs before pasting the submission."
+    "Record the final public video URL and primary Codex Session ID before pasting the submission."
   ],
-  "next_task": "HM-062",
+  "next_task": "HM-045",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

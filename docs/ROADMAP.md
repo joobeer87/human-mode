@@ -104,17 +104,19 @@ The migration is not implemented. Detailed evidence gates and stop rules live in
 
 ### HM-062 — Build Week release-candidate freeze
 
-Before the July 21 deadline:
+Delivered before the July 21 deadline:
 
-- freeze feature work except evidence-backed submission blockers;
-- make every submission field, asset, claim, link state, and recording instruction paste-ready;
-- use the controlled 90-second demo as the primary story and the read-only extension as the bounded live pilot;
-- refresh current-source evidence and record manual Chrome and audio review honestly;
-- reconcile the public repository and create a fresh source-plus-attestation release receipt.
+- feature work frozen except evidence-backed submission blockers;
+- paste-ready submission fields, current assets, truthful link states, and recording instructions;
+- the controlled 12-scene demo as the primary story and the read-only extension as the bounded live pilot;
+- current-source stills and storyboard, with manual Chrome, audio, final video, and Session ID work recorded as pending;
+- a public repository target and fresh source-plus-attestation release receipt.
+
+`public_gallery_ready` and `competition_entry_go` remain false. Final video and the organizer's Quebec response are not engineering completion claims.
 
 ### HM-063 — bounded extension-local feasibility spike
 
-After HM-062, compare a bundled but unconnected extension-local compiler candidate with the unchanged Python oracle. This is feasibility evidence only: no manifest entry point, permission change, loopback removal, production cutover, or new product claim is allowed.
+After explicit operator acceptance of HM-061 and protection of the HM-062 release anchor, compare a bundled but unconnected extension-local compiler candidate with the unchanged Python oracle. This is feasibility evidence only: no manifest entry point, permission change, loopback removal, production cutover, or new product claim is allowed.
 
 ## Co-design and research readiness
 

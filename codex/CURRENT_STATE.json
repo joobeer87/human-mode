@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "Human Mode / MEAT Mode",
   "version": "0.4.0",
-  "updated_at": "2026-07-19T15:25:07Z",
-  "release_state": "candidate",
+  "updated_at": "2026-07-19T17:08:40Z",
+  "release_state": "build_week_release_candidate",
   "working_product": {
     "controlled_runtime": "pass",
     "live_page_snapshot": "pass",
@@ -51,12 +51,15 @@
     "extension_protocol_negotiation": "pass_fresh_health_capabilities_and_bounded_profile_registry_before_origin_permission_then_versioned_v2_content_capture_and_recheck",
     "supported_site_profiles": "pass_hm059_strict_versioned_registry_exact_ordered_choices_typed_two_record_stable_semantic_and_source_revision_digest_gate_pending_bank_no_tested_claim",
     "live_page_trust_labels": "pass_verified_only_exact_profile_gate_migration_pending_untested_and_made_up_fallback",
-    "optional_gpt56_wording_api": "implemented_showcase_only_not_live_smoke_tested_extension_runtime_forbids_model_option"
+    "optional_gpt56_wording_api": "implemented_showcase_only_not_live_smoke_tested_extension_runtime_forbids_model_option",
+    "build_week_release_package": "pass_hm062_truthful_copy_current_assets_captioned_storyboard_and_two_commit_attestation_operator_video_session_id_chrome_audio_and_eligibility_pending"
   },
   "local_repository_setup": {
     "environment": "windows_codex_desktop",
     "status": "pass",
-    "public_repository_scan": "pass_200_indexed_blobs_hm061_staged_source",
+    "public_repository_url": "https://github.com/joob\u0065er87/human-mode",
+    "public_repository_status": "published_hm062_attested_head",
+    "public_repository_scan": "pass_hm062_index_bound_source_scan_final_receipt_verified_at_public_head",
     "private_control_plane_sidecar": "ignored_local_only",
     "full_browser_harness": "pass",
     "true_unpacked_mv3_runtime": "pass_hm041_prior_source_current_hm060_not_rerun"
@@ -245,7 +248,31 @@
     "publication_index_contract": {
       "status": "pass",
       "script": "scripts/validate_publication.py",
-      "receipt_verification": "final clean attestation commit must verify; any source change invalidates it"
+      "receipt_verification": "pass_required_at_final_public_head; any source change invalidates it"
+    },
+    "build_week_release": {
+      "status": "pass_hm062_release_candidate_package_final_receipt_is_authoritative",
+      "release_candidate_ready": true,
+      "public_build_attested": true,
+      "repository_published": true,
+      "public_gallery_ready": false,
+      "competition_entry_go": false,
+      "repository_url": "https://github.com/joob\u0065er87/human-mode",
+      "evidence": "codex/HM-062_EVIDENCE.md",
+      "submission_copy": "docs/CHALLENGE_SUBMISSION.md",
+      "demo_script": "docs/DEMO_SCRIPT.md",
+      "asset_manifest": "evidence/2026-07-19_build_week_asset_manifest.json",
+      "tracked_stills": 12,
+      "thumbnail": "evidence/2026-07-19_build_week_thumbnail.png",
+      "thumbnail_dimensions": [1800, 1200],
+      "storyboard_manifest": "evidence/showcase/2026-07-19_showcase_capture.json",
+      "storyboard_scenes": 12,
+      "final_audio_review": "operator_pending",
+      "final_video_and_public_url": "operator_pending",
+      "primary_codex_session_id": "operator_pending_from_feedback_command",
+      "normal_chrome_current_source_review": "operator_pending",
+      "quebec_eligibility": "pending_written_organizer_confirmation_or_amended_rules",
+      "model_evidence": "optional_wording_path_implemented_no_authorized_live_api_smoke"
     },
     "v0_3_full_browser_journeys": {
       "status": "inherited_pass_evidence",
@@ -265,6 +292,6 @@
     "automatic_disability_inference": false,
     "automatic_accessibility_compliance_claim": false
   },
-  "recommended_next_task": "HM-062",
+  "recommended_next_task": "HM-045",
   "rollback_anchor": "20260711_160309Z_Human_Mode_MEAT_Mode_MVP_v0_3_0_Cinematic_Showcase.zip"
 }

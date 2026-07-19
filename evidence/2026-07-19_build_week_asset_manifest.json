@@ -1,0 +1,148 @@
+{
+  "assets": [
+    {
+      "height": 1080,
+      "label": "Easier view before activation",
+      "path": "evidence/2026-07-19_build_week_easier_view.png",
+      "role": "supporting_still",
+      "sha256": "aeef4506b5e5d1c6f66f569fd5f30238cae67e6768c5322147b6b60d03bc0471",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Preparing ClearStep",
+      "path": "evidence/2026-07-19_build_week_preparing_clearstep.png",
+      "role": "supporting_still",
+      "sha256": "4c51b24a1629de4f921232885640724ca0aba057ca47021ee3639ddf85ef0e23",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "ClearStep",
+      "path": "evidence/2026-07-19_build_week_clearstep.png",
+      "role": "primary_still",
+      "sha256": "8aeb5f50ad55f63994f589ed04531b6b19dcf0e2b072d50b5d9518ed0a260c26",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Trust",
+      "path": "evidence/2026-07-19_build_week_trust.png",
+      "role": "primary_still",
+      "sha256": "50deb8d9431d6f03f206c53ea43e74c1e83c15028b645532d026664931870fa8",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Task details",
+      "path": "evidence/2026-07-19_build_week_task_details.png",
+      "role": "primary_still",
+      "sha256": "90cd07ee900de16633ac1fc239c1f37cb6e34c265f165eade7d800d915911e46",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Made-up example for websites",
+      "path": "evidence/2026-07-19_build_week_for_websites.png",
+      "role": "primary_still",
+      "sha256": "5c10cd7c80909f33cbc02d223468919638adbd6c4ce108e993fc7c4d809e4795",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "About Human Mode",
+      "path": "evidence/2026-07-19_build_week_about.png",
+      "role": "supporting_still",
+      "sha256": "6e1f422a33d86cc3755f2c14712b6a6f018d9602f652fbdb5d7207a60e9d0457",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Read-only extension setup",
+      "path": "evidence/2026-07-19_build_week_extension_setup.png",
+      "role": "secondary_pilot_still",
+      "sha256": "df190a470a1400bff39515522b07a080048d40ff406072155158af074e4ea234",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "Guided demo director",
+      "path": "evidence/2026-07-19_build_week_demo_director.png",
+      "role": "supporting_still",
+      "sha256": "bbe564b3b46b25d921f294f901c511f2cb90306ba1ac319b6c28cc8ec13e4b51",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "label": "PicturePath optional concept",
+      "path": "evidence/2026-07-19_build_week_picturepath_concept_optional.png",
+      "role": "optional_concept_still",
+      "sha256": "2a4358d6f3ffdfdb68c965c66f4c408eeeb80743f975b645e6a8f02d6393b895",
+      "width": 1920
+    },
+    {
+      "height": 1200,
+      "label": "Build Week thumbnail",
+      "path": "evidence/2026-07-19_build_week_thumbnail.png",
+      "role": "submission_thumbnail",
+      "sha256": "05e90ffd1fdd2990d240429e31d48ecd2d50245e16cb6caf08a6e8be3a69d94b",
+      "width": 1800
+    },
+    {
+      "height": 1200,
+      "label": "Release contact sheet",
+      "path": "evidence/2026-07-19_build_week_contact_sheet.png",
+      "role": "review_contact_sheet",
+      "sha256": "daa77c20a9d9fa83b2fae9c4a39a68ef31e982c9228fd0b6c43b329c4dc2324b",
+      "width": 1800
+    }
+  ],
+  "audio": {
+    "captured": false,
+    "note": "These are silent stills. Complete narration must be reviewed by the operator.",
+    "status": "operator_pending"
+  },
+  "capture_date": "2026-07-19",
+  "final_submission_video_ready": false,
+  "picturepath": {
+    "child_testing_complete": false,
+    "status": "optional_concept_only"
+  },
+  "primary_demo": {
+    "activates_picturepath": false,
+    "modes": [
+      "ClearStep",
+      "Trust"
+    ],
+    "picturepath_scene_count": 0
+  },
+  "privacy": {
+    "browser_profile_captured": false,
+    "live_websites_captured": false,
+    "query_parameters_recorded": false,
+    "real_form_values_visible": false,
+    "scope": "controlled synthetic demo only",
+    "synthetic_demo_values_may_be_visible": true
+  },
+  "release": "Human Mode v0.4 Build Week release candidate",
+  "release_date": "2026-07-19",
+  "schema_version": 1,
+  "source": {
+    "capture_source_sha256": "ec1f0f6beb5b45c4eccd31f23bee091b56bfa8319e3a09e3e0b65a80a9631f04",
+    "files": {
+      "app.py": "7f05908ae172b678d67fbaa07e7eb01ebe1f5f50960fe0f146ce29c7e8681b09",
+      "scripts/capture_previews.py": "4d7aa3b26995f69f5191aabb8b9640aa1275fa3e6942f4565d11266861c88dce",
+      "static/app.js": "72a4b1d3d456cd868d1e572687e7c90672f53fe1861be7235083b9b7f2f451ca",
+      "static/index.html": "f20c234a6ab5440d9bb85235e70fe038410fb8c11e737543141f9e7ff42bc561",
+      "static/styles.css": "8812dd164fd35aa804aa955cb9ab1defec006d0a34e9fae2b6aca1547e3c6b9a"
+    },
+    "git_revision": "930928e9c1898abb93353e9df01901fef661080b",
+    "working_tree_dirty": true
+  },
+  "status": "stills_complete",
+  "video": {
+    "captured": false,
+    "note": "The final narrated submission video is not produced by this still-capture tool.",
+    "status": "operator_pending"
+  }
+}

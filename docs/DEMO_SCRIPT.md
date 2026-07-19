@@ -1,149 +1,165 @@
-# Human Mode Build Week Demo — 90 seconds
+# Human Mode Build Week demo script
 
-The in-product **Demo Director** implements this sequence. At normal speed, the 12 scenes total exactly 90 seconds.
+The controlled demo is the primary product proof. Its built-in Demo Director has 12 scenes with 90 seconds of minimum scene time. Spoken playback may take longer so sentences are not cut off. The read-only extension is a secondary pilot, not proof that Human Mode works on arbitrary websites.
 
-## 0:00–0:08 — The barrier
+## Recording status
 
-Show the original transit-renewal portal.
+```text
+nominal_primary_scene_time_seconds: 90
+measured_primary_recording_seconds: <MEASURE_AFTER_RECORDING>
+final_video_limit_seconds: less_than_180
+final_video_exported: false
+final_audio_review_passed: false
+current_extension_reload_review_passed: false
+public_video_url: <PUBLIC_YOUTUBE_VIDEO_URL>
+```
 
-> The web still expects every person to adapt to the same interface.
+The final recording remains operator-pending. Measure the exported file rather than assuming the app finishes in 90 seconds. A person must watch it from start to finish, confirm that every narration sentence is complete and understandable, check that captions match the screen, and verify that no private browser information appears.
 
-The website is realistic rather than deliberately absurd: dense instructions, unfamiliar labels, an optional field, a document, and a consequential submission.
+## Primary controlled demo — 90 seconds of minimum scene time
 
-## 0:08–0:16 — Compile the task
+Use the built-in Demo Director at normal speed. Each scene below has one complete narration sentence for the final voice track. The timestamps are the visual schedule, not a promise that a local browser voice will finish within each minimum.
 
-Activate **Human Mode → ClearStep**.
+### 0:00–0:08 — The problem
 
-The visible compiler runs four stages:
+Show the made-up transit-renewal page with its dense instructions and unfamiliar labels.
 
-1. map goal and decisions;
-2. connect source evidence;
-3. lock optional fields and consequences;
-4. render for ClearStep.
+**Narration:** Many websites are hard to follow because long instructions, unfamiliar layouts, and unclear results can make an ordinary task difficult.
 
-> Human Mode rebuilds the path—not the task.
+### 0:08–0:16 — A clearer view
 
-## 0:16–0:23 — One decision, one source
+Start ClearStep and let the visible Find, Match, Check, and Show sequence finish.
 
-The user sees one card-number decision. The corresponding card illustration and source field light up on the original portal.
+**Narration:** This saved demo shows the same task in clearer steps without changing its goal, choices, or result.
 
-> Every adapted control remains connected to visible evidence.
+### 0:16–0:23 — Linked to the page
 
-## 0:23–0:30 — Preserve meaning
+Show one ClearStep decision and its matching item on the sample page.
 
-Move to eligibility. Show the evidence ribbon and semantic-verification state.
+**Narration:** Each ClearStep decision stays linked to the matching place on the original sample page.
 
-> Required, optional, and consequential cannot silently change during adaptation.
+### 0:23–0:30 — Same task
 
-## 0:30–0:38 — Ask someone you trust
+Move to the eligibility choice and keep the source link visible.
 
-Open **Ask someone** on the document-date step.
+**Narration:** Human Mode keeps required and optional information different and cannot add a question.
 
-Show the 30-minute local preview for one question. Explain that it stays on this device and does not contact anyone.
+### 0:30–0:38 — Local help preview
 
-> You can preview help for one question without sending the application or contacting anyone.
+Open the one-question help preview and keep the local-only message visible.
 
-## 0:38–0:46 — Final review
+**Narration:** You can preview one question for someone you trust, but this local demo does not contact them.
 
-Open the final review. Show exact values, omitted optional phone, disclosures, and consequence.
+### 0:38–0:46 — Final review preview
 
-> Wording can make the plan clearer. Fixed product rules keep this demo from sending anything.
+Open the final review with the phone number left blank and the planned result visible.
 
-## 0:46–0:54 — Another useful view
+**Narration:** Before finishing, you can preview what the real task would send, while this demo sends nothing.
 
-Keep the transit task open and switch to **Trust**.
+### 0:46–0:54 — Another useful view
 
-> The same task can show what is required, what is optional, and what happens next.
+Keep the transit task open and switch to Trust.
 
-## 0:54–1:02 — Required or optional
+**Narration:** Trust shows the same task as a clear list of what is needed, what can be skipped, and what happens next.
 
-Show that the transit card number, proof, and start date are required while the phone number remains optional.
+### 0:54–1:02 — Required or optional
 
-## 1:02–1:09 — What happens next
+Show that the transit card number, proof, and start date are required while the phone number is optional.
 
-Show what the real task would send and that this demo sends nothing.
+**Narration:** The phone number stays optional because a clearer view cannot change what the website asks.
 
-> A clearer view cannot quietly add a requirement or send information.
+### 1:02–1:09 — Planned result
 
-## 1:09–1:16 — Task details
+Show who would receive information in the real task and that this demo stops at the preview.
+
+**Narration:** The saved task shows who would receive the information, and this demo stops before anything is sent.
+
+### 1:09–1:16 — Task details
 
 Open Task details and select the transit submission step.
 
-Show where the step came from, what must happen first, what the real task would share, and whether it can be undone.
+**Narration:** Task details shows where each step came from, what comes first, and what the real task would share.
 
-## 1:16–1:23 — Website flywheel
+### 1:16–1:23 — Made-up website report
 
-Open Human Mode Studio.
+Open Human Mode Studio and keep the made-up-data notice visible.
 
-Show the made-up website report and the sample task guide. Say clearly that no activity was collected to make the numbers.
+**Narration:** These made-up group totals only show the kind of report a website team could use, because no activity was collected or sent.
 
-> This demo shows the kind of group report a website team could use. Its numbers are invented and nothing was collected or sent.
+### 1:23–1:30 — The idea
 
-## 1:23–1:30 — Thesis
+End on About with the product thesis visible.
 
-End on the platform page.
+**Narration:** Human Mode keeps the task the same while changing how its steps are shown to the person using it.
 
-> Responsive design taught websites to adapt to screens. Human Mode teaches websites to adapt to people.
+End caption: **Same task. A view that works better for you.**
 
-Final line:
+## Secondary read-only extension segment — up to 42 seconds
 
-> **One task. A view that works better for you. A clearer way through the web.**
+Include this after the controlled tour only if the current unpacked extension has been reloaded and reviewed in the same normal-Chrome profile used for recording. Prefer the made-up local `/demo/live` page so the recording does not turn historical public-page evidence into a current claim. Loopback access is already included for the local service, so this local path does not show a new site-permission prompt.
 
-## Recording notes
+1. **Open, 0–5 s:** show the made-up page and open Human Mode from the toolbar.
+2. **Local start, 5–10 s:** select **Make my view**. Say that the local page already has loopback access; do not claim that Chrome showed a fresh website prompt.
+3. **Read, 10–18 s:** show Find, Match, Check, and Show, then the read-only side panel.
+4. **Proof, 18–27 s:** show the page summary, **0 field values read**, and **0 website actions used**.
+5. **Source link, 27–34 s:** select **Show on original page** once, show the temporary match, and remove the highlight.
+6. **Another view, 34–42 s:** select Trust and make the view again without changing the source page.
 
-- Use the built-in Demo Director at normal speed for the final capture.
-- Record at 1920×1080 or 1600×900.
-- Keep cursor motion minimal; the product supplies spotlight and narration choreography.
-- Record voiceover separately so pauses can be tightened without altering the product sequence.
-- No real child account, marketplace account, address, payment method, or public-service submission should appear.
+**One-sentence narration:** On this made-up local page, the read-only extension reads no field values, uses no website actions, and can temporarily point back to the matching source item when the user asks.
 
-## Optional PicturePath concept review — outside the primary judge sequence
+Show an exact-site permission prompt only on a non-loopback page that has passed the current normal-Chrome review. The Bank of Canada profile has not passed that current-source review, so its earlier prompt evidence cannot be used as if it were current.
 
-Use this only when there is time to explain its limits:
+If the extension has not passed the current reload review, leave this segment out and say that the current extension review is pending. Do not replace missing proof with historical screenshots.
 
-1. Choose **Toy request** and open **Adult setup**.
-2. State that PicturePath is a concept that still needs testing with children.
-3. Let the adult choose a trusted grown-up role and one simple toy rule.
-4. Start the separate child preview. Show two or three large picture choices and use an inline **Hear it** button.
-5. Point to the persistent rule: **Ask only — this cannot buy.**
-6. Make one choice and use the short **Ask your grown-up** confirmation.
-7. Return to the adult-only review on the same device.
+## Bank of Canada profile — Untested
 
-Nothing is sent or bought. Do not use real child data.
+The Bank of Canada currency-converter profile remains **Untested page — draft to check**. Earlier evidence belongs to an older extension source and does not verify the current profile-aware build. Do not use the page to claim a tested integration, approval, accessibility result, verified exchange rate, or arbitrary-website support.
 
----
+If it is shown for context:
 
-## v0.4 public-page insert — 42 seconds
+- do not type, change a currency or date, or press **Convert**;
+- keep the **Untested page — draft to check** label visible;
+- explain that the map is a candidate to compare with the original page;
+- stop if the page, origin, labels, profile fingerprint, Terms check, or robots check has changed;
+- use only the **To** field card for a user-requested source highlight;
+- do not imply affiliation with or endorsement by the Bank of Canada.
 
-The Bank of Canada currency converter is currently a **migration-pending** supported page. Use it only to review the read-only pilot with the label **Untested page — draft to check**. Do not show a dated **Tested** label until a current profile-aware preflight and true unpacked-extension journey have passed. Exchange rates shown by the page are indicative. Human Mode is not approved, affiliated with, or endorsed by the Bank of Canada.
+## Optional PicturePath concept review — outside the judge sequence
 
-`evidence/approved_live_extension_e2e.json` is retained historical evidence for the earlier choreography. It does not verify the richer supported-site profile or the current extension source. `python scripts/approved_live_extension_e2e.py --check-evidence` checks that historical file only; it does not renew the current profile.
+PicturePath has zero scenes in the primary tour. Its mode label may still be visible in the shared page header. Show the concept only when there is time to discuss the limits clearly.
 
-Before the recording, install the unpacked extension in the Chrome profile that will be shown. Opening the local demo does not install it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, select `browser_extension/`, then use Chrome's Extensions menu to pin Human Mode. These are visible reviewer actions; do not replace them with command-line extension-loading flags.
+1. Open **Toy request** and **Adult setup**.
+2. Say that the idea has not been tested with children.
+3. Let the adult choose one grown-up role and one simple rule.
+4. Start the separate child preview and show two or three large picture choices.
+5. Keep **Ask only — this cannot buy** visible.
+6. Make one choice and open the same-device grown-up review.
 
-1. **Public page, 0–5 s:** open `https://www.bankofcanada.ca/rates/exchange/currency-converter/`. Do not type, change a field, or press **Convert**.
-2. **User launch, 5–10 s:** open Human Mode from the browser toolbar. Say: “Human Mode belongs to the person using the browser.”
-3. **Exact permission, 10–17 s:** press **Make my view**. Pause on the browser request and verify it names `www.bankofcanada.ca` and no other website; then allow it.
-4. **Make the view, 17–24 s:** show Find, Match, Check, Show and the label **Untested page — draft to check**. Explain that the migrated page check is not yet current verification.
-5. **Proof, 24–31 s:** show the page-check summary, **0 field values read**, and **0 website actions used**.
-6. **Original page, 31–36 s:** on the **To** field card, select **Show on original page** once to show that exact page match, then remove the highlight.
-7. **Same task, another view, 36–42 s:** choose **Trust**, then press **Make my view** again without leaving or changing the source page.
+Use no real child data. Nothing is sent or bought.
 
-On-screen truth line:
+## Final video shape — measure first and stay under three minutes
 
-> Human Mode read visible text and labels in one part of the page. It read 0 field values and used 0 website actions. This remains a draft to check.
+- Reserve about 10 seconds for the name, problem, and one-sentence product description.
+- Record the complete controlled tour and measure its real duration with full sentences.
+- Include up to 30 seconds of the secondary extension only if its current review passes and the projected final file remains below 2:55.
+- Reserve about 20 seconds to explain Codex's build role, the optional wording-only GPT-5.6 path, and the main limits.
 
-### Recording guardrails
+If the measured controlled tour leaves too little room, shorten or omit the extension segment. Never cut a sentence to preserve a planned timestamp, and do not fill time with an unproven claim.
 
-- Treat `evidence/approved_live_demo_preflight.json` as historical count-only evidence. It keeps public URLs, status codes, counts, browser version, and time only; it stores no page HTML, labels, field values, or screenshots. It does not renew the current richer profile.
-- Do not record a dated **Tested** claim while the profile is `migration-pending`. A future renewal must verify the exact profile, current extension source, and current browser journey before changing the profile to `verified`.
-- Stop if the final origin or exact page changes, the page no longer yields one clear task, an expected public label is missing, a sensitive control appears, the Terms or robots checks do not return a successful status, or robots.txt does not allow the exact converter path.
-- Use only the **To** field card for source highlighting. Do not highlight or press **Convert**.
-- Do not type in the converter, change currency or date controls, or imply that Human Mode produced or verified an exchange rate.
-- Do not call this an approved integration, partnership, accessibility result, or proof that Human Mode works on arbitrary websites.
+## Final operator checklist
 
-### Fallback
+- [ ] The exported video is under three minutes and publicly viewable.
+- [ ] The measured primary and final durations replace the planning placeholders.
+- [ ] Every narration sentence is heard from beginning to end.
+- [ ] Captions are complete, readable, and match the screen.
+- [ ] The controlled demo says that no contact, submission, or purchase occurs.
+- [ ] The website report says its totals are invented and no activity was collected or sent.
+- [ ] The extension, if shown, says **0 field values read** and **0 website actions used**.
+- [ ] Any live graph is called a candidate or draft to check.
+- [ ] The Bank profile, if shown, says **Untested page — draft to check**.
+- [ ] PicturePath, if shown, is called an untested concept.
+- [ ] GPT-5.6 is described as optional, wording-only, and not live-smoke-tested in this release.
+- [ ] No browser account, notification, personal data, secret, or local file path is visible.
+- [ ] The final public URL replaces `<PUBLIC_YOUTUBE_VIDEO_URL>`.
 
-Run the local app and open `/demo/live`. Call it a **Made-up example — draft to check**. Use the same toolbar → exact-origin permission → side panel → page reading → clearer view → source highlight sequence.
-
-The Library of Congress catalog is not an active automated fallback: its catalog landing path did not expose a clear robots policy, while the separate search host disallows automated access. Do not run the preflight there. If the Bank of Canada page drifts or the network is unreliable, use the made-up fallback. A clear made-up proof is better than an unsafe or misleading public-page claim.
+Keep `final_audio_review_passed` and `final_video_exported` false until every checked item is true.

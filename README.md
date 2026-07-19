@@ -2,11 +2,24 @@
 
 > **Responsive design taught websites to adapt to screens. Human Mode teaches websites to adapt to people.**
 
-Human Mode is a user-owned interaction runtime. It maps a website task into an explicit **ActionGraph**, renders a mode-specific path, verifies that required, optional, disclosure, and consequence semantics remain intact, and keeps deterministic control over anything that could affect the outside world.
+Human Mode shows a website task in a clearer view chosen by the person using it. It keeps required information, optional information, sharing, and what happens next separate and visible.
 
 The internal code name is **MEAT Mode**: **Meaning, Evidence, Actions, Trust**.
 
-Human Mode is not a site-controlled accessibility bubble, an automatic compliance product, or an autonomous browser agent.
+Human Mode does not guess why someone wants help, promise automatic accessibility compliance, or use website buttons on its own.
+
+![Human Mode controlled demo release candidate](evidence/2026-07-19_build_week_thumbnail.png)
+
+## Two separate review surfaces
+
+Human Mode deliberately keeps its polished product story separate from its live-page pilot.
+
+| Surface | Purpose | What it can do | What it cannot do |
+| --- | --- | --- | --- |
+| Controlled showcase on port 8000 | Primary 12-scene review using made-up transit and toy pages | Demonstrate ClearStep, Focus, Trust, local preferences, local help previews, final review, and Studio | Contact anyone, submit a real form, or buy anything |
+| Read-only extension service on port 8001 | Secondary pilot on a page the user explicitly approves | Read bounded page structure and labels, build a candidate view, and highlight one source after a user request | Accept a Passport, answers, model settings, or action commands; click, fill, submit, buy, delete, sign, navigate, or send anything |
+
+The showcase uses synthetic data. Its help preview, demo record, receipt, and Studio report stay local and are not evidence of a real website transaction. By default, it contacts no outside service. If an operator explicitly enables optional GPT wording, the saved graph and preferences are sent to OpenAI for wording only; the judge demo leaves this off. The live extension uses a different service and a smaller API so showcase-only routes cannot be reached through it.
 
 ## v0.4 milestone: a real read-only page adapter
 
@@ -34,7 +47,9 @@ The live adapter has no action authority. Every generated live step has:
 
 The extension can highlight source evidence only after the user selects **Show on original page**. It contains no click, fill, submit, purchase, deletion, navigation, or messaging command.
 
-## Existing product journeys
+## Controlled showcase journeys
+
+Everything in these journeys is made up and runs locally.
 
 ### ClearStep
 
@@ -68,34 +83,32 @@ A supervised toy-choice concept that still needs testing with children:
 ## Architecture at a glance
 
 ```text
-live page after explicit user action
-DOM structure + accessible labels + required state
-                │
-                ▼
-       redacted LivePageSnapshot
-     no values · no query · no cookies
-                │
-                ▼
-        candidate ActionGraph
- meaning · evidence · actions · trust
-                │
-      mode + Interaction Passport
-                │
-                ▼
-     deterministic canonical steps
- optional GPT-5.6 wording-only pass
-                │
-                ▼
-         semantic verification
-                │
-                ▼
-      read-only adaptive side panel
- source highlight only on user request
+CONTROLLED SHOWCASE                    READ-ONLY LIVE EXTENSION
+made-up task + Interaction Passport    approved page structure + labels
+                │                                      │
+                ▼                                      ▼
+      authoritative fixture graph            redacted page snapshot
+                │                          no values · query · cookies
+                ▼                                      │
+      deterministic compilation                         ▼
+      optional GPT-5.6 wording                 candidate ActionGraph
+      followed by meaning checks                         │
+                │                                      ▼
+                ▼                           deterministic compilation
+ local demo UI, previews, receipt             no Passport · model · actions
+ and Studio report; nothing is sent                      │
+                                                       ▼
+                                            read-only adaptive side panel
+                                           highlight only on user request
 ```
 
-## Run Human Mode locally
+The source website remains the place where the real task happens. Every live-page result in v0.4 is a draft to compare with the original page. The extension may notice a `human-mode.json` link, but it does not fetch or verify that file yet. Every live step keeps its exact source selector and source node.
+
+## Build Week judge path
 
 Python 3.11+ is required.
+
+### 1. Start the controlled showcase
 
 ```bash
 python -m venv .venv
@@ -117,6 +130,10 @@ That starts the controlled showcase. Open:
 - Synthetic live page: `http://127.0.0.1:8000/demo/live`
 - API: `http://127.0.0.1:8000/docs`
 
+Select **Watch the product** for the primary 12-scene guided story. Its scene times add up to 90 seconds, but spoken playback can take longer so sentences are not cut off. No API key, account, real form, or public website is required.
+
+### 2. Optionally review the read-only extension
+
 The browser extension uses a separate read-only runtime so demo actions and Studio routes are not exposed through its service. Start it in another terminal only when reviewing the extension:
 
 ```powershell
@@ -129,15 +146,24 @@ On macOS or Linux:
 bash scripts/run_extension_service.sh
 ```
 
-The extension runtime listens on `http://127.0.0.1:8001` and exposes only health, version and capability negotiation, supported-profile metadata, and deterministic read-only compilation. It has no API documentation route. The extension accepts only exact local HTTP service roots using `127.0.0.1` or `localhost`.
+The extension runtime listens on `http://127.0.0.1:8001` and exposes exactly four routes: health, version and capability negotiation, supported-profile metadata, and deterministic read-only compilation. It has no API documentation, fixture, Passport, support, receipt, Studio, or model route. The extension accepts only exact local HTTP service roots using `127.0.0.1` or `localhost`.
 
-Supported-page checks live in strict versioned data under `static/profiles/`, not in the side-panel renderer. A profile can only narrow the ordinary safe capture and verify page-derived semantics, including exact ordered choice labels; it never grants permission, changes meaning, or adds website actions. Profile schema v1 deliberately rejects disabled and grouped-control profiles that it cannot prove at the compiled-step level. Promotion requires distinct typed preflight and true unpacked-extension proof bound to the same semantic contract and exact runtime-source digest. The current Bank of Canada migration profile remains **migration pending**, so it is shown as **Untested** until those current checks pass.
+Page-specific checks live in versioned files under `static/profiles/`, not in the side-panel display code. They can reduce what the extension reads and compare page labels in order, but they cannot add permission, meaning, values, or website actions. The current Bank of Canada profile is still being moved to this format, so it is shown as **Untested** until fresh checks of the current extension pass.
 
 No API key is needed for deterministic operation.
 
+### Supported review environments
+
+- The primary review path is Windows with Python 3.12. Current automated extension evidence uses Playwright Chromium; current-source review in an everyday Chrome profile is still an operator check.
+- The code requires Python 3.11 or newer, and the extension manifest requires Chrome 116 or newer.
+- PowerShell launchers are provided for Windows. POSIX launchers are provided for macOS and Linux, but the full everyday-Chrome journey has not been attested there.
+- Safari and Firefox extensions are not part of v0.4.
+
 ### Optional GPT-5.6 wording pass
 
-The controlled showcase API can optionally let GPT-5.6 propose titles, prompts, and help text. It cannot add fields, alter optionality, change consequences, or grant action authority. A deterministic verifier rejects drift. The isolated browser-extension runtime never accepts this option and always compiles locally with deterministic code.
+The controlled showcase API includes an optional GPT-5.6 path that can propose titles, prompts, and help text. It cannot add fields, alter optionality, change consequences, or grant action authority. A deterministic verifier rejects drift. The isolated browser-extension runtime never accepts this option and always compiles locally with deterministic code.
+
+This optional path is implemented but has not been live-smoke-tested with an authorized API key for this release candidate. The primary demo therefore uses the deterministic compiler and does not pretend that a model call happened.
 
 ```bash
 export OPENAI_API_KEY='...'
@@ -161,7 +187,7 @@ Opening the local demo does not install the browser extension. Chrome keeps inst
 
 On Windows, `.\scripts\open_extension_review.ps1` checks the compatible read-only runtime, Chrome, and extension folder without changing anything. Add `-Open` to open Chrome's extensions page and the extension folder; the reviewer still performs every installation and permission step.
 
-Arbitrary-site origin access is optional and requested only for the active site when the user presses compile and a fresh local version and authority check passes. The fixed host permissions cover only the local runtime.
+The manifest grants loopback HTTP access for the local service. The side panel checks the service identity, version, and read-only limits before compiling. Access to other websites is optional and requested for the current site only after the user selects **Make my view**.
 
 ## Validate
 
@@ -174,15 +200,29 @@ The default suite checks:
 1. Python and JavaScript syntax.
 2. Existing UI structure and motion contracts.
 3. Manifest V3 assets and least-privilege permissions.
-4. Seven JSON Schemas and generated examples.
+4. Eight JSON Schemas and generated examples.
 5. Eight fixture scenario/mode routes, one showcase live route, and four isolated extension routes.
-6. One hundred sixty-seven unit, API, public-language, generated-artifact, and publication tests.
+6. Two hundred thirty-four unit, API, public-language, generated-artifact, and publication tests.
 7. Production live-capture, zero-value privacy, source highlighting, and side-panel rendering in a browser harness.
 8. The full inherited browser journey when the environment permits localhost navigation.
 
-The focused browser harness executes the production extension scripts without installing the extension. Separate installed-extension evidence uses temporary Playwright Chromium profiles that are deleted after the test. It covers the toolbar, exact-site permission, side panel, source highlight, and Trust view on one dated exact public page, but it does not install Human Mode in an everyday Chrome profile and is not proof that arbitrary websites work.
+The current focused browser test runs the production extension scripts without installing the extension. Historical installed-extension evidence from an earlier source revision used temporary Playwright Chromium profiles that were deleted after the test. The latest source still needs a fresh installed-extension run and review in an everyday Chrome profile. Neither check proves that arbitrary websites work.
 
 Public releases also use an index-bound scan, a non-writing generated-artifact check, and a two-commit source/attestation workflow. See [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
+
+Current Build Week review assets are listed in [`evidence/2026-07-19_build_week_asset_manifest.json`](evidence/2026-07-19_build_week_asset_manifest.json). The [3:2 thumbnail](evidence/2026-07-19_build_week_thumbnail.png), [review contact sheet](evidence/2026-07-19_build_week_contact_sheet.png), and [12-scene captioned storyboard](evidence/showcase/2026-07-19_showcase_capture.json) are generated from the controlled synthetic demo. They are not proof of a live website transaction. Final narration and the public video remain operator-reviewed release steps.
+
+## How Codex helped build it
+
+Codex was used as a coding and review partner, not as the product's authority. It helped turn product criticism into clear data rules, small implementation waves, automated browser checks, privacy tests, generated schemas, regression tests, evidence records, and plain-language corrections. This made it possible to fix narration cutoffs, page density, Chrome setup, source identity, permission ordering, and extension presentation quickly while checking the same safety rules after each wave.
+
+The human builder kept the important decisions: rebuild the path rather than the task; keep modes user-selected; keep live graphs as candidates; keep the extension read-only; separate the showcase from the live service; and be explicit about what has and has not been tested. GPT-5.6 is limited to an optional wording proposal in the controlled service. Deterministic code owns meaning, policy, identifiers, verification, and every authority decision.
+
+## Build Week change disclosure
+
+Human Mode existed before the official July 13–21, 2026 Build Week period. At the start of the period, the repository already included the ActionGraph core, synthetic ClearStep and PicturePath journeys, an early read-only Manifest V3 adapter, an optional GPT wording adapter, and the first validation and publication tools.
+
+Work during the official period completed or added the current narration lifecycle, explicit normal-Chrome setup, denser pages without smaller text, adversarial privacy tests, stable source identities and grouped controls, the isolated port-8001 extension service, versioned supported-page checks, guided ClearStep/Focus/Trust side-panel views, and the long-term architecture and release-candidate hardening. Git history provides the exact commit record.
 
 ## Codex handoff
 
@@ -252,4 +292,4 @@ app_io_manifest.json       application handoff surface
 
 ## License
 
-MIT. Synthetic demo assets are original to this MVP.
+Human Mode is released under the MIT License. Its Python dependencies are listed in `pyproject.toml` and `requirements*.txt`; each dependency keeps its own license. The synthetic demo pages, names, data, icons, and release images are original to this MVP. No third-party music or media is included.

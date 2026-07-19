@@ -1,0 +1,151 @@
+{
+  "audio": {
+    "captured": false,
+    "complete_narration_reviewed": false,
+    "note": "Storyboard capture is silent. The operator must record and audibly review every complete sentence.",
+    "status": "operator_pending"
+  },
+  "capture_date": "2026-07-19",
+  "capture_method": "deterministic_captioned_storyboard",
+  "final_submission_video_ready": false,
+  "primary_tour": {
+    "activates_picturepath": false,
+    "includes_trust": true,
+    "nominal_duration_seconds": 90,
+    "picturepath_scene_count": 0,
+    "scene_count": 12
+  },
+  "privacy": {
+    "browser_profile_captured": false,
+    "live_websites_captured": false,
+    "query_parameters_recorded": false,
+    "real_form_values_visible": false,
+    "scope": "controlled synthetic demo only",
+    "synthetic_demo_values_may_be_visible": true
+  },
+  "release": "Human Mode v0.4 Build Week release candidate",
+  "release_date": "2026-07-19",
+  "scenes": [
+    {
+      "caption": "Many websites are hard to follow.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_01_problem.png",
+      "scene": 1,
+      "sha256": "ee35caed689df402e7e84e7413c6d92f7b8cbcbf3f18b674951b10a3b40b2e0a",
+      "width": 1920
+    },
+    {
+      "caption": "Same task. Clearer steps.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_02_clearer_view.png",
+      "scene": 2,
+      "sha256": "a88b88c6649c6b53d914a538b461e34147de15b077c3704ffe48370a27ec5487",
+      "width": 1920
+    },
+    {
+      "caption": "One clear decision. One matching page item.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_03_clearstep.png",
+      "scene": 3,
+      "sha256": "fcda01958adc9ef4a5a206c6727e25925780bc07ce4563a25e6a75651e91fe35",
+      "width": 1920
+    },
+    {
+      "caption": "The clearer view cannot change what the website asks.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_04_same_task.png",
+      "scene": 4,
+      "sha256": "d776db3f22ec75a9d4ec4fd1267a9c5488837459d438a5fd802481e0a1b1b697",
+      "width": 1920
+    },
+    {
+      "caption": "One question. No message delivered.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_05_local_help_preview.png",
+      "scene": 5,
+      "sha256": "02a1317d9e667a26ade10a8b36c00c1e1666339b2d431619d97eff73e666d7da",
+      "width": 1920
+    },
+    {
+      "caption": "See the plan. Nothing is sent.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_06_final_review_preview.png",
+      "scene": 6,
+      "sha256": "f498892db70a215362442399922d71cefe9a0f2219b3c735418b9bf45477c813",
+      "width": 1920
+    },
+    {
+      "caption": "See what is needed and what can be skipped.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_07_trust.png",
+      "scene": 7,
+      "sha256": "5c1c7ce2a2f84fce0421a4653c7b9a45f69462476c2121c7f9c511f3ea7442a8",
+      "width": 1920
+    },
+    {
+      "caption": "Optional stays optional.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_08_optional_stays_optional.png",
+      "scene": 8,
+      "sha256": "49a21783bf7888bfe46dcf81144dbf40207982bfb90005bd34dea1cc1cf5a78d",
+      "width": 1920
+    },
+    {
+      "caption": "Review the plan before you finish the demo.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_09_planned_result.png",
+      "scene": 9,
+      "sha256": "dec25fb69e657daa0b3ec0a96c04353a34d38d5b515a71a56bc913f8f70330ff",
+      "width": 1920
+    },
+    {
+      "caption": "Every step links back to the original.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_10_task_details.png",
+      "scene": 10,
+      "sha256": "8f583ebda9e204dbbb3bac456092d91e224c6d1633abc078e86cf0496a7c42a0",
+      "width": 1920
+    },
+    {
+      "caption": "See the kind of report a website team could use.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_11_made_up_website_report.png",
+      "scene": 11,
+      "sha256": "eab8fd65d15a0c8a0b1a5c9c10d6b51a20714d967448a326a3ea2ad8632939a2",
+      "width": 1920
+    },
+    {
+      "caption": "Same task. A view that works better for you.",
+      "height": 1080,
+      "path": "evidence/showcase/2026-07-19_scene_12_human_mode.png",
+      "scene": 12,
+      "sha256": "096d2fd1084d54f59c7d953e160f3d4029297c353bcc8a01a6e142718e21c364",
+      "width": 1920
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "capture_source_sha256": "bcda53b9baf2dab798be036dde31e095d7cccfd47454dbcaf91ef20ff4823067",
+    "files": {
+      "app.py": "7f05908ae172b678d67fbaa07e7eb01ebe1f5f50960fe0f146ce29c7e8681b09",
+      "scripts/capture_showcase.py": "e072746b2418a0e7b230272dd844196c6b2671a61947322954648dc62cc0a90f",
+      "static/app.js": "72a4b1d3d456cd868d1e572687e7c90672f53fe1861be7235083b9b7f2f451ca",
+      "static/index.html": "f20c234a6ab5440d9bb85235e70fe038410fb8c11e737543141f9e7ff42bc561",
+      "static/styles.css": "8812dd164fd35aa804aa955cb9ab1defec006d0a34e9fae2b6aca1547e3c6b9a"
+    },
+    "git_revision": "930928e9c1898abb93353e9df01901fef661080b",
+    "working_tree_dirty": true
+  },
+  "status": "storyboard_complete",
+  "video": {
+    "captured": false,
+    "ffmpeg_available": false,
+    "ffprobe_available": false,
+    "note": "No MP4 is created here. A public video under three minutes with complete narration remains an operator task.",
+    "status": "operator_pending"
+  },
+  "viewport": {
+    "height": 1080,
+    "width": 1920
+  }
+}

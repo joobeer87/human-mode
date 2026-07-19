@@ -1,50 +1,72 @@
-# Human Mode v0.4.0 — Live Page Adapter and Codex Handoff
+# Human Mode v0.4.0 — Build Week release candidate
 
-## Delivered
+Human Mode v0.4 keeps the controlled demo as the clearest product review and adds a bounded, read-only Chromium extension pilot. The extension is not a general browser agent and is not proof that Human Mode works on arbitrary websites.
 
-- Unpacked Chromium Manifest V3 extension with explicit normal-Chrome setup instructions; opening the demo does not install it.
-- Explicit per-origin permission request on user action; no global content script.
-- Redacted `LivePageSnapshot` contract.
-- Deterministic live-page-to-ActionGraph compiler.
-- Seven page checks for every live compilation.
-- Source-linked ClearStep, Focus, Trust, and PicturePath renderings.
-- Exact source highlighting on user request.
-- Optional GPT-5.6 wording pass with deterministic semantic re-verification.
-- Synthetic unknown-page fixture and visual browser evidence.
-- True unpacked-MV3 proof in a fresh Windows Playwright Chromium profile against a mapped synthetic non-local origin.
-- Dated exact-page proof on the Bank of Canada currency converter: toolbar launch, exact-origin permission, ClearStep and Trust renders, complete scope fingerprint, reversible **To** highlighting, 0 field values read, and 0 website actions used.
-- Exact active-origin permission evidence, seven absent privacy canaries, seven passing checks, and thirteen read-only steps with `action_id=null`.
-- Extension-owned source highlighting that is visible on request and removable from the same side-panel control.
-- One clearly labelled main-content task area per live read, with navigation, banners, footers, links, inert content, hidden content, and zero-size controls left out.
-- Fail-closed handling for tied task areas, enabled controls without clear labels, and selected areas over 40 controls.
-- A plain count-only side-panel summary saying one part of the page was checked, with page items included and left out, without changing the API snapshot schema.
-- Two additional JSON Schemas.
-- Plain-language regression checks for the adult UI and a separate short PicturePath vocabulary.
-- A deterministic guard that rejects technical, overlong, or false-action model wording.
-- Index-bound publication scanning, byte-stable generated artifacts, and a version-2 source/attestation receipt workflow.
-- Operator-reviewed public UI with a 12 px minimum for meaningful secondary text, tested 125% and 200% reflow, and no horizontal page overflow.
-- View selection limited to Easier view, while the selected view persists when inspecting Task details, For websites, or About.
-- Complete chunked step reading with a Stop control, plus user-started guided-demo narration with captions, mute, pause, previous, next, and silent fallback.
-- Made-up website-team totals clearly say that no activity was collected or sent; primary AI and built-in-wording implementation controls are absent from the public UI without changing the protected backend option.
-- One hundred fourteen tests across the product, public language, privacy, generated artifacts, and publication boundary.
-- Codex operating contract, setup scripts, parallel task board, prompts, state, and definition of done.
+## Release status
 
-## Security and privacy delta
+```text
+release_candidate_ready: true
+public_build_attested: true
+public_gallery_ready: false
+competition_entry_go: false
+```
 
-The extension does not request history, tabs, cookies, webRequest, downloads, clipboard, or native-messaging permissions. Arbitrary origins are optional; local compiler origins are the only fixed hosts.
+These values describe the final public two-commit release branch. The first two remain true only while `python scripts/validate_publication.py --verify-receipt` passes at public HEAD. Gallery readiness and competition eligibility remain false because media, Session ID, manual review, and the Quebec response are separate checks.
 
-Field values are never inspected or serialized. Hidden controls are omitted. Password controls are represented only as `sensitive-omitted`. Query strings and fragments are removed before compilation.
+## Ready to review
 
-HM-053 adds a deterministic pre-snapshot scope gate. Data-entry controls need an explicit label and cannot fall back to option text, technical identifiers, values, checked state, or hidden descendant text. Browser fixtures cover a navigation-heavy page with header search and canaries, tied forms, an unlabelled control, an oversized region, the smallest supported group, a labelled `role=form` region, native form ownership, duplicate IDs, deep exact source links, aria-label-only goals, schema bounds, hostile highlight ownership, stale-result cleanup, and malformed scope rejection.
+- A controlled 12-scene guided demo whose minimum scene times total 90 seconds; spoken playback can take longer so sentences finish.
+- ClearStep, Focus, and Trust views for the made-up transit task.
+- Source-linked steps, required and optional information, local help preview, final review preview, Task details, and a clearly made-up website report.
+- Complete visible captions, user-started browser narration, mute, pause, previous, next, and stop controls.
+- A PicturePath concept preview kept outside the primary judge tour and clearly marked as not child-tested.
+- A Chromium Manifest V3 extension with user-started exact-origin permission and no global content script.
+- Read-only page capture that omits field values, checked state, hidden controls, query strings, and URL fragments.
+- Temporary source highlighting only after an explicit user request, with a matching remove control.
+- Stable source links and IDs, bounded native choice groups, and fail-closed checks for unclear or oversized task areas.
+- Versioned supported-site profiles that can narrow a safe capture but cannot add meaning, permissions, values, or actions.
+- An isolated loopback service for development and the bounded pilot, with exact local-address and protocol-version checks.
+- A clearer extension side panel with one-step ClearStep, Focus, and Trust views, local narration, narrow-panel reflow, and reduced-motion support.
+- A documented production-topology proposal that prefers an extension-local deterministic compiler; the proposal is not yet accepted or implemented.
+- A two-commit public release process in which a clean source commit is followed by a receipt-only attestation commit.
+- **234 automated tests** and **8 generated schemas**.
 
-## Honest limitations
+## Codex and GPT-5.6
 
-The real toolbar-to-side-panel unpacked-extension journey passed on Windows with operator browser-chrome gestures and automated privacy, permission, authority, highlight, and cleanup assertions. These runs used temporary Playwright Chromium profiles that were removed afterward; they did not install Human Mode in the reviewer's everyday Chrome profile. The mapped synthetic origin does not establish arbitrary public-site reliability, cross-browser support, or a fully unattended browser-chrome test. Screenshot evidence retains only privacy-safe crops; the visible outline and its removal are also asserted independently from the page state.
+Codex helped implement, test, review, and document the typed core, controlled demo, extension boundaries, privacy gates, source links, responsive UI, narration lifecycle, and release checks.
 
-The task-area gate is deterministic protection against page noise, not proof that inferred meaning is correct. HM-046 now proves one dated exact public page only, and every live result remains a draft to check against the original page. Its tested badge expires on July 27, 2026 or sooner if the recorded page structure drifts.
+The optional GPT-5.6 integration is a wording-only showcase path. Deterministic code owns fields, meaning, required and optional state, authority, source links, and verification. Model output cannot create website actions or change what the task means. No external API key was authorized for a current live smoke test, so the public demo runs with deterministic wording and without credentials.
 
-The optional GPT-5.6 wording path remains authorization-blocked for live smoke evidence. Public releases require the two-commit process in `docs/PUBLICATION.md`; any source change after attestation requires a new source commit, full validation, and receipt.
+## Privacy and authority boundaries
 
-PicturePath is now labeled as a concept preview because it has not been child-tested. Browser narration uses the voice supplied by the operating system and browser; complete captions remain visible when speech is muted or unavailable.
+- Live compiled steps keep `action_id=null` and `metadata.read_only=true`.
+- The extension cannot click, fill, submit, purchase, pay, delete, sign, navigate, or send communication.
+- It does not request history, tabs, cookies, web requests, downloads, clipboard access, or native messaging.
+- Arbitrary website access remains optional and is requested for the exact origin after the user chooses **Make my view**.
+- The only allowed page change is a reversible source highlight requested by the user.
+- The controlled demo does not contact a supporter, submit an application, send information, or buy anything.
 
-PicturePath now uses a separate supervised flow: adult setup, two or three large child-facing choices with inline **Hear it**, one short **Ask your grown-up** confirmation, and a same-device adult review. The child preview never shows Task details, website analytics, wording controls, or the adult transaction checklist. It does not contact anyone, send anything, or buy anything, and the concept remains outside the primary guided demo.
+## Important limitations
+
+1. **Every current live map is a candidate.** The extension may notice a website task-guide link, but it does not fetch or verify that file yet. Inferred steps may be wrong and must be checked against the original page.
+2. **No arbitrary-web claim.** The scope gates cover many known failure shapes, not every website, browser, iframe, shadow tree, or changing app.
+3. **The latest extension source still needs a true unpacked-extension rerun.** Earlier synthetic and public-page evidence predates later hardening.
+4. **The Bank profile is Untested.** It must display **Untested page — draft to check** until a current profile-aware preflight and current unpacked-extension journey pass.
+5. **The GPT-5.6 path lacks current live API evidence.** It remains optional and off by default.
+6. **PicturePath is a concept.** It still needs co-design and observed testing with children and caregivers.
+7. **The normal-Chrome review is pending.** Voice quality, keyboard use, panel layout, and the latest unpacked source still need an operator check in the recording profile.
+8. **Visible page text can contain personal information.** The pilot must remain on public, no-login pages even though form values and checked state are never read.
+9. **The loopback service is not the accepted consumer architecture.** The proposed extension-local replacement still needs explicit architecture and privacy approval plus parity, performance, no-network, update, and rollback evidence.
+10. **No effectiveness or compliance claim.** ClearStep still needs co-design and validation with intended users, and Human Mode does not claim automatic accessibility compliance.
+
+## Submission blockers
+
+- Final clean full validation and source/attestation receipt.
+- Public repository content and working review instructions.
+- Final public video, complete audible review, current thumbnail, and URL.
+- Primary Codex Session ID from `/feedback`.
+- Written eligibility or permitted-public-gallery confirmation for a Quebec resident.
+
+## Rollback
+
+Revert the release-candidate source commit. If an attestation receipt has already been created, revert its following receipt-only commit as well. Any later source change requires a new clean source commit, full validation, and new receipt; never edit the receipt by hand.

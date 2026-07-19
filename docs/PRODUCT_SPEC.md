@@ -184,7 +184,7 @@ The release passes only when:
 
 ### Showcase truthfulness
 
-- Demo Director contains 12 declared scenes totalling exactly 90 seconds;
+- Demo Director contains 12 declared scenes whose minimum times total exactly 90 seconds; spoken playback may take longer so narration can finish;
 - the same scene sequence supports pause, previous, next, and close;
 - accelerated capture changes timing only, not product state or authorization;
 - Demo Director never bypasses the deterministic guard;

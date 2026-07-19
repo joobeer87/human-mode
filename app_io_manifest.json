@@ -1,37 +1,71 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "app_id": "human-mode-mvp",
   "display_name": "Human Mode MVP",
   "internal_codename": "MEAT Mode",
   "version": "0.4.0",
   "entrypoints": {
-    "web": "http://127.0.0.1:8000/",
-    "python": "app.py",
-    "health": "/api/health",
-    "openapi": "/docs",
-    "live_demo": "/demo/live",
-    "live_compile": "/api/live/compile",
-    "extension_preview": "/extension/sidepanel.html?preview=1",
+    "showcase_web": "http://127.0.0.1:8000/",
+    "showcase_python": "app.py",
+    "showcase_health": "http://127.0.0.1:8000/api/health",
+    "showcase_openapi": "http://127.0.0.1:8000/docs",
+    "showcase_synthetic_live_page": "http://127.0.0.1:8000/demo/live",
+    "showcase_candidate_compile": "http://127.0.0.1:8000/api/live/compile",
     "chromium_extension": "browser_extension/manifest.json",
+    "extension_service": "human_mode.live_service:app",
+    "extension_service_root": "http://127.0.0.1:8001",
     "codex_start": "AGENTS.md"
   },
-  "inputs": [
-    "controlled scenario_id: transit|toy",
-    "mode: clearstep|picturepath|focus|trust",
-    "InteractionPassport",
-    "redacted LivePageSnapshot with structure and labels only",
-    "optional user_goal",
-    "optional OPENAI_API_KEY with HUMAN_MODE_LIVE_AI=1"
-  ],
-  "outputs": [
-    "verified CompiledExperience",
-    "candidate live ActionGraph",
-    "read-only source-linked live steps",
-    "deterministic action decision for controlled fixtures",
-    "scoped supporter share",
-    "integrity receipt",
-    "human-mode.json website manifest"
-  ],
+  "surfaces": {
+    "controlled_showcase": {
+      "purpose": "Primary local product story using made-up transit and toy tasks.",
+      "service_root": "http://127.0.0.1:8000",
+      "inputs": [
+        "controlled scenario_id: transit|toy",
+        "mode: clearstep|picturepath|focus|trust",
+        "InteractionPassport",
+        "optional wording-only GPT-5.6 request when an operator supplies and authorizes an API key"
+      ],
+      "outputs": [
+        "verified CompiledExperience for a synthetic fixture",
+        "deterministic local action decision for a controlled fixture",
+        "local one-question help preview that contacts nobody",
+        "local demo receipt that records no real transaction",
+        "synthetic local Studio report"
+      ],
+      "external_website_actions": false,
+      "external_network_requests": "None by default. If an operator explicitly enables optional GPT wording, the saved synthetic graph and preferences are sent to OpenAI for wording only; the judge demo leaves this off."
+    },
+    "read_only_live_extension": {
+      "purpose": "Secondary pilot that makes a source-linked candidate view of one user-approved page.",
+      "service_root": "http://127.0.0.1:8001",
+      "routes": {
+        "health": "GET /api/extension/v1/health",
+        "capabilities": "POST /api/extension/v1/capabilities",
+        "profiles": "GET /api/extension/v1/profiles",
+        "compile": "POST /api/extension/v1/compile"
+      },
+      "inputs": [
+        "exact contract versions",
+        "mode: clearstep|picturepath|focus|trust",
+        "redacted LivePageSnapshot with bounded structure and labels only",
+        "optional user_goal"
+      ],
+      "rejected_inputs": [
+        "InteractionPassport",
+        "form answers or field values",
+        "model choice, AI wording flag, or API key",
+        "click, fill, submit, purchase, delete, sign, navigation, or communication command"
+      ],
+      "outputs": [
+        "candidate live ActionGraph to compare with the original page",
+        "read-only source-linked steps that passed structural preservation checks and have action_id set to null; website meaning remains a candidate"
+      ],
+      "external_website_actions": false,
+      "external_network_requests": "Exact loopback service only; no hosted compiler or model request.",
+      "only_allowed_page_mutation": "source highlight after an explicit user request"
+    }
+  },
   "safety": {
     "live_adapter_read_only": true,
     "live_field_values_captured": false,
@@ -46,9 +80,50 @@
   "provenance": {
     "demo_sites": "synthetic",
     "demo_documents": "synthetic",
+    "showcase_support_receipt_and_studio": "synthetic and local only",
     "fixture_compiler": "deterministic",
-    "live_graph_status": "candidate unless backed by a website-authored manifest",
-    "live_model_adapter": "optional, wording-only, and schema-constrained"
+    "live_graph_status": "Every current v0.4 live graph is a candidate. A human-mode.json link may be noticed but is not fetched or verified yet.",
+    "showcase_model_adapter": "optional GPT-5.6 wording only, schema constrained, and not live-smoke-tested for this release candidate",
+    "extension_model_adapter": "none"
+  },
+  "review": {
+    "primary_path": "Run app.py on port 8000 and select Watch the product for the controlled 12-scene story. Scene minimums total 90 seconds; spoken playback can take longer to finish sentences.",
+    "secondary_path": "Start scripts/run_extension_service.ps1 or scripts/run_extension_service.sh, load browser_extension as an unpacked Chrome extension, and approve one site.",
+    "tested_platform": "Windows with Python 3.12; current automated extension evidence uses Playwright Chromium; current-source everyday-Chrome review is operator pending",
+    "minimum_runtime": "Python 3.11 and Chrome 116",
+    "other_launchers": "POSIX launchers are available for macOS and Linux, but the full everyday-Chrome journey is not attested there.",
+    "unsupported_browsers": [
+      "Safari",
+      "Firefox"
+    ]
+  },
+  "validation": {
+    "json_schemas": 8,
+    "pytest_tests": 234,
+    "live_extension_claim": "bounded read-only pilot, not arbitrary-site reliability"
+  },
+  "build_week": {
+    "period": "2026-07-13 through 2026-07-21",
+    "pre_existing": [
+      "ActionGraph and deterministic policy core",
+      "synthetic ClearStep and PicturePath journeys",
+      "early read-only Manifest V3 adapter",
+      "optional GPT wording adapter",
+      "initial validation and publication tools"
+    ],
+    "built_during_period": [
+      "complete guided narration lifecycle",
+      "explicit normal-Chrome setup and denser desktop pages without smaller text",
+      "adversarial live-capture privacy checks",
+      "stable source identities and grouped controls",
+      "isolated read-only extension service on port 8001",
+      "versioned supported-page checks",
+      "guided ClearStep, Focus, and Trust extension views",
+      "architecture and release-candidate hardening"
+    ],
+    "codex_role": "Implementation and review partner for clear data rules, tests, automated browser checks, evidence, documentation, and plain-language refinement.",
+    "builder_decisions": "The human builder retained product scope, UX, privacy, authority, evidence, and release-claim decisions.",
+    "gpt_5_6_role": "Optional controlled-showcase wording proposals only; deterministic code preserves meaning and authority; no authorized live-smoke evidence in this release candidate."
   },
   "handoff": {
     "operator_contract": "AGENTS.md",
